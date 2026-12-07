@@ -8,6 +8,7 @@ import addFormats from "ajv-formats";
 import type { PostgrestError, PostgrestSingleResponse } from "@supabase/supabase-js";
 import { z } from "zod";
 import schema from "@/docs/product.json";
+import { reviewImportMessages, reviewImportSchema, ReviewImportError, type ReviewImportInput, type ReviewImportJob } from "@/lib/reviews/contract";
 import { evaluatePricing, pricingDefaults, pricingSettingsSchema, readSavedPricing, type PricingSettings, type ProductPricingContext } from "./pricing";
 
 const productSchema = Object.fromEntries(
@@ -18,6 +19,7 @@ const ajv = new Ajv2020({ strict: false, allErrors: true, multipleOfPrecision: 8
 addFormats(ajv);
 const validateProduct = ajv.compile(productSchema);
 const productIdSchema = z.uuid().describe("UUID del producto en DropFlex.");
+const getReviewImportSchema = z.strictObject({ product_id: productIdSchema });
 const pricingInputSchema = pricingSettingsSchema.partial().required({ unit_cost: true });
 const getPricingSchema = z.strictObject({
   product_id: productIdSchema,
@@ -70,6 +72,18 @@ const tools: Tool[] = [
     inputSchema: z.toJSONSchema(savePricingSchema) as Tool["inputSchema"],
     annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },
   },
+  {
+    name: "import_aliexpress_reviews",
+    description: "Inicia la importación de reseñas de AliExpress para un producto propio. Guarda borradores sin duplicar reseñas existentes. Consulta get_product_review_import para saber cuándo termina.",
+    inputSchema: z.toJSONSchema(reviewImportSchema, { io: "input" }) as Tool["inputSchema"],
+    annotations: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
+  },
+  {
+    name: "get_product_review_import",
+    description: "Consulta el avance y resultado de la última importación de reseñas de un producto propio. Usa get_product para leer las reseñas guardadas.",
+    inputSchema: z.toJSONSchema(getReviewImportSchema) as Tool["inputSchema"],
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
 ];
 
 const [validateSave, validateGet] = tools.slice(0, 2).map((tool) =>
@@ -116,6 +130,27 @@ interface ProductOperations {
   save(product: unknown, updatedAt: string | null): PromiseLike<PostgrestSingleResponse<{ id: string; updated_at: string }>>;
   getPricing(id: string): PromiseLike<PostgrestSingleResponse<ProductPricingContext>>;
   savePricing(id: string, updatedAt: string, currency: string, pricing: PricingSettings): PromiseLike<PostgrestSingleResponse<{ updated_at: string }>>;
+  startReviewImport(input: ReviewImportInput): Promise<{ job: ReviewImportJob; created: boolean }>;
+  getReviewImport(id: string): Promise<ReviewImportJob | null>;
+}
+
+async function productReviewTool(operations: ProductOperations, name: string, args: unknown): Promise<CallToolResult> {
+  try {
+    if (name === "get_product_review_import") {
+      const parsed = getReviewImportSchema.safeParse(args);
+      if (!parsed.success) return failure("Indica un product_id con formato UUID.", { code: "invalid_schema" });
+      const job = await operations.getReviewImport(parsed.data.product_id);
+      return success({ job, ...(job?.error_code ? { message: reviewImportMessages[job.error_code] } : {}) });
+    }
+    if (!operations.canWrite) return failure("Esta conexión solo tiene permiso de lectura.", { code: "forbidden" });
+    const parsed = reviewImportSchema.safeParse(args);
+    if (!parsed.success) return failure("Revisa el producto, el enlace de AliExpress y los filtros.", { code: "invalid_schema" });
+    return success(await operations.startReviewImport(parsed.data));
+  } catch (error) {
+    if (error instanceof ReviewImportError) return failure(error.message, { code: error.code });
+    console.error("Product MCP review import error", error);
+    return failure(reviewImportMessages.save_failed, { code: "database_error" });
+  }
 }
 
 async function productPricingTool(operations: ProductOperations, name: string, args: unknown): Promise<CallToolResult> {
@@ -149,7 +184,7 @@ async function productPricingTool(operations: ProductOperations, name: string, a
 
 export function createProductMcp(operations: ProductOperations) {
   const server = new Server(
-    { name: "dropflex-products", version: "1.1.0" },
+    { name: "dropflex-products", version: "1.2.0" },
     { capabilities: { tools: {}, resources: {} } },
   );
   server.setRequestHandler(ListResourcesRequestSchema, () => ({
@@ -162,6 +197,9 @@ export function createProductMcp(operations: ProductOperations) {
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: operations.canWrite ? tools : tools.filter((tool) => tool.annotations?.readOnlyHint) }));
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     const args = params.arguments;
+    if (params.name === "import_aliexpress_reviews" || params.name === "get_product_review_import") {
+      return productReviewTool(operations, params.name, args);
+    }
     if (params.name === "get_product_pricing" || params.name === "save_product_pricing") {
       return productPricingTool(operations, params.name, args);
     }

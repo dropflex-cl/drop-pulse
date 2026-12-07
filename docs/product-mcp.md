@@ -30,6 +30,8 @@ Cuando un cliente aparece con acceso inactivo, revoca la conexión desde `/oauth
 | `save_product` | `product` completo. Para un reemplazo, también `expected_updated_at` de la última lectura. | `product_id` y el nuevo `updated_at`. |
 | `get_product_pricing` | `product_id`. Agrega `pricing` para calcular una vista previa. | Moneda, supuestos por defecto, `updated_at` y plan guardado o calculado. |
 | `save_product_pricing` | `product_id`, `pricing` y `expected_updated_at` de la última lectura. | Nuevo `updated_at` y plan calculado y guardado. |
+| `import_aliexpress_reviews` | `product_id` y `url` del artículo de AliExpress. Admite `min_rating`, `photos_only` y `translate`. | Importación en segundo plano con su identificador y estado. Requiere permiso de escritura. |
+| `get_product_review_import` | `product_id`. | Avance, resultado y cantidades de la última importación del producto. |
 
 Para crear, envía un UUID nuevo y omite `expected_updated_at`. Si el producto ya existe, lee su documento antes de editar. Para un producto importado del catálogo con una PDP todavía vacía, conserva sus identificadores y completa las secciones requeridas antes de guardar. `save_product` reemplaza el documento completo, incluidas sus colecciones. Para conservar contenido existente, inclúyelo en el documento enviado.
 
@@ -51,6 +53,14 @@ Antes de calcular una vista previa o guardar un plan, pregunta cuánto paga el c
 El cálculo de Drop Pulse divide el costo de anuncios por la probabilidad de confirmar y entregar, y el despacho por la tasa de entrega. A esa suma le agrega el costo del proveedor por cada unidad. Para calcular la oferta de 2 y 3 unidades, mantiene el precio de la primera unidad, aplica el descuento a las adicionales y redondea al final comercial de la moneda. Cada pack devuelve precio, mínimo, ganancia, margen, precio por unidad y ahorro. La recomendación avanza hasta el último pack de ganancia positiva y creciente frente al pack anterior.
 
 Para aplicar una oferta a la ficha, usa `plan.sale_price` en el precio de una unidad y los precios calculados de `plan.packs` en los packs elegidos del documento guardado con `save_product`. Prepara el proveedor de descuentos de Shopify que corresponda para las ofertas por cantidad.
+
+## Reseñas de AliExpress
+
+En el catálogo de DropFlex, abre **Reseñas** en el producto y pega el enlace o el ID del artículo de AliExpress. El MCP acepta la misma entrada. Por defecto importa 4 estrellas o más y prefiere la traducción al español de AliExpress. `min_rating` admite 1, 4 o 5. `photos_only` parte desactivado y `translate` parte activado.
+
+Puede haber una importación en curso por producto. Cada ejecución consulta hasta 10 páginas e incorpora hasta 100 reseñas nuevas con un máximo de 3 fotos por reseña. Conserva el texto original y la traducción cuando están disponibles. Las fotos se guardan en el bucket privado `product-references`. Volver a importar conserva las ediciones y omite las reseñas que ya existen.
+
+Cuando termine, `get_product` devuelve las reseñas en `pdp.reviews` como borradores, con sus fotos en `pdp.media` y el enlace de origen en `pdp.evidence`. El mismo resultado se puede revisar desde el catálogo. La importación requiere la migración `20261207154000_aliexpress_review_imports.sql` y usa la configuración existente de Supabase.
 
 ## Prueba local
 

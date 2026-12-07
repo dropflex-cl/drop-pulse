@@ -45,19 +45,26 @@ export function ProductIndex({ shopName }: { shopName: string }) {
           {products.length ? (
             <ul aria-labelledby="products-title" className="divide-y" role="list">
               {products.map((product) => (
-                <li key={product.id} className="flex items-center gap-2.5 px-3 py-2 sm:px-4">
+                <li key={product.id} className="flex flex-wrap items-center gap-2.5 px-3 py-2 sm:px-4">
                   <span className="flex size-9 shrink-0 items-center justify-center overflow-hidden rounded-md bg-muted">
                     {product.imageUrl ? (
                       <Image unoptimized src={product.imageUrl} alt="" width={36} height={36} className="size-full object-cover" />
                     ) : <Package aria-hidden="true" className="size-4 text-muted-foreground" />}
                   </span>
-                  <span className="min-w-0 flex-1 break-words text-sm font-medium">{product.title}</span>
+                  <span className="min-w-0 flex-1 basis-28 break-words text-sm font-medium">{product.title}</span>
                   {product.localId && (
-                    <Button asChild variant="ghost" size="sm" className="shrink-0">
-                      <Link href={`/protected/products/${product.localId}/pricing`} aria-label={`Precio y packs de ${product.title}`}>
-                        Precio y packs
-                      </Link>
-                    </Button>
+                    <div className="ml-auto flex shrink-0 items-center">
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/protected/products/${product.localId}/pricing`} aria-label={`Precio y packs de ${product.title}`}>
+                          Precio y packs
+                        </Link>
+                      </Button>
+                      <Button asChild variant="ghost" size="sm">
+                        <Link href={`/protected/products/${product.localId}/reviews`} aria-label={`Reseñas de ${product.title}`}>
+                          Reseñas
+                        </Link>
+                      </Button>
+                    </div>
                   )}
                 </li>
               ))}

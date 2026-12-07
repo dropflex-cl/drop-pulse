@@ -4,6 +4,9 @@ import { mcpConfigurationOr404, mcpCors, mcpHttpError, noStore } from "@/lib/mcp
 import { assertMcpRequestOrigin, authenticateMcp } from "@/lib/mcp/oauth";
 import { checkLiveMcpGrant } from "@/lib/mcp/oauth-store";
 import { createProductMcp } from "@/lib/products/mcp";
+import { getReviewImport, startReviewImport } from "@/lib/reviews/import";
+
+export const maxDuration = 300;
 
 async function handle(request: Request) {
   let config;
@@ -35,6 +38,8 @@ async function handle(request: Request) {
       savePricing: (id, updatedAt, currency, pricing) => db.rpc("mcp_product_pricing", {
         ...identity, p_product_id: id, p_expected_updated_at: updatedAt, p_currency: currency, p_pricing: pricing,
       }),
+      startReviewImport: (input) => startReviewImport(identity.p_user_id, input),
+      getReviewImport: (id) => getReviewImport(identity.p_user_id, id),
     });
     const transport = new WebStandardStreamableHTTPServerTransport({
       enableJsonResponse: true,
