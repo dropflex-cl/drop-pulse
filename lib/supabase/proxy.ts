@@ -3,6 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
 
 export async function updateSession(request: NextRequest) {
+  // The MCP authenticates its own bearer token.
+  if (request.nextUrl.pathname === "/api/mcp") return NextResponse.next();
+
   let supabaseResponse = NextResponse.next({
     request,
   });
