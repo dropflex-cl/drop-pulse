@@ -787,6 +787,7 @@ export interface PublishState {
     packs: { units: number; price: number; label?: string }[];
     reviews: number;
     accent: string | null;
+    storefrontIcon?: import("@/lib/shopify/components/_shared/storefront-icon").StorefrontIcon;
     policies: string[];
   };
   currency: string;
@@ -868,7 +869,7 @@ export interface EventProductView {
   /** El motivo es la clave de Anthropic: se ofrece «Ir a Ajustes». */
   copyNeedsAi?: boolean;
   /** Para la vista previa. */
-  preview: { title: string; subtitle: string; price: number | null; compareAt: number | null; currency: string };
+  preview: { title: string; subtitle: string; price: number | null; compareAt: number | null; currency: string; storefrontIcon?: import("@/lib/shopify/components/_shared/storefront-icon").StorefrontIcon };
 }
 
 export interface EventsOverview {

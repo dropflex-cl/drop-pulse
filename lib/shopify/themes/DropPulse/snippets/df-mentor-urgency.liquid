@@ -1,3 +1,4 @@
+{%- assign storefront_icon = product.metafields.dropflex.storefront_icon.value -%}
 <df-mentor-section class="df df-mentor ebu df-event-bar df-ev-only" {% if ev.ticker_items.size > 0 %}data-df-mentor-running{% endif %} style="{% render 'df-accent-vars', product: product %}"
   data-df-event-clock data-start="{{ ev.start }}" data-end="{{ ev.to }}" data-during="{{ ev.countdown_during | escape }}">
   {%- capture spark -%}<path d="M12 0c.6 5.6 3.2 9.1 12 12-8.8 2.9-11.4 6.4-12 12-.6-5.6-3.2-9.1-12-12 8.8-2.9 11.4-6.4 12-12z"/>{%- endcapture -%}
@@ -46,7 +47,7 @@
           <span class="ebu-group" {% if copy > 1 %}aria-hidden="true" data-df-mentor-clone{% endif %}>
             {% for item in ev.ticker_items limit: 3 %}
               <span class="ebu-item">{{ item | escape }}</span>
-              <span class="ebu-sep" aria-hidden="true"><svg viewBox="0 0 24 24">{{ spark }}</svg></span>
+              <span class="ebu-sep" aria-hidden="true">{% if storefront_icon != blank %}{% render 'df-icon', name: storefront_icon %}{% else %}<svg viewBox="0 0 24 24">{{ spark }}</svg>{% endif %}</span>
             {% endfor %}
           </span>
         {% endfor %}

@@ -154,6 +154,7 @@ export async function getEventDetail(slug: string, at?: number): Promise<EventDe
       copyLocked: null,
       copyNeedsAi: false,
       preview: {
+        storefrontIcon: r.storefront_icon,
         title: listing?.title ?? r.title,
         subtitle: listing?.short_description ?? "",
         price: plan?.salePrice ?? r.price ?? null,

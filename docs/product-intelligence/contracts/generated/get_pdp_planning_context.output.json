@@ -421,8 +421,13 @@
                 "enum": [
                   "1:1",
                   "3:4",
+                  "4:5",
                   "9:16"
                 ]
+              },
+              "fit": {
+                "type": "string",
+                "const": "cover"
               },
               "hint": {
                 "type": "string"

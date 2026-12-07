@@ -8,7 +8,7 @@ import type { CatalogImage, ImagePick } from "@/lib/types";
 // producto: las fotos de Información base y las imágenes de la etapa Imágenes. Tocar una la agrega
 // al final (su número es el orden en la tienda); tocarla otra vez la quita.
 
-const RATIO: Record<ImageSlot["ratio"], string> = { "1:1": "cuadrada", "3:4": "vertical 3:4", "9:16": "vertical 9:16" };
+const RATIO: Record<ImageSlot["ratio"], string> = { "1:1": "cuadrada", "3:4": "vertical 3:4", "4:5": "vertical 4:5", "9:16": "vertical 9:16" };
 
 export interface SlotImagePickerProps {
   slots: ImageSlot[];
@@ -43,7 +43,7 @@ export function SlotImagePicker({ slots, picks, images, onChange, imagesHref }: 
               </span>
             </div>
             <p className="-mt-1 text-caption text-muted-foreground">
-              {slot.hint} Foto {RATIO[slot.ratio]}.
+              {slot.hint}{slot.fit !== "cover" ? ` Foto ${RATIO[slot.ratio]}.` : null}
             </p>
             {images.length ? (
               <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">

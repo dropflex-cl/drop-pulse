@@ -29,6 +29,8 @@ export interface DelegatedGrant {
 }
 
 export const toolScopes: Record<ToolName, readonly PiScope[]> = {
+  get_storefront_icon: ["product_intelligence:read"],
+  save_storefront_icon: ["product_intelligence:write"],
   get_shopify_automation: ["product_intelligence:read"],
   authorize_shopify_automation: ["product_intelligence:read", "product_intelligence:write"],
   disable_shopify_automation: ["product_intelligence:read", "product_intelligence:write"],

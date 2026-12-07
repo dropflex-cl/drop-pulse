@@ -22,7 +22,7 @@ describe("Una página efectiva para ficha, editor y Shopify",()=>{
   delete page.experienceManifest;expect(effectivePage(page).components.map(c=>c.id)).toEqual(["faq-and-text"]);
  });
  it("conserva páginas anteriores con contenido nativo vigente, sin exigir estrategia ni experiencia",()=>{
-  const page=input();delete page.listingVariants;expect(effectivePage(page).listing).toEqual(listing);expect(effectivePage(page).experience).toBeNull();expect(effectivePage(page).components.map(c=>c.id)).toEqual(["pain-block","faq-and-text"]);
+  const page=input();delete page.listingVariants;expect(effectivePage(page).listing).toEqual(listing);expect(effectivePage(page).experience).toBeNull();expect(effectivePage(page).components.map(c=>c.id)).toEqual(["faq-and-text","pain-block"]);
  });
  it("muestra experiencias con distinto orden aunque compartan el texto default",()=>{
   const page=input();delete page.listingVariants;page.experienceManifest={schema_version:"1.0",enabled:true,experiences:[{...experience("main",null,true),sections:[section("listing")]},{...experience("alternate","video"),sections:[section("listing"),section("faq-and-text")]}]};

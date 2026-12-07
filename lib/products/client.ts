@@ -4,6 +4,7 @@ import type { PackLabel } from "@/lib/pricing/labels-schemas";
 import type { ImageProvider, ImageProviderChoice, ImageStage } from "@/lib/image-provider";
 import type { PricingForm } from "@/lib/pricing/plan";
 import type { ProductData } from "@/lib/products/product-data";
+import type { StorefrontIcon } from "@/lib/shopify/components/_shared/storefront-icon";
 import type { CopyState, CreativesState, CustomerReview, ImagePick, PackLabelsProposal, PageImagesState, PublishState, ReferenceImage, ReviewImport, SavedPricingDto, VideosState } from "@/lib/types";
 
 export class ProductApiClientError extends Error {
@@ -102,6 +103,7 @@ function signedUpload<T>(file: File, onProgress: (p: number) => void, flow: (put
 export const productsApi = {
   setUpsell: (id: string, upsell: boolean) => send<{ upsell: boolean }>("PUT", `/${id}/upsell`, { upsell }),
   publishState: (id: string) => call<PublishState>(`/${id}/publish`),
+  saveStorefrontIcon: (id: string, icon: StorefrontIcon) => send<{ icon: StorefrontIcon }>("PUT", `/${id}/publish/icon`, { icon }),
   publish: (id: string) => send<PublishState>("POST", `/${id}/publish`),
   creatives: (id: string) => call<CreativesState>(`/${id}/creatives`),
   editConcept: (id: string, conceptId: string, texts: { role: string; text: string }[]) => send<CreativesState>("PATCH", `/${id}/creatives/concepts/${conceptId}`, { texts }),

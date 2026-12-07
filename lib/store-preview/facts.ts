@@ -42,6 +42,7 @@ export interface StorePack {
 }
 
 export interface StoreFacts {
+  storefrontIcon?: import("@/lib/shopify/components/_shared/storefront-icon").StorefrontIcon;
   /** Solo cuando existe una lectura operativa real. Sin ella el preview indica que Shopify lo resuelve. */
   inventory?: { available: boolean; quantity?: number; management?: string | null; policy?: string };
   policyLinks?: { refund?: string; shipping?: string };

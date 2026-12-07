@@ -87,7 +87,7 @@ export function readKit(dir = KIT_DIR): Kit {
   // Esta transición también debe ofrecer Actualizar tema cuando el código ya está al día.
   const kit = {
     files,
-    version: md5(Buffer.from(`${code}\npdp-intro:1\npdp-review-order:1\npdp-purchase-hierarchy:1\npdp-dispatch-ticket:1\npdp-offer-first:2\npdp-product-template:1`)).slice(0, 10),
+    version: md5(Buffer.from(`${code}\npdp-intro:1\npdp-review-order:1\npdp-purchase-hierarchy:1\npdp-dispatch-ticket:1\npdp-offer-first:2\npdp-product-template:2`)).slice(0, 10),
   };
   if (dir === KIT_DIR) memo = kit;
   return kit;
@@ -633,6 +633,12 @@ const priorPdpSections = [
   "product_includes", "insta_story", "customer_stories", "review_wall", "expert_endorsement",
   "comparison_table", "guarantee", "faq_and_text", "offer_summary",
 ];
+const priorShrinePdpSections = [
+  "main", "ugc_slider", "pain_block", "mechanism", "before_after", "image_with_benefits",
+  "use_cases", "stats_with_image", "results_timeline", "usage_steps", "product_includes",
+  "insta_story", "customer_stories", "expert_endorsement", "offer_summary", "comparison_table",
+  "faq_and_text", "community_photos", "offer_ticker", "scrolling_benefits", "guarantee", "review_wall",
+];
 const priorPdpBlocks = [
   "google_rating", "review_stars", "title", "price", "subtitle", "pack_offers", "benefit_usps",
   "buy_buttons", "purchase_confidence", "shipping_timeline", "benefit_double_box", "inventory",
@@ -652,6 +658,13 @@ export function withPdpProductTemplate(remote: string, kitTemplate: string): str
   }
   const matches = (current: string[] | undefined, previous: string[]) =>
     JSON.stringify(current) === JSON.stringify(previous);
+  if (matches(data?.order, priorShrinePdpSections)) {
+    if (!Array.isArray(kit?.order) || matches(data.order, kit.order) ||
+      kit.order.length !== priorShrinePdpSections.length ||
+      !kit.order.every((key: string) => data.sections?.[key]?.type === kit.sections?.[key]?.type && data.sections?.[key]?.type)) return null;
+    data.order = [...kit.order];
+    return JSON.stringify(data);
+  }
   const details = data?.sections?.main?.blocks?.["product-details"];
   const defaults = kit?.sections?.main?.blocks?.["product-details"];
   if (

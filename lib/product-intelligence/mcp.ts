@@ -41,6 +41,8 @@ export type DomainExecutor = (
 ) => Promise<unknown>;
 
 const descriptions: Record<ToolName, string> = {
+  get_storefront_icon: "Lee el ícono decorativo vigente y las opciones para las fotos de Comunidad y las cintas de campaña del producto.",
+  save_storefront_icon: "Guarda el ícono decorativo elegido explícitamente para Comunidad y las cintas, en el mismo ajuste de Publicación. null restaura el tema. Guardar no publica ni cambia otros íconos.",
   get_ad_carousels: "Lee carruseles publicitarios vigentes, tarjetas ordenadas, textos, escenas y contrato real. No genera ni publica.",
   save_ad_carousel: "Guarda un carrusel de 2 a 10 tarjetas como una pieza publicitaria. Conserva imágenes y usos omitidos. UI y MCP editan el mismo contenido; no genera, publica ni lanza Meta Ads.",
   ...visualDescriptions,

@@ -193,7 +193,10 @@ export function prepareVisualReview(state: VisualState, input: { record_id: stri
     const target = record.payload.target as VisualTarget, found = state.targets.find(t => t.key === targetKey(target));
     if (!found) invalidVisual("El destino ya no existe. Elige otro espacio.", "VALIDATION_ERROR");
     const file = state.files.find(f => f.id === asset.payload.file_id);
-    const ratio = ["creative_concept", "ad_carousel_card"].includes(target.type) ? (target as { ratio: string }).ratio : target.type === "gallery_shot" ? SLOT_RATIO[slotKind(target.slot)!] : ["landing_component", "landing_section"].includes(target.type) ? ((found.value as { detail?: { slot?: { ratio?: string } } }).detail?.slot?.ratio ?? null) : null;
+    const slot = (found.value as { detail?: { slot?: { ratio?: string; fit?: string } } }).detail?.slot;
+    const ratio = target.type === "creative_concept" || target.type === "ad_carousel_card" ? target.ratio
+      : target.type === "gallery_shot" ? SLOT_RATIO[slotKind(target.slot)!]
+      : (target.type === "landing_component" || target.type === "landing_section") && slot?.fit !== "cover" ? slot?.ratio : null;
     if (!file) invalidVisual("El archivo no está disponible.", "VALIDATION_ERROR");
     if (ratio) { const [w, h] = ratio.split(":").map(Number); if (Math.abs(file.width / file.height - w / h) > 0.02) invalidVisual("Crea y revisa un encuadre con el formato del destino antes de usarlo.", "VALIDATION_ERROR"); }
     // Acknowledged asset validity advances this use, preserving original asset provenance.

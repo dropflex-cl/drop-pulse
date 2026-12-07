@@ -414,8 +414,14 @@
   "order": [
     "main",
     "ugc_slider",
-    "pain_block",
+    "comparison_table",
     "mechanism",
+    "faq_and_text",
+    "community_photos",
+    "offer_ticker",
+    "guarantee",
+    "review_wall",
+    "pain_block",
     "before_after",
     "image_with_benefits",
     "use_cases",
@@ -427,12 +433,6 @@
     "customer_stories",
     "expert_endorsement",
     "offer_summary",
-    "comparison_table",
-    "faq_and_text",
-    "community_photos",
-    "offer_ticker",
-    "scrolling_benefits",
-    "guarantee",
-    "review_wall"
+    "scrolling_benefits"
   ]
 }

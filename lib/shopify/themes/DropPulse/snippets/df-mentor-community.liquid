@@ -1,5 +1,7 @@
 {%- if content.heading != blank -%}
   {%- liquid
+    assign storefront_icon = product.metafields.dropflex.storefront_icon.value
+    assign sticker_icon = storefront_icon | default: 'heart'
     assign files = photos | where: 'id'
     assign indices = variant.media_indices.photos
     if variant != blank
@@ -14,7 +16,7 @@
       <div class="ecu-wave ecu-wave--top"><div class="w2">{{ ecu_wave }}</div><div class="w1">{{ ecu_wave }}</div></div>
       <div class="ecu-wave ecu-wave--bot"><div class="w2">{{ ecu_wave }}</div><div class="w1">{{ ecu_wave }}</div></div>
       <div class="ecu-head">
-        <p class="ecu-label"><span class="ecu-dot" aria-hidden="true"></span>Comunidad</p>
+        <p class="ecu-label">{% if storefront_icon != blank %}{% render 'df-icon', name: storefront_icon, class: 'ecu-symbol' %}{% else %}<span class="ecu-dot" aria-hidden="true"></span>{% endif %}Comunidad</p>
         <h2 class="ecu-title">{{ content.heading | escape }}</h2>
         {% if content.description != blank %}<p class="ecu-desc">{{ content.description | escape }}</p>{% endif %}
       </div>
@@ -45,7 +47,7 @@
                     <figure class="ecu-card{% if caption == blank %} no-cap{% endif %}">
                       <div class="ecu-media">
                         {{ image | image_url: width: 700 | image_tag: loading: 'lazy' }}
-                        <span class="ecu-sticker" aria-hidden="true">{% render 'df-icon', name: 'heart' %}</span>
+                        <span class="ecu-sticker" aria-hidden="true">{% render 'df-icon', name: sticker_icon %}</span>
                       </div>
                       {% if caption != blank %}<figcaption class="ecu-cap">{{ caption | escape }}</figcaption>{% endif %}
                     </figure>

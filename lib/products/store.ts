@@ -29,6 +29,7 @@ export interface ProductRow {
   currency: string;
   /** Color de acento de la página del producto (#rrggbb); null si no se eligió. */
   page_accent_color: string | null;
+  storefront_icon?: import("@/lib/shopify/components/_shared/storefront-icon").StorefrontIcon;
   /** Se vende como extra en el checkout: no se optimiza y no aparece en Productos ni en Hoy. */
   is_upsell: boolean;
   pdp_persuasion_enabled?: boolean;

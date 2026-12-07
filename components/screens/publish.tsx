@@ -5,10 +5,12 @@ import { useEffect, useState } from "react";
 import { Button, EmptyState, Icon, Notice, StatusBadge, notify } from "@/components/df";
 import { AssistantScope } from "@/components/shell/assistant-provider";
 import { StickyActions } from "@/components/shell/sticky-actions";
+import { DfIcon } from "@/components/store-preview/primitives";
 import { useDesktop } from "@/components/shell/use-desktop";
 import { money } from "@/lib/format";
 import { ProductApiClientError, productsApi, themeApi } from "@/lib/products/client";
 import { productHref } from "@/lib/routes";
+import { STOREFRONT_ICON_KEYS, STOREFRONT_ICON_LABELS } from "@/lib/shopify/components/_shared/storefront-icon";
 import type { Product, PublishState, StageKey } from "@/lib/types";
 import { cn } from "@/lib/utils";
 
@@ -348,6 +350,7 @@ export function PublishScreen({ product, initial }: { product: Product; initial:
 
   const primaryLabel = publishing ? "Publicando" : published ? (publication?.stale ? "Publicar cambios" : "Publicar de nuevo") : "Publicar en mi tienda";
   const actionClass = "max-lg:w-full lg:h-control lg:text-row";
+  const iconOptions = [null, ...STOREFRONT_ICON_KEYS];
 
   return (
     <div className="@container flex flex-col lg:min-h-svh">
@@ -355,6 +358,26 @@ export function PublishScreen({ product, initial }: { product: Product; initial:
 
       <div className="flex flex-1 flex-col gap-4 px-4 pt-2 pb-4 lg:px-8 lg:pt-6">
         <p className="hidden text-body text-muted-foreground lg:block">Publicar en tu tienda · {subtitle}</p>
+        <fieldset disabled={busy !== null || working} aria-describedby="storefront-icon-help" className="rounded-lg border bg-card p-4">
+          <legend className="px-2 text-heading">Ícono de la página</legend>
+          <p id="storefront-icon-help" className="mb-3 text-label font-normal text-muted-foreground">Aparece en las fotos de Comunidad y en las cintas de campaña.</p>
+          <div className="flex flex-wrap gap-2">
+            {iconOptions.map(icon => {
+              const selected = (plan.storefrontIcon ?? null) === icon;
+              return <label key={icon ?? "theme"} className={cn(
+                "flex min-h-touch cursor-pointer items-center gap-2 rounded-md border px-3 text-label focus-within:ring-2 focus-within:ring-ring has-[:disabled]:cursor-default",
+                selected && "border-primary bg-primary-soft",
+              )}>
+                <input type="radio" name="storefront-icon" checked={selected} className="sr-only" onChange={() => {
+                  void act("icon", () => productsApi.saveStorefrontIcon(product.id, icon), "No pudimos guardar el ícono. Intenta de nuevo.", "Ícono guardado");
+                }} />
+                {icon ? <DfIcon name={icon} className="size-5" /> : null}
+                {icon ? STOREFRONT_ICON_LABELS[icon] : "Del tema"}
+              </label>;
+            })}
+          </div>
+          {busy === "icon" ? <p role="status" className="mt-2 text-label font-normal text-muted-foreground">Guardando ícono…</p> : null}
+        </fieldset>
         {body}
         {error ? (
           <p role="alert" className="text-label font-normal text-destructive">
@@ -376,7 +399,7 @@ export function PublishScreen({ product, initial }: { product: Product; initial:
             {desktop ? "Abrir anuncios" : "Anuncios"}
           </Button>
         ) : null}
-        <Button variant="primary" size="lg" icon="send" loading={busy === "publish" || publishing} disabled={blocked || publishing || (published && !publication?.stale && busy !== null)} onClick={publish} className={actionClass}>
+        <Button variant="primary" size="lg" icon="send" loading={busy === "publish" || publishing} disabled={blocked || publishing || busy === "icon" || (published && !publication?.stale && busy !== null)} onClick={publish} className={actionClass}>
           {primaryLabel}
         </Button>
       </StickyActions>

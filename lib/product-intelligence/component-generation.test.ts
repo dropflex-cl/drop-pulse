@@ -14,6 +14,16 @@ function contextFixture() {
   return f;
 }
 describe("Contexto de cada componente desde el tema y el hook", () => {
+  it("descubre la secuencia de Petspup antes de los apoyos de DropFlex", () => {
+    const { state } = contextFixture();
+    const { template } = componentGenerationContext(state, "comparison-table");
+    expect(template.body_order.slice(0, 8)).toEqual([
+      "ugc-slider", "comparison-table", "mechanism", "faq-and-text", "community-photos",
+      "offer-ticker", "guarantee", "review-wall",
+    ]);
+    expect(template.body_order.indexOf("before-after")).toBeGreaterThan(7);
+    expect(pdpCompletionReport(state).template).toEqual(template);
+  });
   it("descubre urgencia manual opcional sin convertirla en un requisito de stock", () => {
     const f = contextFixture();
     const context = componentGenerationContext(f.state, "inventory");
@@ -100,6 +110,19 @@ describe("Contexto de cada componente desde el tema y el hook", () => {
     expect(() => prepareVisualReview(f.state, { record_id: bindings[0].id, decision: "select", reason: "", tags: [] })).toThrow("formato del destino");
     expect(parseToolInput("get_component_generation_context", { product_id: f.product, component: "insta-story" })).toMatchObject({ content_variant_key: "default" });
     expect(() => componentGenerationContext(f.state, "insta-story", "missing")).toThrow("variante no existe");
+  });
+  it("asigna una foto original de Comunidad aunque su proporción difiera de la tarjeta", () => {
+    const { state, identity, hash } = contextFixture();
+    const slot = componentGenerationContext(state, "community-photos").component.image_slots[0];
+    expect(slot).toMatchObject({ key: "photos", ratio: "4:5", fit: "cover", max: 8 });
+    state.files = [{ id: identity, bucket: "page-media", storage_path: "authorized.webp", mime_type: "image/webp", width: 900, height: 1200, size_bytes: 100, sha256: hash }];
+    const asset = makeVisualRecord(state, "asset", { file_id: identity }, "approved");
+    state.records.push(asset);
+    const target = { type: "landing_component" as const, component: "community-photos", content_variant_key: "default", slot: "photos", position: 8 };
+    state.targets.push({ key: targetKey(target), etag: hash, value: { target, detail: { slot } } });
+    const [binding] = prepareBindings(state, asset.id, [{ target, target_etag: hash }]);
+    state.records.push(binding);
+    expect(prepareVisualReview(state, { record_id: binding.id, decision: "select", reason: "", tags: [] })[0]).toMatchObject({ status: "selected" });
   });
   it("una toma nueva usa la base vigente; el cambio no invalida archivos ni planes existentes", () => {
     const f = contextFixture(), identity = prepareIdentity(f.state, f.identityInput);

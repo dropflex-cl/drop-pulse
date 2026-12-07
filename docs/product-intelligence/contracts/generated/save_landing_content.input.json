@@ -1092,7 +1092,8 @@
             "award",
             "phone",
             "headset",
-            "flag"
+            "flag",
+            "paw"
           ],
           "description": "Ícono que representa este beneficio del producto."
         },
@@ -1452,7 +1453,8 @@
             "award",
             "phone",
             "headset",
-            "flag"
+            "flag",
+            "paw"
           ],
           "description": "Ícono que representa el beneficio (cash = pago, truck = envío, return = cambios, flag = origen, headset = soporte)."
         },
@@ -1845,7 +1847,8 @@
             "award",
             "phone",
             "headset",
-            "flag"
+            "flag",
+            "paw"
           ],
           "description": "Ícono de la tarjeta: cash o lock = pago, return o shield = cambio/garantía, truck = envío, headset = soporte."
         },
@@ -2035,7 +2038,8 @@
             "award",
             "phone",
             "headset",
-            "flag"
+            "flag",
+            "paw"
           ],
           "description": "Ícono que calza con su línea; uno distinto por línea."
         },
@@ -2475,7 +2479,8 @@
         "award",
         "phone",
         "headset",
-        "flag"
+        "flag",
+        "paw"
       ],
       "description": "Ícono del beneficio: cash (pago al recibir), truck, return, shield, headset, lock…"
     },
@@ -2743,7 +2748,8 @@
             "award",
             "phone",
             "headset",
-            "flag"
+            "flag",
+            "paw"
           ],
           "description": "Ícono del eje del beneficio: target (función), hand (comodidad), feather o leaf (material), clock (facilidad), globe (versatilidad), droplet (cuidado)…"
         },

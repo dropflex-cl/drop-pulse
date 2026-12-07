@@ -134,6 +134,14 @@ describe("productSet", () => {
 });
 
 describe("metafields", () => {
+  it("publica el ícono común de la página y lo retira al restaurar el del tema", () => {
+    const saved = input({ storefrontIcon: "paw" });
+    expect(productMetafields(saved, gids).set).toContainEqual(expect.objectContaining({
+      key: "storefront_icon", type: "single_line_text_field", value: "paw",
+    }));
+    expect(productMetafields(input(), gids).remove).toContain("storefront_icon");
+    expect(fingerprint(saved)).not.toBe(fingerprint(input()));
+  });
   it("publica urgencia manual y conserva el texto vacío que la oculta", () => {
     for (const urgency_text of ["Últimas unidades disponibles", ""]) {
       const content = { ...(example("inventory") as object), urgency_text };

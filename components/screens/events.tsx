@@ -71,6 +71,7 @@ export function EventPreview({ event, products, tickerPolicies }: { event: Event
         <StoreFrame scale={0.85}>
           <EventLayerPreview
             mentorLayout
+            storefrontIcon={product?.preview.storefrontIcon}
             look={look}
             layers={layers}
             countdown={layers.countdown ? remaining(event) : null}

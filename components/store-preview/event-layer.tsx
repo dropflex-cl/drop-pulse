@@ -2,6 +2,7 @@ import { Fragment } from "react";
 import { DECOR_PATHS } from "@/lib/events/decor";
 import type { TickerItem } from "@/lib/events/ticker";
 import { formatMoney } from "@/lib/store-preview/facts";
+import type { StorefrontIcon } from "@/lib/shopify/components/_shared/storefront-icon";
 import type { EventDecorUi, EventLook } from "@/lib/types";
 import { DfIcon } from "./primitives";
 
@@ -25,6 +26,7 @@ export interface EventLayerPreviewProps {
   /** La cinta de avisos: aviso, mensajes propios y políticas (lib/events/ticker.ts). */
   ticker?: TickerItem[];
   mentorLayout?: boolean;
+  storefrontIcon?: StorefrontIcon;
   product: { title: string; subtitle: string; eventSubtitle?: string | null; price: number | null; compareAt: number | null; currency: string; image?: string };
 }
 
@@ -121,7 +123,7 @@ function Ticker({ items }: { items: TickerItem[] }) {
   );
 }
 
-function MentorClock({ look, clock, saving }: { look: EventLook; clock: EventLayerPreviewProps["clock"]; saving: string | null }) {
+function MentorClock({ look, clock, saving, icon }: { look: EventLook; clock: EventLayerPreviewProps["clock"]; saving: string | null; icon?: StorefrontIcon }) {
   return <div className="df df-mentor ebu df-event-bar">
     <div className="ebu-top"><div className="ebu-in">
       <div className="ebu-left"><span className="ebu-icon" aria-hidden="true"><DfIcon name="gift" /></span><div className="ebu-titles"><span className="ebu-title">{look.headline}</span>{saving ? <span className="ebu-sub">{saving}</span> : null}</div></div>
@@ -132,11 +134,15 @@ function MentorClock({ look, clock, saving }: { look: EventLook; clock: EventLay
       <span className="ebu-btn">Ver oferta<i aria-hidden="true"><DfIcon name="arrow-right" /></i></span>
     </div></div>
     <span className="ebu-line" aria-hidden="true"/><div className="ebu-phrase">{look.announcement}</div>
+    {look.tickerItems.length ? <div className="ebu-ribbon"><div className="ebu-belt"><span className="ebu-group">
+      {look.tickerItems.map((item, index) => <Fragment key={index}><span className="ebu-item">{item}</span>
+        <span className="ebu-sep" aria-hidden="true"><DfIcon name={icon ?? "sparkles"} /></span></Fragment>)}
+    </span></div></div> : null}
   </div>;
 }
 
-function MentorEventTicker({ items, countdown }: { items: TickerItem[]; countdown: EventLayerPreviewProps["countdown"] }) {
-  const messages = items.map((item, index) => <Fragment key={index}><span className={`etk-item${index === 0 ? " is-hl" : ""}`}><span className="etk-txt">{item.text}</span></span><span className="etk-sep" aria-hidden="true"><DfIcon name="sparkles" /></span></Fragment>);
+function MentorEventTicker({ items, countdown, icon }: { items: TickerItem[]; countdown: EventLayerPreviewProps["countdown"]; icon?: StorefrontIcon }) {
+  const messages = items.map((item, index) => <Fragment key={index}><span className={`etk-item${index === 0 ? " is-hl" : ""}`}><span className="etk-txt">{item.text}</span></span><span className="etk-sep" aria-hidden="true"><DfIcon name={icon ?? "sparkles"} /></span></Fragment>);
   return <div className="df df-mentor etk has-back">
     {countdown ? <p className={`df-event-countdown df-event-countdown--${countdown.phase}`}><span>{countdown.label}</span><span className="df-event-countdown__time">{countdown.time}</span></p> : null}
     <div className="etk-stage">
@@ -146,7 +152,7 @@ function MentorEventTicker({ items, countdown }: { items: TickerItem[]; countdow
   </div>;
 }
 
-export function EventLayerPreview({ look, layers, countdown, clock = null, early = false, ticker = [], product, mentorLayout = false }: EventLayerPreviewProps) {
+export function EventLayerPreview({ look, layers, countdown, clock = null, early = false, ticker = [], product, mentorLayout = false, storefrontIcon }: EventLayerPreviewProps) {
   const { price, compareAt, currency } = product;
   const save = price != null && compareAt != null && compareAt > price ? compareAt - price : 0;
   const percent = save > 0 && compareAt ? Math.round((save * 100) / compareAt) : 0;
@@ -167,7 +173,7 @@ export function EventLayerPreview({ look, layers, countdown, clock = null, early
       {look && layers.countdown ? (
         <>
           {mentorLayout
-            ? <MentorClock look={look} clock={clock} saving={percent > 0 ? `Ahorra ${percent} %` : null} />
+            ? <MentorClock look={look} clock={clock} saving={percent > 0 ? `Ahorra ${percent} %` : null} icon={storefrontIcon} />
             : <ClockBar look={look} decor={decor} clock={clock} early={early} saving={percent > 0 ? `Ahorra ${percent} %` : null} />}
         </>
       ) : look ? (
@@ -215,7 +221,7 @@ export function EventLayerPreview({ look, layers, countdown, clock = null, early
       </div>
       {christmas ? <span className="df-event-christmas-snow df-event-christmas-snow--preview" aria-hidden="true" /> : null}
       {look && layers.countdown && ticker.length ? (mentorLayout
-        ? <MentorEventTicker items={ticker} countdown={countdown} />
+        ? <MentorEventTicker items={ticker} countdown={countdown} icon={storefrontIcon} />
         : <div className="df df-offer-ticker">
         {countdown ? <p className={`df-event-countdown df-event-countdown--${countdown.phase}`}>
           <span>{countdown.label}</span><span className="df-event-countdown__time">{countdown.time}</span>

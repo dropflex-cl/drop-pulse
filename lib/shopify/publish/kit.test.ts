@@ -521,4 +521,23 @@ describe("migración a la nueva ficha", () => {
     remote.order.reverse();
     expect(withPdpProductTemplate(JSON.stringify(remote), current)).toBeNull();
   });
+
+  it("reordena la ficha ShrineEnry anterior conservando los ajustes y bloques", () => {
+    const remote = JSON.parse(current);
+    remote.order = [
+      "main", "ugc_slider", "pain_block", "mechanism", "before_after", "image_with_benefits",
+      "use_cases", "stats_with_image", "results_timeline", "usage_steps", "product_includes",
+      "insta_story", "customer_stories", "expert_endorsement", "offer_summary", "comparison_table",
+      "faq_and_text", "community_photos", "offer_ticker", "scrolling_benefits", "guarantee", "review_wall",
+    ];
+    remote.sections.comparison_table.disabled = true;
+    remote.sections.main.blocks["product-details"].blocks.price.settings.price_size = 42;
+    const migrated = JSON.parse(withPdpProductTemplate(JSON.stringify(remote), current)!);
+    expect(migrated.order).toEqual(JSON.parse(current).order);
+    expect(migrated.sections).toEqual(remote.sections);
+    expect(withPdpProductTemplate(JSON.stringify(migrated), current)).toBeNull();
+
+    remote.order.reverse();
+    expect(withPdpProductTemplate(JSON.stringify(remote), current)).toBeNull();
+  });
 });

@@ -15,6 +15,7 @@ import {
   type LandingVariant,
 } from "@/lib/copy/variants";
 import type { Listing } from "@/lib/copy/listing";
+import type { StorefrontIcon } from "@/lib/shopify/components/_shared/storefront-icon";
 import { CATALOG, componentById } from "@/lib/shopify/components/catalog";
 import { SHARED_METAFIELDS } from "@/lib/shopify/components/define";
 
@@ -136,6 +137,7 @@ export interface PublishInput {
   reviews: PublishReview[];
   packs: PublishPack[];
   accent: string | null;
+  storefrontIcon?: StorefrontIcon;
   /** Portada, galería y beneficios, en el orden de la página. */
   gallery: PublishImage[];
 }
@@ -375,6 +377,8 @@ export function productMetafields(
     set.push(
       mf(SHARED_METAFIELDS.accent.key, "color", input.accent.toLowerCase()),
     );
+  if (input.storefrontIcon)
+    set.push(mf(SHARED_METAFIELDS.storefrontIcon.key, SHARED_METAFIELDS.storefrontIcon.type, input.storefrontIcon));
 
   if (input.listingVariants) {
     const gallery = SHARED_METAFIELDS.landingGallery;

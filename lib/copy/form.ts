@@ -373,6 +373,7 @@ export function emptyValue(f: FormField): unknown {
 
 /** Nombres de los íconos del tema (df-icon.liquid) en el selector. */
 export const ICON_LABELS: Record<string, string> = {
+  paw: "Huella",
   check: "Visto",
   "check-circle": "Visto en círculo",
   "x-circle": "Equis",

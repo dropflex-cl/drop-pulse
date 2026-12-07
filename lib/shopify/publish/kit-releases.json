@@ -94,6 +94,7 @@
     "f0e74e14ad",
     "f1aae22961",
     "f4b1f58758",
+    "f58959b181",
     "f9f3aa1b14",
     "faaba09899",
     "fad61f525d",
@@ -236,7 +237,8 @@
       "e9f65d39c0235adee7212ceb77bdf39e"
     ],
     "assets/df-mentor.css": [
-      "8edce450f07a7e35bf7a0417f83d4341"
+      "8edce450f07a7e35bf7a0417f83d4341",
+      "bfd9bf318767bf1739d34b7720ee0138"
     ],
     "assets/df-mentor.js": [
       "ceb8ebb71bfb263ca82b53eefe531d0b"
@@ -1825,7 +1827,8 @@
       "61830fe611b4391192b207e6d8d3d766"
     ],
     "snippets/df-icon.liquid": [
-      "5b51a637a1799d891f29113a05505d99"
+      "5b51a637a1799d891f29113a05505d99",
+      "bf1f98be46819536914dc838a08047db"
     ],
     "snippets/df-image-with-benefits-content.liquid": [
       "6efc19c8b4b25d6a846d90f82eaaa436",
@@ -1868,7 +1871,8 @@
       "00da41d25ad3dccb6e4aafc5ada30e89"
     ],
     "snippets/df-mentor-community.liquid": [
-      "f68fa77fbf8531b90dcb17f9f41d10ee"
+      "f68fa77fbf8531b90dcb17f9f41d10ee",
+      "f8086e0b2ad87cd8b1cfe0713777d99e"
     ],
     "snippets/df-mentor-comparison.liquid": [
       "ff45f5f162726a7549a2be83656281ea"
@@ -1895,10 +1899,12 @@
       "558844764083a38cc370927f9857d09d"
     ],
     "snippets/df-mentor-ticker.liquid": [
-      "abc4cf555bde67940f6870f3baea316b"
+      "abc4cf555bde67940f6870f3baea316b",
+      "f56b3d2d98928715d6f4886e757f7da5"
     ],
     "snippets/df-mentor-urgency.liquid": [
-      "32dd71a2f3312234a6b77c9d9fb54abf"
+      "32dd71a2f3312234a6b77c9d9fb54abf",
+      "86b4f261b161dbf50446b3d920a92fc0"
     ],
     "snippets/df-mentor-videos.liquid": [
       "69f64616269f24e3900fd11a8ae3f1de"

@@ -11,6 +11,7 @@ import { SLOT_METAFIELD } from "@/lib/shopify/publish/mapping";
 import { FIXTURE_FACTS, EMPTY_FACTS } from "@/lib/store-preview/fixture";
 import type { StoreFacts } from "@/lib/store-preview/facts";
 import { settingsOf } from "@/lib/store-preview/settings";
+import { ICON_PATHS } from "@/lib/store-preview/theme.generated";
 import { PREVIEWS, storefrontPreview } from "./registry";
 import { EventLayerPreview } from "./event-layer";
 import { PackOffersPreview, PricePreview } from "./listing";
@@ -58,6 +59,7 @@ async function liquidMarkup(id: string, content: unknown, f: StoreFacts, images:
     reviews_images: f.reviews.flatMap(r => r.photos.map(media)),
     offer: { packs: (f.packs ?? []).map(p => ({ ...p, price: p.price * 100, compare_at: (p.compareAt ?? 0) * 100 })) },
     gif_strip_media: (f.gifs ?? []).map(media),
+    storefront_icon: f.storefrontIcon,
   };
   const mediaIndices: Record<string, (number | null)[]> = {};
   for (const [slot, spec] of Object.entries(SLOT_METAFIELD[id] ?? {})) {
@@ -304,6 +306,23 @@ describe("contrato visual Liquid → React", () => {
 });
 
 describe("ShrineEnry Liquid y preview con datos de la variante", () => {
+  it("usa el ícono elegido en las fotos de Comunidad y los separadores de campaña", async () => {
+    const f = { ...facts, storefrontIcon: "paw" as const };
+    const images = { photos: ["https://example.test/comunidad.webp"] };
+    const content = { heading: "Fotos de la comunidad" };
+    const Community = storefrontPreview("community-photos");
+    const liquid = await liquidMarkup("community-photos", content, f, images, true);
+    const react = renderToStaticMarkup(<Community content={content} facts={f} images={images} />);
+    for (const markup of [liquid, react]) {
+      const document = parseHTML(markup).document;
+      expect(document.querySelectorAll(".ecu-sticker ellipse")).toHaveLength(4);
+      expect(document.querySelectorAll(".ecu-symbol ellipse")).toHaveLength(4);
+    }
+    const event = { name: "Campaña", announcement: "Oferta vigente", ticker_items: ["Mensaje de campaña"] };
+    const ticker = await engine.renderFile("df-mentor-ticker", { event });
+    const expected = parseHTML(`<svg>${ICON_PATHS.paw}</svg>`).document.querySelector("svg")?.innerHTML;
+    expect(parseHTML(ticker).document.querySelector(".etk-sep svg")?.innerHTML).toBe(expected);
+  });
   it.each([
     ["mechanism", ".prb-row", "steps", { heading: "Tu rutina paso a paso", transition_label: "Así cambia tu rutina", items: [{ title: "Inicio", body: "Primer paso de la rutina." }, { title: "Segundo paso", body: "La segunda tarjeta tiene su foto.", chip: "Solución" }] }],
     ["faq-and-text", ".efq-item", "questions", { heading: "Preguntas de esta rutina", items: [{ question: "¿Cómo se coloca?", answer: "Se coloca sobre la mesa." }, { question: "¿Qué tamaño tiene?", answer: "Mide lo indicado en la ficha." }] }],

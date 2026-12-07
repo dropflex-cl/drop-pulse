@@ -1,4 +1,5 @@
 import { carouselInputs, carouselOutputs } from "./carousel-schemas";
+import { storefrontIconInputs, storefrontIconOutputs } from "./storefront-icon-schemas";
 import { shopifyAutomationInputs, shopifyAutomationOutputs } from "./shopify-automation-schemas";
 import { visualInputSchemas, visualOutputs } from "./visual-schemas";
 import { persuasionInputSchemas, persuasionOutputs } from "./persuasion-schemas";
@@ -1561,6 +1562,7 @@ export const generationContextSchema = z.strictObject({
 });
 
 export const inputSchemas = {
+  ...storefrontIconInputs,
   ...carouselInputs,
   ...shopifyAutomationInputs,
   list_products: listProductsInput,
@@ -1584,6 +1586,7 @@ const landingOutputSchemas = landingOutputs(errorSchema);
 const packOutputs = packLabelsOutputs(errorSchema);
 const ugcOutputSchemas = ugcOutputs(errorSchema);
 export const outputSchemas = {
+  ...storefrontIconOutputs(errorSchema),
   ...carouselOutputs(errorSchema),
   ...shopifyAutomationOutputs(errorSchema),
   list_products: listProductsOutput(errorSchema),

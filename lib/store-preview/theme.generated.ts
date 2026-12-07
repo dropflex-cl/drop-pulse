@@ -32,6 +32,7 @@ export const ICON_PATHS: Record<string, string> = {
   "moon": "<path d=\"M19.5 14.5A8 8 0 019.5 4.5a8 8 0 1010 10z\"/>",
   "package": "<path d=\"M12 3l8 4.2v9.6L12 21l-8-4.2V7.2z\"/><path d=\"M4 7.2l8 4.3 8-4.3M12 11.5V21\"/>",
   "pause": "<path d=\"M8.5 5.5v13M15.5 5.5v13\" stroke-width=\"2.5\"/>",
+  "paw": "<path d=\"M12 11c-2.7 0-3.2 3-5.1 4.3-3.1 2.3-.8 6 2 5 1.3-.4 1.8-1.3 3.1-1.3s1.8.9 3.1 1.3c2.8 1 5.1-2.7 2-5C15.2 14 14.7 11 12 11Z\"/><ellipse cx=\"4.9\" cy=\"9.4\" rx=\"1.7\" ry=\"2.4\" transform=\"rotate(-24 4.9 9.4)\"/><ellipse cx=\"9.2\" cy=\"5.6\" rx=\"1.7\" ry=\"2.5\"/><ellipse cx=\"14.8\" cy=\"5.6\" rx=\"1.7\" ry=\"2.5\"/><ellipse cx=\"19.1\" cy=\"9.4\" rx=\"1.7\" ry=\"2.4\" transform=\"rotate(24 19.1 9.4)\"/>",
   "phone": "<path d=\"M6.5 3.5h3l1.5 4.5-2 1.3a11 11 0 005.7 5.7l1.3-2 4.5 1.5v3a2 2 0 01-2 2A16.5 16.5 0 014.5 5.5a2 2 0 012-2z\"/>",
   "play": "<path d=\"M8 5.5v13l10.5-6.5z\" fill=\"currentColor\"/>",
   "return": "<path d=\"M9 7H15.5a4.5 4.5 0 010 9H8\"/><path d=\"M11.5 4L8.5 7l3 3\"/>",

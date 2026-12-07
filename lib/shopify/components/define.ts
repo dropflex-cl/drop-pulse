@@ -12,7 +12,7 @@ export const ICON_KEYS = [
   "check", "check-circle", "x-circle", "truck", "package", "home", "cart", "cash", "shield", "lock",
   "return", "clock", "calendar", "star", "heart", "sparkles", "bolt", "leaf", "droplet", "sun",
   "moon", "battery", "feather", "ruler", "target", "thumbs-up", "users", "chat", "gift", "fire",
-  "eye", "hand", "globe", "award", "phone", "headset", "flag",
+  "eye", "hand", "globe", "award", "phone", "headset", "flag", "paw",
 ] as const;
 export type IconKey = (typeof ICON_KEYS)[number];
 
@@ -29,6 +29,8 @@ export const SHARED_METAFIELDS = {
   conversionSupports: { owner: "product", namespace: "dropflex", key: "conversion_supports", type: "json" },
   /** Producto · color (#rrggbb). products.page_accent_color. */
   accent: { owner: "product", namespace: "dropflex", key: "accent", type: "color" },
+  /** Producto · ícono decorativo compartido por Comunidad y las cintas de campaña. */
+  storefrontIcon: { owner: "product", namespace: "dropflex", key: "storefront_icon", type: "single_line_text_field" },
   /**
    * Producto · json. Valoración compartida editable de review-stars, con respaldo compatible de Hero y del resumen importado:
    * { rating: number|null (1 decimal), count: number, variants?: [{key, angle_id, hook_id, rating, count}] }.
@@ -117,7 +119,9 @@ export interface ImageSlot {
   /** Mínimo para que el componente se vea bien; 0 = el Liquid tiene respaldo (la foto del producto). */
   min: number;
   max: number;
-  ratio: "1:1" | "3:4" | "9:16";
+  ratio: "1:1" | "3:4" | "4:5" | "9:16";
+  /** El tema encuadra el original sin pedir otra imagen. */
+  fit?: "cover";
   /** Qué foto conviene, en una línea para el comerciante. */
   hint: string;
 }

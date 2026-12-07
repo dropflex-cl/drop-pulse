@@ -45,6 +45,7 @@ export async function publishState(userId: string, productId: string): Promise<P
       packs: input.packs.length > 1 ? input.packs.map((x) => ({ units: x.units, price: x.price, label: x.label })) : [],
       reviews: input.reviews.length,
       accent: input.accent,
+      storefrontIcon: input.storefrontIcon ?? null,
       policies,
     },
     currency,

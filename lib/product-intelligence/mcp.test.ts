@@ -16,6 +16,7 @@ import { VISUAL_REFERENCE_UI } from "./visual-reference-widget";
 import { createUgcExecutor } from "./ugc-service";
 import { ugcInputFixture } from "./ugc-fixtures";
 import { parseToolInput } from "./validation";
+import { createProductIntelligenceExecutor, PERSISTED_INTELLIGENCE_TOOLS } from "./knowledge-service";
 
 const validators = (): jsonSchemaValidator => {
   const ajv = new Ajv2020({ strict: false }); addFormats(ajv);
@@ -33,6 +34,25 @@ async function connect(execute: DomainExecutor, userId = "merchant-a", requestTi
 }
 
 describe("PI · protocolo MCP oficial", () => {
+  it("descubre y guarda el ícono de Comunidad y cintas por el protocolo MCP", async () => {
+    const product = "00000000-0000-4000-8000-000000000001";
+    let icon: string | null = null;
+    const storefrontIcon = vi.fn(async (args: Record<string, unknown>) => {
+      if (args.p_key) icon = args.p_icon as string | null;
+      return { ok: true, request_id: product, product_id: product, revision: 0, data: { icon, dry_run: false } };
+    });
+    const execute = createProductIntelligenceExecutor({ storefrontIcon, load: vi.fn(), commit: vi.fn(), loadKnowledge: vi.fn(), commitKnowledge: vi.fn() });
+    const session = await connect(execute, undefined, undefined, PERSISTED_INTELLIGENCE_TOOLS);
+    try {
+      const { tools } = await session.client.listTools();
+      expect(tools.map(tool => tool.name)).toEqual(expect.arrayContaining(["get_storefront_icon", "save_storefront_icon"]));
+      const saved = await session.client.callTool({ name: "save_storefront_icon", arguments: { product_id: product, icon: "paw" } });
+      expect(saved).toMatchObject({ isError: false, structuredContent: { data: { icon: "paw" } } });
+      const current = await session.client.callTool({ name: "get_storefront_icon", arguments: { product_id: product } });
+      expect(current).toMatchObject({ isError: false, structuredContent: { data: { icon: "paw", options: expect.arrayContaining([{ key: "paw", label: "Huella" }]) } } });
+      expect(storefrontIcon).toHaveBeenCalledWith(expect.objectContaining({ p_product_id: product, p_icon: "paw", p_hash: expect.stringMatching(/^[0-9a-f]{64}$/) }), expect.any(AbortSignal));
+    } finally { await session.close(); }
+  });
   it("devuelve el contrato UGC real por MCP y permite escribir ambos formatos", async () => {
     const input = ugcInputFixture();
     const repository = {

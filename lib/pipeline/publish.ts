@@ -435,6 +435,7 @@ export async function preparePublish(
     reviews: publishReviews,
     packs,
     accent: row.page_accent_color,
+    ...(row.storefront_icon ? { storefrontIcon: row.storefront_icon } : {}),
     gallery: !cover && listingGalleries.default?.length ? listingGalleries.default : galleryImages.map((g) => ({ key: g.key, alt: g.alt })),
   };
   input.experienceManifest = await prepareExperienceManifest(userId, productId, input, missing);

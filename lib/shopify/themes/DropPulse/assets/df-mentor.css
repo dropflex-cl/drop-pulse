@@ -588,6 +588,7 @@
   font-family: var(--df-font-body); font-size: 11px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em !important;
 }
 .df.ecu .ecu-dot { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--df-on-accent); animation: ecuPulse 2s ease-in-out var(--df-mentor-loop); }
+.df.ecu .ecu-symbol { width: 1em; height: 1em; }
 .df.ecu .ecu-title { margin: 0; color: var(--df-on-accent); font-family: var(--df-font-heading); font-weight: 800; line-height: 1.12; font-size: 28px; }
 .df.ecu .ecu-hl { position: relative; display: inline-block; color: var(--df-on-accent); white-space: nowrap; }
 .df.ecu .ecu-hl::after {

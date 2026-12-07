@@ -96,17 +96,17 @@ export function MentorGuarantee({ content, facts, images }: Props) {
   </div></section>;
 }
 
-export function MentorCommunity({ content, images }: Props) {
+export function MentorCommunity({ content, images, facts }: Props) {
   const photos = (images.photos ?? []).slice(0, 8);
   if (!content.heading || !photos.some(Boolean)) return null;
   const wave = <svg viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H2880 V46 C2760 86 2640 86 2520 56 C2400 26 2280 18 2160 46 C2040 76 1920 86 1800 56 C1680 26 1560 18 1440 46 C1320 86 1200 86 1080 56 C960 26 840 18 720 46 C600 76 480 86 360 56 C240 26 120 18 0 46 Z" /></svg>;
   return <section className="df df-mentor ecu ecu-anim">
     {["top", "bot"].map(side => <div key={side} className={`ecu-wave ecu-wave--${side}`}><div className="w2">{wave}</div><div className="w1">{wave}</div></div>)}
-    <div className="ecu-head"><p className="ecu-label"><span className="ecu-dot" />Comunidad</p><h2 className="ecu-title">{content.heading}</h2>{content.description ? <p className="ecu-desc">{content.description}</p> : null}</div>
+    <div className="ecu-head"><p className="ecu-label">{facts.storefrontIcon ? <DfIcon name={facts.storefrontIcon} className="ecu-symbol" /> : <span className="ecu-dot" aria-hidden="true" />}Comunidad</p><h2 className="ecu-title">{content.heading}</h2>{content.description ? <p className="ecu-desc">{content.description}</p> : null}</div>
     <div className="ecu-slider"><div className="ecu-track"><div className="ecu-belt">
       {photos.map((src, index) => src ? <div className="ecu-slide" key={index} style={{ "--rot": index % 2 ? "2deg" : "-2deg" } as React.CSSProperties}>
         <figure className={`ecu-card${content.captions?.[index] ? "" : " no-cap"}`}>
-          <div className="ecu-media"><Photo src={src} /><span className="ecu-sticker" aria-hidden="true"><DfIcon name="heart" /></span></div>
+          <div className="ecu-media"><Photo src={src} /><span className="ecu-sticker" aria-hidden="true"><DfIcon name={facts.storefrontIcon ?? "heart"} /></span></div>
           {content.captions?.[index] ? <figcaption className="ecu-cap">{content.captions[index]}</figcaption> : null}
         </figure>
       </div> : null)}

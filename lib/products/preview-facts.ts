@@ -11,7 +11,7 @@ export function previewFacts(input: PublishInput, urls: Record<string, string>, 
   const gallery = input.gallery.flatMap(g => urls[g.key] ? [urls[g.key]] : []);
   const unit = input.packs.find(p => p.units === 1);
   return {
-    productName: input.listing.title, productImage: gallery[0], productImages: gallery,
+    productName: input.listing.title, productImage: gallery[0], productImages: gallery, storefrontIcon: input.storefrontIcon,
     packs: input.packs, price: unit?.price ?? 0, compareAt: unit?.compareAt, currency, verifiedFacts,
     reviews: input.reviews.map(r => ({ ...r, date: reviewDate(r.date), iso: r.date, photos: r.photos.flatMap(key => urls[key] ? [urls[key]] : []) })),
     ...effectiveRating(input),
