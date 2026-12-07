@@ -1,10 +1,15 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { hasEnvVars } from "../utils";
+import { isMerchantSessionClaims } from "./merchant-claims";
+import { mcpLoginReturn } from "../mcp/login-return";
 
 export async function updateSession(request: NextRequest) {
   // The MCP authenticates its own bearer token.
-  if (request.nextUrl.pathname === "/api/mcp") return NextResponse.next();
+  const pathname = request.nextUrl.pathname;
+  if (pathname === "/api/mcp" || pathname.startsWith("/api/mcp/oauth/") ||
+      pathname === "/.well-known/oauth-protected-resource" ||
+      pathname === "/.well-known/oauth-protected-resource/api/mcp") return NextResponse.next();
 
   let supabaseResponse = NextResponse.next({
     request,
@@ -48,8 +53,7 @@ export async function updateSession(request: NextRequest) {
   // IMPORTANT: If you remove getClaims() and you use server-side rendering
   // with the Supabase client, your users may be randomly logged out.
   const { data } = await supabase.auth.getClaims();
-  const user = data?.claims;
-  const pathname = request.nextUrl.pathname;
+  const user = isMerchantSessionClaims(data?.claims);
   const providerRoute = pathname.startsWith("/api/webhooks/") ||
     /^\/api\/onboarding\/(shopify|meta)\/callback$/.test(pathname) ||
     pathname === "/api/onboarding/shopify/install" || pathname === "/api/onboarding/meta/pixels";
@@ -65,6 +69,8 @@ export async function updateSession(request: NextRequest) {
     const url = request.nextUrl.clone();
     url.pathname = "/auth/login";
     url.search = "";
+    const next = mcpLoginReturn(pathname + request.nextUrl.search);
+    if (next) url.searchParams.set("next", next);
     return NextResponse.redirect(url);
   }
 

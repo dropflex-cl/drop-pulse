@@ -18,8 +18,9 @@ import { useState } from "react";
 
 export function LoginForm({
   className,
+  redirectTo = "/onboarding",
   ...props
-}: React.ComponentPropsWithoutRef<"div">) {
+}: React.ComponentPropsWithoutRef<"div"> & { redirectTo?: string }) {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState<string | null>(null);
@@ -38,7 +39,7 @@ export function LoginForm({
         password,
       });
       if (error) throw error;
-      router.replace("/onboarding");
+      router.replace(redirectTo);
     } catch (error: unknown) {
       setError(error instanceof Error ? error.message : "An error occurred");
     } finally {

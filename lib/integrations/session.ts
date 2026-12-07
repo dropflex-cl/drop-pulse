@@ -2,6 +2,7 @@ import "server-only";
 
 import { cache } from "react";
 import { createClient } from "@/lib/supabase/server";
+import { isMerchantSessionClaims } from "@/lib/supabase/merchant-claims";
 import { hasEnvVars } from "@/lib/utils";
 
 export const sessionUserId = cache(async () => {
@@ -9,5 +10,5 @@ export const sessionUserId = cache(async () => {
 
   const supabase = await createClient();
   const { data } = await supabase.auth.getClaims();
-  return data?.claims.role === "authenticated" ? data.claims.sub : null;
+  return isMerchantSessionClaims(data?.claims) ? data.claims.sub : null;
 });

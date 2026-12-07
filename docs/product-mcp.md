@@ -4,15 +4,22 @@ El servidor Streamable HTTP está en `/api/mcp`. Guarda el documento definido en
 
 ## Conexión
 
-Aplica las migraciones con `supabase migration up --local` y ejecuta DropFlex con `npm run dev`. Configura `NEXT_PUBLIC_SUPABASE_URL` y `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` para esa misma base. En despliegues, configura `APP_URL` con el origen de DropFlex. El endpoint requiere un token de acceso vigente de un usuario autenticado en ese proyecto de Supabase.
+DropFlex usa OAuth 2.1 de Supabase con código de autorización, PKCE S256 y renovación de tokens. El cliente descubre OAuth desde `/api/mcp`. La persona inicia sesión en DropFlex y aprueba el acceso a su catálogo durante 30 días. Puede incluir permiso para crear y editar productos, que comienza desmarcado. **Conexiones MCP** muestra los accesos y permite revocarlos.
 
-Ejemplo de configuración de Codex. Define `DROPFLEX_ACCESS_TOKEN` en el entorno del cliente con el `access_token` de la sesión del usuario. Renueva el valor cuando expire.
+### Configuración local
 
-```toml
-[mcp_servers.dropflex-products]
-url = "http://localhost:3000/api/mcp"
-bearer_token_env_var = "DROPFLEX_ACCESS_TOKEN"
-```
+1. Aplica las migraciones de Supabase y ejecuta el stack con el `supabase/config.toml` de este repositorio. El archivo activa el servidor OAuth y el hook `public.mcp_custom_access_token_hook` en local. Si el stack ya estaba activo antes del cambio, reinícialo conservando sus volúmenes para cargar la configuración.
+2. Configura `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` y `SUPABASE_SERVICE_ROLE_KEY` para esa misma instancia. Define `OAUTH_STATE_SECRET` con al menos 32 caracteres. La Site URL de Supabase y `APP_URL` deben usar el mismo origen. Para la configuración local de este repositorio, usa `APP_URL=http://127.0.0.1:3000`.
+3. Define `MCP_RESOURCE_URL=http://127.0.0.1:3000/api/mcp` y `MCP_ENABLED=true`, luego inicia DropFlex con `npm run dev`. El cliente debe enviar esa misma URL en el parámetro OAuth `resource`.
+4. Registra el cliente OAuth público en Supabase con sus URI de redirección exactas, códigos de autorización y refresh tokens. Usa el ID registrado en el cliente MCP. El registro dinámico queda deshabilitado, como en Drop Pulse. [OAuth en Supabase](https://supabase.com/docs/guides/auth/oauth-server/getting-started).
+
+El flujo reemplaza la configuración manual con `DROPFLEX_ACCESS_TOKEN`. Los tokens de sesión normales de DropFlex se rechazan en `/api/mcp`. El JWT delegado tiene audiencia exclusiva del recurso y un rol sin acceso directo a las API de Supabase. Cada operación de producto valida el permiso vigente y aplica las políticas RLS del dueño.
+
+### Activación en un despliegue
+
+Aplica primero la migración en la instancia de DropFlex. Configura la Site URL con el origen HTTPS de la aplicación, habilita el hook de access token y verifica que el proyecto firme JWT asimétricos ES256 o RS256. Luego habilita el servidor OAuth con ruta de autorización `/oauth/consent`, registra el cliente y configura las variables del paso 2 y 3 con las URLs del despliegue. `MCP_ALLOWED_ORIGINS` admite orígenes adicionales separados por comas para clientes web. Verifica discovery, consentimiento, renovación, aislamiento y revocación en ese entorno antes de conectar cuentas reales.
+
+Cuando un cliente aparece con acceso inactivo, revoca la conexión desde `/oauth/connections` y vuelve a conectarlo. Esto elimina el consentimiento anterior para que el cliente vuelva a pedir permiso. Para desactivar la integración, apaga `MCP_ENABLED`. Mantén el hook instalado mientras el servidor OAuth siga activo.
 
 ## Operaciones
 
@@ -28,4 +35,4 @@ El guardado valida el JSON, conserva el orden de las colecciones y usa una trans
 
 ## Prueba local
 
-Con DropFlex y Supabase locales activos, define `DROPFLEX_TEST_MCP_URL=http://127.0.0.1:3000/api/mcp`, las dos variables públicas de Supabase y `SUPABASE_SERVICE_ROLE_KEY` de la instancia local. Ejecuta `node --test lib/products/mcp.local.test.mjs`. La clave de servicio se usa para crear y retirar los usuarios de prueba. Las llamadas MCP usan exclusivamente los tokens de esos usuarios.
+Con DropFlex y Supabase locales activos y OAuth habilitado, define `DROPFLEX_TEST_MCP_URL=http://127.0.0.1:3000/api/mcp` y carga las mismas variables de Supabase del paso 2. Ejecuta `node --test lib/products/mcp.local.test.mjs`. La prueba crea y elimina sus propios usuarios y clientes de OAuth. Comprueba discovery, consentimiento, PKCE, renovación, revocación, separación de las sesiones de usuario, permisos de lectura y escritura y el reemplazo atómico del documento.

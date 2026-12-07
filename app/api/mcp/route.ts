@@ -1,43 +1,56 @@
 import { WebStandardStreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/webStandardStreamableHttp.js";
-import { createClient } from "@supabase/supabase-js";
+import { integrationAdmin } from "@/lib/integrations/store";
+import { mcpConfigurationOr404, mcpCors, mcpHttpError, noStore } from "@/lib/mcp/http";
+import { assertMcpRequestOrigin, authenticateMcp } from "@/lib/mcp/oauth";
+import { checkLiveMcpGrant } from "@/lib/mcp/oauth-store";
 import { createProductMcp } from "@/lib/products/mcp";
 
 async function handle(request: Request) {
-  const origin = request.headers.get("origin");
-  const allowedOrigins = [
-    process.env.APP_URL ? new URL(process.env.APP_URL).origin : null,
-    ...(process.env.NODE_ENV === "development" ? ["http://localhost:3000", "http://127.0.0.1:3000"] : []),
-  ];
-  if (origin && !allowedOrigins.includes(origin)) return new Response(null, { status: 403 });
-
-  const token = /^Bearer (\S+)$/i.exec(request.headers.get("authorization") ?? "")?.[1];
-  const unauthorized = () => new Response(null, {
-    status: 401, headers: { "WWW-Authenticate": "Bearer", "Cache-Control": "no-store" },
-  });
-  if (!token) return unauthorized();
-
-  const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
-  if (!url || !key) return new Response(null, { status: 503 });
-
-  const auth = createClient(url, key, { auth: { persistSession: false, autoRefreshToken: false } });
-  const { data, error } = await auth.auth.getClaims(token);
-  if (error || data?.claims.role !== "authenticated" || !data.claims.sub) return unauthorized();
-  if (request.method !== "POST") {
-    return new Response(null, { status: 405, headers: { Allow: "POST" } });
-  }
-
-  const db = createClient(url, key, { accessToken: async () => token });
-  const server = createProductMcp(db);
-  const transport = new WebStandardStreamableHTTPServerTransport({ enableJsonResponse: true });
+  let config;
   try {
-    await server.connect(transport);
-    const response = await transport.handleRequest(request);
-    response.headers.set("Cache-Control", "no-store");
+    config = mcpConfigurationOr404();
+    assertMcpRequestOrigin(request, config);
+    const headers = { ...noStore, ...mcpCors(request, config) };
+    if (request.method === "OPTIONS") {
+      return new Response(null, { status: 204, headers: {
+        ...headers,
+        "Access-Control-Allow-Methods": "POST, OPTIONS",
+        "Access-Control-Allow-Headers": "Authorization, Content-Type, Accept, MCP-Protocol-Version",
+      } });
+    }
+
+    const { identity, scopes } = await authenticateMcp(request, config, checkLiveMcpGrant);
+    if (request.method !== "POST") {
+      return new Response(null, { status: 405, headers: { ...headers, Allow: "POST, OPTIONS" } });
+    }
+
+    const db = integrationAdmin();
+    const server = createProductMcp({
+      canWrite: scopes.includes("products:write"),
+      get: (id) => db.rpc("mcp_product_operation", { ...identity, p_product_id: id }),
+      save: (product, updatedAt) => db.rpc("mcp_product_operation", {
+        ...identity, p_document: product, p_expected_updated_at: updatedAt,
+      }),
+    });
+    const transport = new WebStandardStreamableHTTPServerTransport({
+      enableJsonResponse: true,
+    });
+    try {
+      await server.connect(transport);
+      const response = await transport.handleRequest(request);
+      const responseHeaders = new Headers(response.headers);
+      for (const [name, value] of Object.entries(headers)) responseHeaders.set(name, value);
+      return new Response(response.body, { status: response.status, headers: responseHeaders });
+    } finally {
+      await server.close();
+    }
+  } catch (error) {
+    const response = mcpHttpError(error, config);
+    if (config) {
+      for (const [name, value] of Object.entries(mcpCors(request, config))) response.headers.set(name, value);
+    }
     return response;
-  } finally {
-    await server.close();
   }
 }
 
-export { handle as POST, handle as GET, handle as DELETE };
+export { handle as POST, handle as GET, handle as DELETE, handle as OPTIONS };

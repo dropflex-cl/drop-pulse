@@ -5,7 +5,7 @@ import {
 } from "@modelcontextprotocol/sdk/types.js";
 import Ajv2020 from "ajv/dist/2020.js";
 import addFormats from "ajv-formats";
-import type { PostgrestError, SupabaseClient } from "@supabase/supabase-js";
+import type { PostgrestError, PostgrestSingleResponse } from "@supabase/supabase-js";
 import schema from "@/docs/product.json";
 
 const productSchema = Object.fromEntries(
@@ -85,7 +85,13 @@ function databaseError(error: PostgrestError): CallToolResult {
   }
 }
 
-export function createProductMcp(db: SupabaseClient) {
+interface ProductOperations {
+  canWrite: boolean;
+  get(id: string): PromiseLike<PostgrestSingleResponse<unknown>>;
+  save(product: unknown, updatedAt: string | null): PromiseLike<PostgrestSingleResponse<{ id: string; updated_at: string }>>;
+}
+
+export function createProductMcp(operations: ProductOperations) {
   const server = new Server(
     { name: "dropflex-products", version: "1.0.0" },
     { capabilities: { tools: {}, resources: {} } },
@@ -97,16 +103,17 @@ export function createProductMcp(db: SupabaseClient) {
     if (params.uri !== schemaUri) throw new McpError(ErrorCode.InvalidParams, "Recurso no encontrado.");
     return { contents: [{ uri: schemaUri, mimeType: "application/schema+json", text: JSON.stringify(productSchema) }] };
   });
-  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools }));
+  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: operations.canWrite ? tools : tools.filter(({ name }) => name === "get_product") }));
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     const args = params.arguments;
     if (params.name === "get_product") {
-      if (!validateGet(args)) return failure("Indica un product_id con formato UUID.");
-      const { data, error } = await db.rpc("get_product_document", { p_product_id: args.product_id });
+      if (!validateGet(args) || !args.product_id) return failure("Indica un product_id con formato UUID.");
+      const { data, error } = await operations.get(args.product_id);
       if (error) return databaseError(error);
       return data ? success({ product: data }) : failure("Producto no encontrado.", { code: "not_found" });
     }
     if (params.name !== "save_product") throw new McpError(ErrorCode.InvalidParams, "Herramienta no encontrada.");
+    if (!operations.canWrite) return failure("Esta conexión solo tiene permiso de lectura.", { code: "forbidden" });
     if (!validateSave(args)) return failure("Indica un documento product y, para reemplazos, expected_updated_at.");
     if (!validateProduct(args.product)) {
       const issues = validateProduct.errors?.slice(0, 25).map(({ instancePath, keyword, message, params }) => ({
@@ -114,10 +121,7 @@ export function createProductMcp(db: SupabaseClient) {
       }));
       return failure("El documento no coincide con product.json.", { code: "invalid_schema", issues });
     }
-    const { data, error } = await db.rpc("save_product_document", {
-      p_document: args.product,
-      p_expected_updated_at: args.expected_updated_at ?? null,
-    });
+    const { data, error } = await operations.save(args.product, args.expected_updated_at ?? null);
     if (error) return databaseError(error);
     return success({ product_id: data.id, updated_at: data.updated_at });
   });
