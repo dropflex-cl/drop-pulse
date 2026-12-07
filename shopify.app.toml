@@ -1,0 +1,26 @@
+# Vincula la app de DropFlex con Shopify CLI y cambia este origen por APP_URL.
+client_id = "REEMPLAZAR_CON_SHOPIFY_API_KEY"
+name = "DropFlex"
+application_url = "https://dropflex.example.com/api/onboarding/shopify/install"
+embedded = false
+
+[access_scopes]
+scopes = "read_products"
+use_legacy_install_flow = false
+
+[auth]
+redirect_urls = ["https://dropflex.example.com/api/onboarding/shopify/callback"]
+
+[webhooks]
+api_version = "2026-07"
+
+  [[webhooks.subscriptions]]
+  topics = ["app/uninstalled"]
+  uri = "/api/webhooks/shopify"
+
+  [[webhooks.subscriptions]]
+  compliance_topics = ["customers/data_request", "customers/redact", "shop/redact"]
+  uri = "/api/webhooks/shopify"
+
+[build]
+automatically_update_urls_on_dev = false

@@ -1,43 +1,58 @@
-import { redirect } from "next/navigation";
-
-import { createClient } from "@/lib/supabase/server";
-import { InfoIcon } from "lucide-react";
-import { FetchDataSteps } from "@/components/tutorial/fetch-data-steps";
 import { Suspense } from "react";
-
-async function UserDetails() {
-  const supabase = await createClient();
-  const { data, error } = await supabase.auth.getClaims();
-
-  if (error || !data?.claims) {
-    redirect("/auth/login");
-  }
-
-  return JSON.stringify(data.claims, null, 2);
-}
+import { ConnectionLoading } from "@/components/connection-header";
+import { CheckCircle2 } from "lucide-react";
+import Link from "next/link";
+import { redirect } from "next/navigation";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
+import { sessionUserId } from "@/lib/integrations/session";
+import { metaConnection, metaIsAuthorized, shopifyConnection, shopifyIsConnected } from "@/lib/integrations/store";
 
 export default function ProtectedPage() {
   return (
-    <div className="flex-1 w-full flex flex-col gap-12">
-      <div className="w-full">
-        <div className="bg-accent text-sm p-3 px-5 rounded-md text-foreground flex gap-3 items-center">
-          <InfoIcon size="16" strokeWidth={2} />
-          This is a protected page that you can only see as an authenticated
-          user
-        </div>
+    <Suspense fallback={<ConnectionLoading />}>
+      <Connections />
+    </Suspense>
+  );
+}
+
+async function Connections() {
+  const userId = await sessionUserId();
+  if (!userId) redirect("/auth/login");
+
+  const [shop, meta] = await Promise.all([shopifyConnection(userId), metaConnection(userId)]);
+  if (!shopifyIsConnected(shop)) redirect("/onboarding/shopify");
+  if (!metaIsAuthorized(meta) || meta?.status !== "connected") redirect("/onboarding/meta");
+
+  return (
+    <section className="max-w-xl">
+      <h1 className="text-3xl font-semibold tracking-tight">Tus conexiones</h1>
+      <div className="mt-6 grid gap-4 sm:grid-cols-2">
+        <Card>
+          <CardHeader className="flex-row items-center gap-2 space-y-0">
+            <CheckCircle2 aria-hidden="true" className="size-4" />
+            <h2 className="font-semibold">Shopify</h2>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="break-words text-sm text-muted-foreground">{shop?.shop_name}</p>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/onboarding/shopify">Ver tienda</Link>
+            </Button>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardHeader className="flex-row items-center gap-2 space-y-0">
+            <CheckCircle2 aria-hidden="true" className="size-4" />
+            <h2 className="font-semibold">Meta Ads</h2>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <p className="break-words text-sm text-muted-foreground">{meta.ad_account_name}</p>
+            <Button variant="outline" size="sm" asChild>
+              <Link href="/onboarding/meta">Ver activos</Link>
+            </Button>
+          </CardContent>
+        </Card>
       </div>
-      <div className="flex flex-col gap-2 items-start">
-        <h2 className="font-bold text-2xl mb-4">Your user details</h2>
-        <pre className="text-xs font-mono p-3 rounded border max-h-32 overflow-auto">
-          <Suspense>
-            <UserDetails />
-          </Suspense>
-        </pre>
-      </div>
-      <div>
-        <h2 className="font-bold text-2xl mb-4">Next steps</h2>
-        <FetchDataSteps />
-      </div>
-    </div>
+    </section>
   );
 }

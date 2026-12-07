@@ -7,7 +7,14 @@ export async function GET(request: NextRequest) {
   const { searchParams } = new URL(request.url);
   const token_hash = searchParams.get("token_hash");
   const type = searchParams.get("type") as EmailOtpType | null;
-  const next = searchParams.get("next") ?? "/";
+  const requested = searchParams.get("next");
+  let next = "/onboarding";
+  if (requested?.startsWith("/") && !requested.startsWith("//")) {
+    const target = new URL(requested, request.nextUrl.origin);
+    if (target.origin === request.nextUrl.origin && target.pathname !== "/" && !target.pathname.startsWith("//")) {
+      next = target.pathname + target.search + target.hash;
+    }
+  }
 
   if (token_hash && type) {
     const supabase = await createClient();

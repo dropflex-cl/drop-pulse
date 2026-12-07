@@ -1,0 +1,14 @@
+# Design system de DropFlex
+
+Usa los tokens semánticos de [app/globals.css](../app/globals.css) y los componentes de [components/ui](../components/ui). El tema claro y oscuro comparte las mismas clases semánticas. Los formularios del proyecto combinan `Label`, `Input`, `Button` y `Card`.
+
+| Componente | Cuándo usarlo | Ejemplo |
+| --- | --- | --- |
+| [OnboardingStep](../components/onboarding/step.tsx) | Marco compartido por los dos pasos de conexión, con navegación, título y contenido. | `<OnboardingStep step={1} title="Conecta tu tienda" description="Vincula tu tienda.">…</OnboardingStep>` |
+| [Select](../components/ui/select.tsx) | Control nativo de selección cuando se elige un valor de una lista. Usa un `Label` asociado por `id`. | `<Select id="account" name="account" required><option value="1">Mi cuenta</option></Select>` |
+| [FormAlert](../components/ui/form-alert.tsx) | Mensaje de error de un formulario o de una conexión, anunciado a lectores de pantalla. | `<FormAlert>{state?.error}</FormAlert>` |
+| [SubmitButton](../components/ui/submit-button.tsx) | Envío de un formulario con una acción de React. Muestra el texto de espera y bloquea envíos duplicados mientras la acción se ejecuta. | `<SubmitButton pendingLabel="Guardando…">Guardar</SubmitButton>` |
+
+Los formularios compuestos de conexión viven en [`ShopifyForm`](../components/onboarding/shopify-form.tsx) y [`MetaAuthorizeForm` y `MetaAssetsForm`](../components/onboarding/meta-form.tsx). Úsalos en las vistas que inician OAuth o necesitan que el usuario elija activos de Meta.
+
+[`ConnectionHeader`](../components/connection-header.tsx) muestra el acceso al flujo de conexiones y la acción de cierre de sesión. `ConnectionLoading` anuncia la carga en las vistas que consultan el estado de las conexiones.
