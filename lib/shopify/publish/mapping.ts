@@ -1,3 +1,4 @@
+import { usesImagePositions } from "@/lib/copy/image-positions";
 import { pdpRatingSummary } from "@/lib/copy/pdp-rating";
 import { conversionSupportState } from "@/lib/shopify/conversion-supports";
 import type { ExperienceManifest } from "@/lib/product-intelligence/experience-resolver";
@@ -40,6 +41,15 @@ export const SLOT_METAFIELD: Record<
   >
 > = {
   "ugc-slider": { videos: { key: "ugc_videos", type: "list.file_reference" } },
+  "comparison-table": {
+    product: { key: "comparison_hero_image", type: "file_reference" },
+    alternatives: { key: "comparison_alternative_images", type: "list.file_reference" },
+  },
+  "faq-and-text": {
+    stage: { key: "faq_stage_image", type: "file_reference" },
+    questions: { key: "faq_question_images", type: "list.file_reference" },
+  },
+  guarantee: { photos: { key: "guarantee_photos", type: "list.file_reference" } },
   "community-photos": { photos: { key: "community_photos_media", type: "list.file_reference" } },
   "stats-with-image": {
     collage: { key: "stats_with_image_images", type: "list.file_reference" },
@@ -73,7 +83,10 @@ export const SLOT_METAFIELD: Record<
       type: "list.file_reference",
     },
   },
-  mechanism: { main: { key: "mechanism_main", type: "list.file_reference" } },
+  mechanism: {
+    main: { key: "mechanism_main", type: "list.file_reference" },
+    steps: { key: "mechanism_steps", type: "list.file_reference" },
+  },
 };
 
 export interface PublishReview {
@@ -427,11 +440,16 @@ export function productMetafields(
       delete clean.script_ids;
       return clean;
     };
-    const content = isVariants(c.content)
-      ? c.content.map((v) => {
-          const media_indices: Record<string, number[]> = {};
-          const own =
-            c.variantImages?.find((i) => i.key === v.key)?.images ?? c.images;
+    // Los metafields de archivos son densos. El JSON de variantes conserva las posiciones vacías.
+    const variants = isVariants(c.content)
+      ? c.content
+      : Object.values(c.images).some(keys => keys.includes(""))
+        ? [{ key: "default", angle_id: null, hook_id: null, content: c.content }]
+        : null;
+    const content = variants
+      ? variants.map((v) => {
+          const media_indices: Record<string, (number | null)[]> = {};
+          const own = c.variantImages?.find(i => i.key === v.key)?.images;
           for (const slot of Object.keys(SLOT_METAFIELD[c.id] ?? {})) {
             const pool = [
               ...new Set([
@@ -440,10 +458,13 @@ export function productMetafields(
               ]),
             ];
             const validPool = pool.filter((key) => Boolean(gid(key)));
-            const selected = own[slot] ?? c.images[slot] ?? [];
-            media_indices[slot] = selected
-              .map((key) => validPool.indexOf(key))
-              .filter((i) => i >= 0);
+            const selected = usesImagePositions(c.id, slot) && own
+              ? own[slot] ?? []
+              : own?.[slot] ?? c.images[slot] ?? [];
+            const indices = selected.map(key => validPool.indexOf(key));
+            media_indices[slot] = usesImagePositions(c.id, slot)
+              ? indices.map(index => index < 0 ? null : index)
+              : indices.filter(index => index >= 0);
           }
           return {
             key: v.key,
@@ -455,7 +476,7 @@ export function productMetafields(
         })
       : publicContent(c.content);
     set.push(mf(def.metafield.key, "json", content));
-    if (isVariants(c.content))
+    if (variants)
       for (const [slot, meta] of Object.entries(SLOT_METAFIELD[c.id] ?? {})) {
         const pool = [
           ...new Set([

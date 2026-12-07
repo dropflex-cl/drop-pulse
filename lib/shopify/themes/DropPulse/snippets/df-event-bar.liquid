@@ -22,6 +22,7 @@
   al estar en pantalla, una franja de luz cruza la barra dos veces y se detiene; hasta 3 veces por
   visita. En las últimas 48 h las cajas laten 3 veces con la primera pasada y quedan con el borde
   marcado. Las cifras cambian sin animar. Nada con prefers-reduced-motion ni con data-df-motion="off".
+  @param {string} [presentation] - 'mentor' usa el marcado de ShrineEnry.
 {%- enddoc -%}
 {%- if request.page_type == 'product' and product != blank -%}
   {%- capture df_i -%}{% render 'df-event-pick', product: product %}{%- endcapture -%}
@@ -79,6 +80,14 @@
           assign df_urgent = true
         endif
       -%}
+      {%- if presentation == 'mentor' -%}
+        {%- capture numbers -%}{{ df_d | prepend: '0' | slice: -2, 2 }},{{ df_h | prepend: '0' | slice: -2, 2 }},{{ df_m | prepend: '0' | slice: -2, 2 }},{{ df_s | prepend: '0' | slice: -2, 2 }}{%- endcapture -%}
+        {%- assign clock = numbers | split: ',' -%}
+        {%- capture saving -%}
+          {%- if df_pc_max > 0 -%}Ahorra{% if df_pc_min < df_pc_max %} hasta{% endif %} {{ df_pc_max }} %{%- endif -%}
+        {%- endcapture -%}
+        {% render 'df-mentor-urgency', product: product, ev: ev, headline: df_headline, saving: saving, clock: clock, christmas: df_christmas %}
+      {%- else -%}
       <aside
         class="df df-event-bar df-event-bar--clock{% if df_urgent %} df-event-bar--urgent{% endif %} df-ev-only"
         aria-label="{{ ev.name | escape }}"
@@ -122,6 +131,7 @@
           </div>
         </div>
       </aside>
+      {%- endif -%}
       {%- if df_christmas -%}
         {% render 'df-event-christmas', part: 'snow' %}
       {%- endif -%}

@@ -1,0 +1,28 @@
+{%- capture items -%}
+  <span class="etk-item is-hl"><span class="etk-txt">{{ event.announcement | default: event.name | escape }}</span></span>
+  <span class="etk-sep" aria-hidden="true">{% render 'df-icon', name: 'sparkles' %}</span>
+  {% for item in event.ticker_items limit: 3 %}
+    <span class="etk-item"><span class="etk-txt">{{ item | escape }}</span></span>
+    <span class="etk-sep" aria-hidden="true">{% render 'df-icon', name: 'sparkles' %}</span>
+  {% endfor %}
+  {% if policies.cod %}
+    <span class="etk-item"><span class="etk-txt">Pagas al recibir</span></span>
+    <span class="etk-sep" aria-hidden="true">{% render 'df-icon', name: 'sparkles' %}</span>
+  {% endif %}
+  {% if policies.free_shipping %}
+    <span class="etk-item"><span class="etk-txt">Envío gratis{% if policies.free_shipping_threshold > 0 %} desde {{ policies.free_shipping_threshold | times: 100 | money }}{% endif %}</span></span>
+    <span class="etk-sep" aria-hidden="true">{% render 'df-icon', name: 'sparkles' %}</span>
+  {% endif %}
+{%- endcapture -%}
+<df-mentor-section class="df df-mentor etk has-back df-ev-only" data-df-mentor-running style="{% render 'df-accent-vars', product: product %}">
+  {% render 'df-event-countdown', product: product %}
+  <div class="etk-stage">
+    <div class="etk-band etk-band--back" aria-hidden="true"><div class="etk-belt">
+      {% for copy in (1..6) %}<span class="etk-set" data-df-mentor-clone>{{ items }}</span>{% endfor %}
+    </div></div>
+    <div class="etk-band etk-band--front"><div class="etk-belt">
+      {% for copy in (1..6) %}<span class="etk-set" {% if copy > 1 %}aria-hidden="true" data-df-mentor-clone{% endif %}>{{ items }}</span>{% endfor %}
+    </div></div>
+  </div>
+  {% render 'df-mentor-pause' %}
+</df-mentor-section>

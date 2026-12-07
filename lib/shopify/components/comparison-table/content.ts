@@ -25,7 +25,14 @@ export const comparisonTable = defineComponent({
   kind: "section",
   file: "sections/df-comparison-table.liquid",
   metafield: { namespace: "dropflex", key: "comparison_table", type: "json" },
-  media: [],
+  media: [
+    { key: "comparison_hero_image", type: "file_reference", source: "Imagen del producto en la comparativa." },
+    { key: "comparison_alternative_images", type: "list.file_reference", source: "Imágenes de alternativas genéricas, en el orden de las columnas." },
+  ],
+  imageSlots: [
+    { key: "product", label: "Producto comparado", min: 0, max: 1, ratio: "3:4", hint: "Imagen del producto. Sin asignación, la portada sirve de respaldo." },
+    { key: "alternatives", label: "Alternativas comparadas", min: 0, max: 2, ratio: "1:1", hint: "Ilustra las alternativas genéricas en el orden de las columnas." },
+  ],
   placement:
     "Segunda mitad de la landing, después de beneficios y antes de reseñas o FAQ: el comprador ya entendió el producto y piensa «¿no lo encuentro igual o más barato en otro lado?». La tabla responde antes de que salga a comparar.",
   objection: "¿Por qué comprarte a ti y no a otro, o algo genérico más barato?",
@@ -43,6 +50,12 @@ export const comparisonTable = defineComponent({
     .object({
       heading: text().pipe(z.string().min(8).max(40))
         .describe("«[Producto o marca propia] vs. [categoría genérica]» o «¿Por qué elegir [producto]?». Nunca una marca o tienda de terceros."),
+      heading_highlight: z.string().min(2).max(30).optional(),
+      eyebrow: z.string().min(3).max(32).optional(),
+      subtitle: z.string().min(8).max(145).optional(),
+      badge: z.string().min(2).max(22).optional(),
+      transition_label: z.string().min(3).max(36).optional(),
+      cta_label: z.string().min(3).max(35).optional(),
       us_label: z.string().min(2).max(18)
         .describe("Nombre corto de nuestra columna: el producto o la tienda («PosturaFit», «Nuestra tienda»)."),
       other_labels: z

@@ -26,6 +26,8 @@ export const communityPhotos = defineComponent({
   levers: ["Prueba social visual con contextos reconocibles para el comprador."],
   content: z.object({
     heading: pdpHeading,
+    description: z.string().min(8).max(145).optional(),
+    captions: z.array(z.string().max(42)).max(8).optional().describe("Texto de cada foto en el mismo orden. Usa texto vacío para omitir el pie."),
   }),
   realData: ["Fotos reales con permiso de uso y seleccionadas para esta variante."],
   rules: ["Relaciona el título con lo que se ve en las fotos o con el contexto del ángulo. Usa el mismo orden en que deben verse."],

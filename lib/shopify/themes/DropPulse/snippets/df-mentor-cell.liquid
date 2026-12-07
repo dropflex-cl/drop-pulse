@@ -1,0 +1,10 @@
+{%- case value -%}
+  {%- when 'yes' -%}
+    <span class="ppc-mark {% if own %}ppc-yes{% else %}ppc-meh{% endif %}" role="img" aria-label="Sí"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span>
+  {%- when 'no' -%}
+    <span class="ppc-mark ppc-no" role="img" aria-label="No"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg></span>
+  {%- when 'partial' -%}
+    <span class="ppc-mark ppc-meh" role="img" aria-label="Parcial"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 12h10"/></svg></span>
+  {%- else -%}
+    <span class="ppc-text">{{ text | escape }}</span>
+{%- endcase -%}

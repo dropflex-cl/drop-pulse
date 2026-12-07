@@ -73,6 +73,13 @@ export const FIELD_LABELS: Record<string, string> = {
   testimonial: "Testimonio",
   value: "Valor",
   heading: "Título",
+  intro: "Introducción",
+  closing: "Cierre",
+  subtitle: "Subtítulo",
+  transition_label: "Texto del separador",
+  badge: "Sello",
+  chip: "Etiqueta",
+  chips: "Etiquetas",
   moments: "Momentos",
   slot: "Orden",
   bridge: "Remate",
@@ -104,9 +111,10 @@ export const FIELD_LABELS: Record<string, string> = {
   title: "Título",
   body: "Texto",
   review_id: "Reseña",
+  review_ids: "Reseñas por video",
   excerpt: "Extracto",
   excerpt_mode: "Cómo se citó",
-  captions: "Textos de los videos",
+  captions: "Textos al pie",
   script_ids: "Videos aprobados",
   gifs: "Textos de los GIF",
   description: "Descripción",
@@ -271,7 +279,9 @@ function field(
         min,
         max,
         optional,
-        item: field("", label, def.element as z.ZodType, false),
+        item: key === "review_ids"
+          ? { kind: "review", key: "", label, optional: true }
+          : field("", label, def.element as z.ZodType, false),
       };
     }
     case "union": {
@@ -335,8 +345,9 @@ function field(
 /** Un valor vacío para agregar a una lista (lo que se completa en el formulario). */
 export function emptyValue(f: FormField): unknown {
   switch (f.kind) {
-    case "text":
     case "review":
+      return f.key ? "" : null;
+    case "text":
     case "fact":
       return "";
     case "number":

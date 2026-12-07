@@ -182,6 +182,7 @@ export async function assertLandingVariantTheme(
   const required = kit.files.filter(
     (f) =>
       /^(blocks|sections)\/df-/.test(f.path) ||
+      /^(?:assets\/df-mentor\.|snippets\/df-mentor-)/.test(f.path) ||
       ["blocks/_product-media-gallery.liquid", "snippets/product-media-gallery-content.liquid", "snippets/df-listing-gallery.liquid"].includes(f.path) ||
       /^snippets\/df-.*(?:content|selector|design-system|pdp-experience)\.liquid$/.test(
         f.path,

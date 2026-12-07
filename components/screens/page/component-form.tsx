@@ -290,7 +290,7 @@ function FieldView({
                   ? field.kind === "choice" && field.numeric
                     ? Number(e.target.value)
                     : e.target.value
-                  : undefined,
+                  : field.kind === "review" && !field.key ? null : undefined,
               )
             }
             className={cn(control, "h-control")}

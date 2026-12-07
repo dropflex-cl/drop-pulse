@@ -1,0 +1,28 @@
+<df-mentor-section class="df df-mentor efq efq-anim" style="{% render 'df-accent-vars', product: product %}">
+  <div class="efq-wrap">
+    <div class="efq-side">
+      <div class="efq-head">
+        {% if eyebrow != blank %}<p class="efq-label"><span class="efq-dot" aria-hidden="true"></span>{{ eyebrow | escape }}</p>{% endif %}
+        <h2 class="efq-title"><span class="efq-t1">{{ heading_html }}</span></h2>
+        {% if body != blank %}<p class="efq-intro">{{ body | escape }}</p>{% endif %}
+        {% if social_html != blank %}<p class="efq-intro" data-df-rating-template="{{ content.social_proof_text | escape }}">{{ social_html }}</p>{% endif %}
+      </div>
+      <div class="efq-stage-wrap">
+        <div class="efq-stage">
+          <span class="efq-glow" aria-hidden="true"></span>
+          <div class="efq-ring">{{ stage_buttons }}</div>
+          <div class="efq-prod"><div class="efq-prod-in">
+            {%- capture stage_image -%}{% render 'df-mentor-media', product: product, metafield: 'faq_stage_image', df_variant: df_variant, slot: 'stage', position: 0, width: 600, alt: product.title, fallback: product.featured_image %}{%- endcapture -%}
+            {% if stage_image != blank %}{{ stage_image }}{% else %}{% render 'df-icon', name: 'package' %}{% endif %}
+          </div></div>
+          {% for chip in content.chips limit: 3 %}<span class="efq-chip efq-chip--{{ forloop.index }}"><i aria-hidden="true"></i>{{ chip | escape }}</span>{% endfor %}
+        </div>
+        <p class="efq-hint">Toca un número para abrir su pregunta</p>
+      </div>
+    </div>
+    <div class="efq-main">
+      <div class="efq-list">{{ items_html }}</div>
+      {% if cta_href != blank and cta_label != blank %}<div class="efq-cta-wrap"><a class="efq-cta" href="{{ cta_href }}">{{ cta_label | escape }}<span aria-hidden="true">&rarr;</span></a></div>{% endif %}
+    </div>
+  </div>
+</df-mentor-section>

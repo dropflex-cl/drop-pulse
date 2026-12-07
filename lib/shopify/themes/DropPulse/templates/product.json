@@ -194,13 +194,17 @@
             },
             "purchase_confidence": {
               "type": "df-purchase-confidence",
-              "settings": {}
+              "settings": {
+                "mentor_layout": true,
+                "low_stock_threshold": 8
+              }
             },
             "payment_icons": {
               "type": "payment-icons",
               "settings": {
                 "horizontal_alignment": "center"
-              }
+              },
+              "disabled": true
             },
             "shipping_timeline": {
               "type": "df-shipping-timeline",
@@ -327,11 +331,15 @@
     },
     "comparison_table": {
       "type": "df-comparison-table",
-      "settings": {}
+      "settings": {
+        "mentor_layout": true
+      }
     },
     "faq_and_text": {
       "type": "df-faq-and-text",
-      "settings": {}
+      "settings": {
+        "mentor_layout": true
+      }
     },
     "product_includes": {
       "type": "df-product-includes",
@@ -363,11 +371,15 @@
     },
     "mechanism": {
       "type": "df-mechanism",
-      "settings": {}
+      "settings": {
+        "mentor_layout": true
+      }
     },
     "guarantee": {
       "type": "df-guarantee",
-      "settings": {}
+      "settings": {
+        "mentor_layout": true
+      }
     },
     "offer_summary": {
       "type": "df-offer-summary",
@@ -382,15 +394,21 @@
           "settings": {}
         }
       },
-      "settings": {}
+      "settings": {
+        "mentor_layout": true
+      }
     },
     "community_photos": {
       "type": "df-community-photos",
-      "settings": {}
+      "settings": {
+        "mentor_layout": true
+      }
     },
     "offer_ticker": {
       "type": "df-offer-ticker",
-      "settings": {}
+      "settings": {
+        "mentor_layout": true
+      }
     }
   },
   "order": [

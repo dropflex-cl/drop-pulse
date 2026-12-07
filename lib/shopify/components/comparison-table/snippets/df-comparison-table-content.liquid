@@ -82,6 +82,7 @@
   endif
 
   assign sep = '~|~'
+  assign rendered = 0
   assign heading_id = 'DfComparisonHeading-' | append: section.id
 -%}
 
@@ -145,6 +146,15 @@
         assign o1_text = parts[2]
         assign o2_text = parts[3]
       -%}
+      {%- if s.mentor_layout -%}
+        {%- assign rendered = rendered | plus: 1 -%}
+        <div class="ppc-row" role="row" {{ row_attrs }}>
+          <div class="ppc-c ppc-b ppc-r" data-r="{{ rendered }}" data-mentor-reveal role="rowheader"><span class="ppc-bt">{{ feature | escape }}</span></div>
+          <div class="ppc-c ppc-r" data-r="{{ rendered }}" data-mentor-reveal role="cell">{% render 'df-mentor-cell', value: us_val, text: us_text, own: true %}</div>
+          <div class="ppc-c ppc-r" data-r="{{ rendered }}" data-mentor-reveal role="cell">{% render 'df-mentor-cell', value: o1_val, text: o1_text %}</div>
+          {% if cols == 2 %}<div class="ppc-c ppc-r" data-r="{{ rendered }}" data-mentor-reveal role="cell">{% render 'df-mentor-cell', value: o2_val, text: o2_text %}</div>{% endif %}
+        </div>
+      {%- else -%}
       <tr class="df-comparison-table__row" data-df-reveal="fade" {{ row_attrs }}>
         <th scope="row" class="df-comparison-table__feature">{{ feature | escape }}</th>
         <td class="df-comparison-table__us">{% render 'df-comparison-table-cell', value: us_val, text: us_text %}</td>
@@ -153,13 +163,17 @@
           <td class="df-comparison-table__other">{% render 'df-comparison-table-cell', value: o2_val, text: o2_text %}</td>
         {%- endif -%}
       </tr>
+      {%- endif -%}
     {%- endfor -%}
   {%- endif -%}
 {%- endcapture -%}
 
 {%- assign rows_html = rows_html | strip -%}
 
-{%- if rows_html != blank or request.design_mode -%}
+{%- if s.mentor_layout and rendered > 0 -%}
+  {%- assign row_end = rendered | plus: 2 -%}
+  {% render 'df-mentor-comparison', product: product, content: content, heading: heading, us_label: us_label, o1_label: o1_label, o2_label: o2_label, cols: cols, df_variant: df_variant, rows_html: rows_html, row_end: row_end, footnote: footnote %}
+{%- elsif rows_html != blank or request.design_mode -%}
   {{ 'df-components.css' | asset_url | stylesheet_tag }}
 
   {%- if s.pulse -%}

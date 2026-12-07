@@ -2,7 +2,8 @@
 
 import { pdpRating } from "@/lib/copy/pdp-rating";
 import { Button } from "@/components/df";
-import { PREVIEWS } from "@/components/store-preview/registry";
+import { placeComponentImage } from "@/lib/copy/image-positions";
+import { storefrontPreview } from "@/components/store-preview/registry";
 import { StoreFrame } from "@/components/store-preview/store-frame";
 import { DrawerDescription, DrawerTitle } from "@/components/ui/drawer";
 import { formFields } from "@/lib/copy/form";
@@ -35,11 +36,12 @@ import { SlotImagePicker } from "./slot-image-picker";
 export function imagesBySlot(
   picks: ImagePick[],
   catalog: CatalogImage[],
+  component = "",
 ): Record<string, string[]> {
   const out: Record<string, string[]> = {};
   for (const p of picks) {
     const img = catalog.find((i) => i.source === p.source && i.id === p.id);
-    if (img) (out[p.slot] ??= []).push(img.src);
+    if (img) placeComponentImage(out, component, p, img.src);
   }
   return out;
 }
@@ -93,7 +95,7 @@ export function ComponentEditor({
     structuredClone(view.content),
   );
   const [picks, setPicks] = useState<ImagePick[]>(view.images);
-  const Preview = PREVIEWS[view.component];
+  const Preview = storefrontPreview(view.component);
   const variant = selectVariant(draft, activeSelection);
   const slots = componentImageSlots(view.component, variant.content);
   const imageOnly = (variant.content as { display_mode?: string } | null)?.display_mode === "image_only";
@@ -183,7 +185,7 @@ export function ComponentEditor({
                 <Preview
                   content={variant.content}
                   facts={previewFacts}
-                  images={imagesBySlot(activePicks, eligibleImages)}
+                  images={imagesBySlot(activePicks, eligibleImages, view.component)}
                 />
               </div>
             </StoreFrame>

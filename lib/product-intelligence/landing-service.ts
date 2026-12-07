@@ -260,7 +260,7 @@ export function validateLandingProposal(
       const slots = componentImageSlots(entry.component, variant.content);
       for (const pick of variant.images ?? []) {
         if (
-          !slots.some((s) => s.key === pick.slot) ||
+          !slots.some((s) => s.key === pick.slot && (pick.position === undefined || pick.position <= s.max)) ||
           !allowed.has(`${pick.source}:${pick.id}`)
         )
           problems.push(

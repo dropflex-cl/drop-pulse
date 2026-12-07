@@ -1,0 +1,57 @@
+<df-mentor-section class="df df-mentor ebu df-event-bar df-ev-only" {% if ev.ticker_items.size > 0 %}data-df-mentor-running{% endif %} style="{% render 'df-accent-vars', product: product %}"
+  data-df-event-clock data-start="{{ ev.start }}" data-end="{{ ev.to }}" data-during="{{ ev.countdown_during | escape }}">
+  {%- capture spark -%}<path d="M12 0c.6 5.6 3.2 9.1 12 12-8.8 2.9-11.4 6.4-12 12-.6-5.6-3.2-9.1-12-12 8.8-2.9 11.4-6.4 12-12z"/>{%- endcapture -%}
+  <div class="ebu-top">
+    {% if christmas %}{% render 'df-event-christmas', part: 'trim' %}{% endif %}
+    <span class="ebu-stars" aria-hidden="true">
+      <svg viewBox="0 0 24 24" style="left:41%;top:16%;width:9px;height:9px;animation-delay:.2s">{{ spark }}</svg>
+      <svg viewBox="0 0 24 24" style="left:3%;top:70%;width:7px;height:7px;animation-delay:1.1s">{{ spark }}</svg>
+      <svg viewBox="0 0 24 24" style="left:52%;top:72%;width:8px;height:8px;animation-delay:1.9s">{{ spark }}</svg>
+      <svg viewBox="0 0 24 24" style="left:30%;top:8%;width:6px;height:6px;animation-delay:2.6s">{{ spark }}</svg>
+      <svg viewBox="0 0 24 24" style="left:96%;top:50%;width:7px;height:7px;animation-delay:.8s">{{ spark }}</svg>
+    </span>
+    <div class="ebu-in">
+      <div class="ebu-left">
+        <span class="ebu-icon" aria-hidden="true">
+          {% render 'df-icon', name: 'gift' %}
+          <svg class="ebu-spark" viewBox="0 0 24 24">{{ spark }}</svg>
+        </span>
+        <div class="ebu-titles">
+          <span class="ebu-title">{{ headline | escape }}</span>
+          {% if saving != blank %}<span class="ebu-sub">{{ saving | escape }}</span>{% endif %}
+        </div>
+      </div>
+      <div class="ebu-timer" role="timer" aria-live="off">
+        <span class="df-visually-hidden" data-df-clock-sr>{{ ev.countdown_during | escape }}</span>
+        <div class="ebu-boxes" aria-hidden="true">
+          {% assign labels = 'Días,Hrs,Min,Seg' | split: ',' %}
+          {% assign keys = 'd,h,m,s' | split: ',' %}
+          {% for key in keys %}
+            {% if forloop.index > 1 %}<span class="ebu-colon"><i></i><i></i></span>{% endif %}
+            <span class="ebu-box"><span class="ebu-num" data-unit="{{ key }}">{{ clock[forloop.index0] }}</span><span class="ebu-unit">{{ labels[forloop.index0] }}</span></span>
+          {% endfor %}
+        </div>
+      </div>
+      {% if product.available %}
+        <a class="ebu-btn" href="#df-product-purchase" data-df-purchase-link>Ver oferta<i aria-hidden="true">{% render 'df-icon', name: 'arrow-right' %}</i></a>
+      {% endif %}
+    </div>
+  </div>
+  <span class="ebu-line" aria-hidden="true"></span>
+  {% if ev.announcement != blank %}<div class="ebu-phrase">{{ ev.announcement | escape }}</div>{% endif %}
+  {% if ev.ticker_items.size > 0 %}
+    <div class="ebu-ribbon">
+      <div class="ebu-belt">
+        {% for copy in (1..4) %}
+          <span class="ebu-group" {% if copy > 1 %}aria-hidden="true" data-df-mentor-clone{% endif %}>
+            {% for item in ev.ticker_items limit: 3 %}
+              <span class="ebu-item">{{ item | escape }}</span>
+              <span class="ebu-sep" aria-hidden="true"><svg viewBox="0 0 24 24">{{ spark }}</svg></span>
+            {% endfor %}
+          </span>
+        {% endfor %}
+      </div>
+      {% render 'df-mentor-pause' %}
+    </div>
+  {% endif %}
+</df-mentor-section>

@@ -1,0 +1,16 @@
+{%- capture wave -%}<path d="M0,50 C200,0 400,0 600,50 C800,100 1000,100 1200,50 C1400,0 1600,0 1800,50 C2000,100 2200,100 2400,50 L2400,101 L0,101 Z"/>{%- endcapture -%}
+{%- capture waves -%}
+  <svg class="esp-w3" viewBox="0 0 2400 100" preserveAspectRatio="none" aria-hidden="true">{{ wave }}</svg>
+  <svg class="esp-w2" viewBox="0 0 2400 100" preserveAspectRatio="none" aria-hidden="true">{{ wave }}</svg>
+  <svg class="esp-w1" viewBox="0 0 2400 100" preserveAspectRatio="none" aria-hidden="true">{{ wave }}</svg>
+{%- endcapture -%}
+<div class="df df-mentor esp" {% if label == blank %}aria-hidden="true"{% endif %} style="{% render 'df-accent-vars', product: product %}">
+  <span class="esp-wave esp-wave--top">{{ waves }}</span>
+  <div class="esp-band">
+    <span class="esp-pill{% if label == blank %} esp-pill--solo{% endif %}">
+      {% if label != blank %}<span>{{ label | escape }}</span>{% endif %}
+      <span class="esp-arrow" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg></span>
+    </span>
+  </div>
+  <span class="esp-wave esp-wave--bottom">{{ waves }}</span>
+</div>

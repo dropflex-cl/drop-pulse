@@ -281,3 +281,17 @@ it("publica galería y comunidad en el orden específico del hook", () => {
     components: [{ id: community, content: { heading: "En sus escritorios" }, images: { photos: ["b", "a"] } }],
   });
 });
+
+it("conserva la posición de las imágenes opcionales del mecanismo al publicar", () => {
+  const gid = "gid://shopify/MediaImage/1";
+  const content = { heading: "Cómo funciona" };
+  const { set } = productMetafields(input({
+    components: [{ id: "mechanism", content, images: { steps: ["", "b"] } }],
+  }), new Map([["b", gid]]));
+  const value = (key: string) => JSON.parse(set.find(field => field.key === key)!.value);
+
+  expect(value("mechanism")).toEqual([
+    { key: "default", angle_id: null, hook_id: null, content, media_indices: { main: [], steps: [null, 0] } },
+  ]);
+  expect(value("mechanism_steps_variants")).toEqual([gid]);
+});

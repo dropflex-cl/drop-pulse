@@ -212,6 +212,9 @@ export function storeCss(): string {
         "utf8",
       ),
     ),
+    toContainer(
+      readFileSync(join(COMPONENTS, "_shared", "assets", "df-mentor.css"), "utf8"),
+    ),
   ];
   for (const file of liquidFiles()) {
     const src = readFileSync(file, "utf8");

@@ -1,1 +1,7 @@
+
+{%- if section.settings.mentor_layout -%}
+  {% render 'df-mentor-guarantee', product: product, content: content, df_variant: df_variant %}
+{%- else -%}
 {% render 'df-rich-pdp-content', component: 'guarantee', product: product, section: section, content: content, df_variant: df_variant %}
+
+{%- endif -%}

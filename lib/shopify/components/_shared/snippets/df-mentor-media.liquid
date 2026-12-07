@@ -1,0 +1,25 @@
+{%- liquid
+  assign files = product.metafields.dropflex[metafield].value | where: 'id'
+  assign file = nil
+  if df_variant != blank
+    assign pool = metafield | append: '_variants'
+    assign files = product.metafields.dropflex[pool].value | where: 'id'
+    assign indices = df_variant.media_indices[slot]
+    assign media_index = indices[position]
+    if media_index != nil
+      assign file = files[media_index]
+    endif
+  else
+    assign file = files[position]
+    if metafield == 'faq_stage_image' or metafield == 'comparison_hero_image'
+      assign file = product.metafields.dropflex[metafield].value
+    endif
+  endif
+  if file == blank
+    assign file = fallback
+  endif
+  assign image = file.preview_image | default: file
+-%}
+{%- if image != blank -%}
+  {{- image | image_url: width: width | image_tag: loading: 'lazy', alt: alt -}}
+{%- endif -%}

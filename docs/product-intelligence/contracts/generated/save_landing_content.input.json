@@ -307,7 +307,7 @@
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema83"
+                    "$ref": "#/$defs/__schema85"
                   }
                 }
               ]
@@ -335,14 +335,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema84"
+                  "$ref": "#/$defs/__schema86"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema91"
+                    "$ref": "#/$defs/__schema93"
                   }
                 }
               ]
@@ -370,14 +370,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema92"
+                  "$ref": "#/$defs/__schema94"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema101"
+                    "$ref": "#/$defs/__schema103"
                   }
                 }
               ]
@@ -405,14 +405,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema102"
+                  "$ref": "#/$defs/__schema104"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema107"
+                    "$ref": "#/$defs/__schema109"
                   }
                 }
               ]
@@ -440,42 +440,7 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema108"
-                },
-                {
-                  "minItems": 1,
-                  "maxItems": 12,
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/__schema113"
-                  }
-                }
-              ]
-            },
-            "metadata": {
-              "$ref": "#/$defs/__schema14"
-            },
-            "enabled": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "component",
-            "content"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "type": "string",
-              "const": "use-cases"
-            },
-            "content": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/__schema114"
+                  "$ref": "#/$defs/__schema110"
                 },
                 {
                   "minItems": 1,
@@ -505,7 +470,7 @@
           "properties": {
             "component": {
               "type": "string",
-              "const": "before-after"
+              "const": "use-cases"
             },
             "content": {
               "anyOf": [
@@ -517,7 +482,42 @@
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema118"
+                    "$ref": "#/$defs/__schema120"
+                  }
+                }
+              ]
+            },
+            "metadata": {
+              "$ref": "#/$defs/__schema14"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "component",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "type": "string",
+              "const": "before-after"
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema121"
+                },
+                {
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema122"
                   }
                 }
               ]
@@ -545,14 +545,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema119"
+                  "$ref": "#/$defs/__schema123"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema132"
+                    "$ref": "#/$defs/__schema136"
                   }
                 }
               ]
@@ -580,14 +580,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema133"
+                  "$ref": "#/$defs/__schema137"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema135"
+                    "$ref": "#/$defs/__schema139"
                   }
                 }
               ]
@@ -615,14 +615,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema136"
+                  "$ref": "#/$defs/__schema140"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema138"
+                    "$ref": "#/$defs/__schema142"
                   }
                 }
               ]
@@ -650,14 +650,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema139"
+                  "$ref": "#/$defs/__schema143"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema140"
+                    "$ref": "#/$defs/__schema144"
                   }
                 }
               ]
@@ -685,42 +685,7 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema141"
-                },
-                {
-                  "minItems": 1,
-                  "maxItems": 12,
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/__schema150"
-                  }
-                }
-              ]
-            },
-            "metadata": {
-              "$ref": "#/$defs/__schema14"
-            },
-            "enabled": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "component",
-            "content"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "type": "string",
-              "const": "customer-stories"
-            },
-            "content": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/__schema151"
+                  "$ref": "#/$defs/__schema145"
                 },
                 {
                   "minItems": 1,
@@ -750,47 +715,12 @@
           "properties": {
             "component": {
               "type": "string",
-              "const": "community-photos"
+              "const": "customer-stories"
             },
             "content": {
               "anyOf": [
                 {
                   "$ref": "#/$defs/__schema155"
-                },
-                {
-                  "minItems": 1,
-                  "maxItems": 12,
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/__schema156"
-                  }
-                }
-              ]
-            },
-            "metadata": {
-              "$ref": "#/$defs/__schema14"
-            },
-            "enabled": {
-              "type": "boolean"
-            }
-          },
-          "required": [
-            "component",
-            "content"
-          ],
-          "additionalProperties": false
-        },
-        {
-          "type": "object",
-          "properties": {
-            "component": {
-              "type": "string",
-              "const": "review-wall"
-            },
-            "content": {
-              "anyOf": [
-                {
-                  "$ref": "#/$defs/__schema157"
                 },
                 {
                   "minItems": 1,
@@ -820,7 +750,7 @@
           "properties": {
             "component": {
               "type": "string",
-              "const": "expert-endorsement"
+              "const": "community-photos"
             },
             "content": {
               "anyOf": [
@@ -832,7 +762,77 @@
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema160"
+                    "$ref": "#/$defs/__schema162"
+                  }
+                }
+              ]
+            },
+            "metadata": {
+              "$ref": "#/$defs/__schema14"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "component",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "type": "string",
+              "const": "review-wall"
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema163"
+                },
+                {
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema164"
+                  }
+                }
+              ]
+            },
+            "metadata": {
+              "$ref": "#/$defs/__schema14"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "component",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "type": "string",
+              "const": "expert-endorsement"
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema165"
+                },
+                {
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema166"
                   }
                 }
               ]
@@ -860,14 +860,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema161"
+                  "$ref": "#/$defs/__schema167"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema175"
+                    "$ref": "#/$defs/__schema187"
                   }
                 }
               ]
@@ -895,14 +895,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema176"
+                  "$ref": "#/$defs/__schema188"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema177"
+                    "$ref": "#/$defs/__schema189"
                   }
                 }
               ]
@@ -930,14 +930,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema178"
+                  "$ref": "#/$defs/__schema190"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema195"
+                    "$ref": "#/$defs/__schema210"
                   }
                 }
               ]
@@ -965,14 +965,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema196"
+                  "$ref": "#/$defs/__schema211"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema197"
+                    "$ref": "#/$defs/__schema212"
                   }
                 }
               ]
@@ -2272,17 +2272,21 @@
         {
           "type": "object",
           "properties": {
+            "review_ids": {
+              "description": "Reseña real por video y posición, cuando se conoce su autor. Usa null para dejar el video sin nombre ni estrellas.",
+              "$ref": "#/$defs/__schema78"
+            },
             "script_ids": {
               "description": "IDs de video_scripts con video final aprobado de este producto, en el orden de captions. Consulta get_ugc_content. En variantes selecciona los videos correspondientes a su ángulo y hook.",
-              "$ref": "#/$defs/__schema78"
+              "$ref": "#/$defs/__schema80"
             },
             "heading": {
               "description": "Opcional. Sin cifra: describe el contenido («Así lo usan quienes ya lo tienen»). Con cifra compartida: «**{count} reseñas** de compradores». **…** resalta en el color de acento.",
-              "$ref": "#/$defs/__schema80"
+              "$ref": "#/$defs/__schema82"
             },
             "captions": {
               "description": "Un texto corto por video, en el mismo orden de los videos subidos (índice 0 = primer video).",
-              "$ref": "#/$defs/__schema81"
+              "$ref": "#/$defs/__schema83"
             }
           }
         }
@@ -2296,29 +2300,48 @@
       }
     },
     "__schema79": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "uuid",
+          "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "__schema80": {
+      "maxItems": 10,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema81"
+      }
+    },
+    "__schema81": {
       "type": "string",
       "format": "uuid",
       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$"
     },
-    "__schema80": {
+    "__schema82": {
       "type": "string",
       "minLength": 8,
       "maxLength": 48
     },
-    "__schema81": {
+    "__schema83": {
       "maxItems": 10,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema82"
+        "$ref": "#/$defs/__schema84"
       }
     },
-    "__schema82": {
+    "__schema84": {
       "type": "string",
       "minLength": 3,
       "maxLength": 40,
       "description": "≤ 40 caracteres: lo que se ve o el uso («Se ajusta en segundos», «Debajo de la ropa»). Sin cifras ni resultados."
     },
-    "__schema83": {
+    "__schema85": {
       "type": "object",
       "properties": {
         "key": {
@@ -2363,7 +2386,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema84": {
+    "__schema86": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -2373,14 +2396,14 @@
           "properties": {
             "heading": {
               "description": "Opcional (el editor lo oculta por defecto). Una palabra destacada con **…**. Ej.: «Compra **sin riesgo**».",
-              "$ref": "#/$defs/__schema85"
+              "$ref": "#/$defs/__schema87"
             },
             "items": {
               "minItems": 3,
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema86"
+                "$ref": "#/$defs/__schema88"
               },
               "description": "3 a 6 ítems de largo parecido. Orden: pago al recibir, envío (plazo real), cambio o garantía, soporte, atributo del producto."
             }
@@ -2391,21 +2414,21 @@
         }
       ]
     },
-    "__schema85": {
+    "__schema87": {
       "type": "string",
       "maxLength": 40
     },
-    "__schema86": {
+    "__schema88": {
       "type": "object",
       "properties": {
         "icon": {
-          "$ref": "#/$defs/__schema87"
+          "$ref": "#/$defs/__schema89"
         },
         "text": {
-          "$ref": "#/$defs/__schema88"
+          "$ref": "#/$defs/__schema90"
         },
         "requires": {
-          "$ref": "#/$defs/__schema89"
+          "$ref": "#/$defs/__schema91"
         }
       },
       "required": [
@@ -2413,7 +2436,7 @@
         "text"
       ]
     },
-    "__schema87": {
+    "__schema89": {
       "type": "string",
       "enum": [
         "check",
@@ -2456,17 +2479,17 @@
       ],
       "description": "Ícono del beneficio: cash (pago al recibir), truck, return, shield, headset, lock…"
     },
-    "__schema88": {
+    "__schema90": {
       "type": "string",
       "minLength": 6,
       "maxLength": 48,
       "description": "[dato real como token opcional] + [beneficio de servicio], 2 a 5 palabras. Ej.: «Llega en {min} a {max} días hábiles»."
     },
-    "__schema89": {
+    "__schema91": {
       "description": "Política real que hace verdadero el ítem; si la tienda no la tiene, el ítem no se publica.",
-      "$ref": "#/$defs/__schema90"
+      "$ref": "#/$defs/__schema92"
     },
-    "__schema90": {
+    "__schema92": {
       "type": "string",
       "enum": [
         "cod",
@@ -2477,7 +2500,7 @@
         "delivery"
       ]
     },
-    "__schema91": {
+    "__schema93": {
       "type": "object",
       "properties": {
         "key": {
@@ -2504,7 +2527,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema84"
+          "$ref": "#/$defs/__schema86"
         },
         "images": {
           "maxItems": 30,
@@ -2522,7 +2545,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema92": {
+    "__schema94": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -2531,13 +2554,13 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema93"
-            },
-            "moments": {
               "$ref": "#/$defs/__schema95"
             },
+            "moments": {
+              "$ref": "#/$defs/__schema97"
+            },
             "bridge": {
-              "$ref": "#/$defs/__schema99"
+              "$ref": "#/$defs/__schema101"
             }
           },
           "required": [
@@ -2548,23 +2571,23 @@
         }
       ]
     },
-    "__schema93": {
+    "__schema95": {
       "description": "Una pregunta de reconocimiento, sin diagnosticar. Ej.: «¿Te pasa esto frente al espejo?».",
-      "$ref": "#/$defs/__schema94"
+      "$ref": "#/$defs/__schema96"
     },
-    "__schema94": {
+    "__schema96": {
       "type": "string"
     },
-    "__schema95": {
+    "__schema97": {
       "minItems": 1,
       "maxItems": 3,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema96"
+        "$ref": "#/$defs/__schema98"
       },
       "description": "De 1 a 3 momentos del mensaje activo. slot identifica el momento, sin repetir."
     },
-    "__schema96": {
+    "__schema98": {
       "type": "object",
       "properties": {
         "slot": {
@@ -2575,11 +2598,11 @@
         },
         "title": {
           "description": "La escena en pocas palabras, sin punto final. Ej.: «La cara tirante a las siete».",
-          "$ref": "#/$defs/__schema97"
+          "$ref": "#/$defs/__schema99"
         },
         "text": {
           "description": "1 o 2 oraciones en primera persona («me lavo la cara…») o tercera («quienes ya usan crema…»), con palabras de todos los días.",
-          "$ref": "#/$defs/__schema98"
+          "$ref": "#/$defs/__schema100"
         }
       },
       "required": [
@@ -2588,20 +2611,20 @@
         "text"
       ]
     },
-    "__schema97": {
-      "type": "string"
-    },
-    "__schema98": {
-      "type": "string"
-    },
     "__schema99": {
-      "description": "Una frase que lleva del dolor al diferenciador del producto (qué faltaba), no a la oferta. Ej.: «La crema cubre la superficie. Lo que faltaba es colágeno concentrado, en gotas, donde la piel lo necesita.». Es la solución, no un complemento.",
-      "$ref": "#/$defs/__schema100"
+      "type": "string"
     },
     "__schema100": {
       "type": "string"
     },
     "__schema101": {
+      "description": "Una frase que lleva del dolor al diferenciador del producto (qué faltaba), no a la oferta. Ej.: «La crema cubre la superficie. Lo que faltaba es colágeno concentrado, en gotas, donde la piel lo necesita.». Es la solución, no un complemento.",
+      "$ref": "#/$defs/__schema102"
+    },
+    "__schema102": {
+      "type": "string"
+    },
+    "__schema103": {
       "type": "object",
       "properties": {
         "key": {
@@ -2628,7 +2651,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema92"
+          "$ref": "#/$defs/__schema94"
         },
         "images": {
           "maxItems": 30,
@@ -2646,7 +2669,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema102": {
+    "__schema104": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -2656,14 +2679,14 @@
           "properties": {
             "heading": {
               "description": "«¿Por qué [marca o producto]?» o «{count} razones para elegirlo» ({count} = cantidad real de beneficios, la pone la tienda).",
-              "$ref": "#/$defs/__schema103"
+              "$ref": "#/$defs/__schema105"
             },
             "benefits": {
               "minItems": 4,
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema104"
+                "$ref": "#/$defs/__schema106"
               },
               "description": "4 o 6 beneficios, cada uno de un eje distinto: función principal, comodidad, material, facilidad de uso, versatilidad, cuidado o durabilidad."
             }
@@ -2675,10 +2698,10 @@
         }
       ]
     },
-    "__schema103": {
+    "__schema105": {
       "type": "string"
     },
-    "__schema104": {
+    "__schema106": {
       "type": "object",
       "properties": {
         "icon": {
@@ -2726,11 +2749,11 @@
         },
         "title": {
           "description": "2 o 3 palabras, sustantivo + adjetivo concreto. Ej.: «Tela respirable».",
-          "$ref": "#/$defs/__schema105"
+          "$ref": "#/$defs/__schema107"
         },
         "body": {
           "description": "Una oración: característica real → beneficio en tu día a día, con el momento de uso cuando aplique. Tuteo.",
-          "$ref": "#/$defs/__schema106"
+          "$ref": "#/$defs/__schema108"
         }
       },
       "required": [
@@ -2739,13 +2762,13 @@
         "body"
       ]
     },
-    "__schema105": {
-      "type": "string"
-    },
-    "__schema106": {
-      "type": "string"
-    },
     "__schema107": {
+      "type": "string"
+    },
+    "__schema108": {
+      "type": "string"
+    },
+    "__schema109": {
       "type": "object",
       "properties": {
         "key": {
@@ -2772,7 +2795,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema102"
+          "$ref": "#/$defs/__schema104"
         },
         "images": {
           "maxItems": 30,
@@ -2790,7 +2813,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema108": {
+    "__schema110": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -2799,15 +2822,29 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema111"
+            },
+            "intro": {
+              "$ref": "#/$defs/__schema112"
+            },
+            "transition_label": {
+              "$ref": "#/$defs/__schema111"
             },
             "items": {
               "minItems": 2,
               "maxItems": 4,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema110"
+                "$ref": "#/$defs/__schema113"
               }
+            },
+            "closing": {
+              "$ref": "#/$defs/__schema112"
+            },
+            "cta_label": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 35
             }
           },
           "required": [
@@ -2817,26 +2854,34 @@
         }
       ]
     },
-    "__schema109": {
+    "__schema111": {
       "type": "string",
       "minLength": 4,
       "maxLength": 70,
       "pattern": "^[^<>]*$"
     },
-    "__schema110": {
+    "__schema112": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 160,
+      "pattern": "^[^<>]*$"
+    },
+    "__schema113": {
       "type": "object",
       "properties": {
         "title": {
-          "type": "string",
-          "minLength": 3,
-          "maxLength": 45,
-          "pattern": "^[^<>]*$"
+          "$ref": "#/$defs/__schema114"
         },
         "body": {
-          "$ref": "#/$defs/__schema111"
+          "$ref": "#/$defs/__schema112"
         },
         "fact_id": {
-          "$ref": "#/$defs/__schema112"
+          "$ref": "#/$defs/__schema115"
+        },
+        "chip": {
+          "type": "string",
+          "minLength": 2,
+          "maxLength": 24
         }
       },
       "required": [
@@ -2844,134 +2889,17 @@
         "body"
       ]
     },
-    "__schema111": {
+    "__schema114": {
       "type": "string",
-      "minLength": 8,
-      "maxLength": 160,
+      "minLength": 3,
+      "maxLength": 45,
       "pattern": "^[^<>]*$"
     },
-    "__schema112": {
+    "__schema115": {
       "type": "string",
       "format": "uuid",
       "pattern": "^([0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[1-8][0-9a-fA-F]{3}-[89abAB][0-9a-fA-F]{3}-[0-9a-fA-F]{12}|00000000-0000-0000-0000-000000000000|ffffffff-ffff-ffff-ffff-ffffffffffff)$",
       "description": "Referencia opcional a un hecho del producto para conservar procedencia."
-    },
-    "__schema113": {
-      "type": "object",
-      "properties": {
-        "key": {
-          "$ref": "#/$defs/__schema12"
-        },
-        "angle_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/__schema12"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "hook_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/__schema12"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "content": {
-          "$ref": "#/$defs/__schema108"
-        },
-        "images": {
-          "maxItems": 30,
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/__schema13"
-          }
-        }
-      },
-      "required": [
-        "key",
-        "angle_id",
-        "hook_id",
-        "content"
-      ],
-      "additionalProperties": false
-    },
-    "__schema114": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/__schema19"
-        },
-        {
-          "anyOf": [
-            {
-              "type": "object",
-              "properties": {
-                "heading": {
-                  "$ref": "#/$defs/__schema109"
-                },
-                "cases": {
-                  "minItems": 2,
-                  "maxItems": 5,
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/__schema110"
-                  }
-                },
-                "image_alt": {
-                  "$ref": "#/$defs/__schema115"
-                },
-                "display_mode": {
-                  "type": "string",
-                  "const": "image_only"
-                }
-              },
-              "required": [
-                "image_alt",
-                "display_mode"
-              ]
-            },
-            {
-              "type": "object",
-              "properties": {
-                "heading": {
-                  "$ref": "#/$defs/__schema109"
-                },
-                "cases": {
-                  "minItems": 2,
-                  "maxItems": 5,
-                  "type": "array",
-                  "items": {
-                    "$ref": "#/$defs/__schema110"
-                  }
-                },
-                "image_alt": {
-                  "$ref": "#/$defs/__schema115"
-                },
-                "display_mode": {
-                  "type": "string",
-                  "const": "accordion"
-                }
-              },
-              "required": [
-                "heading",
-                "cases"
-              ]
-            }
-          ]
-        }
-      ]
-    },
-    "__schema115": {
-      "type": "string",
-      "minLength": 8,
-      "maxLength": 500,
-      "pattern": "^[^<>]*$",
-      "description": "Describe el mensaje y los usos incluidos en la imagen para lectores de pantalla."
     },
     "__schema116": {
       "type": "object",
@@ -3000,7 +2928,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema114"
+          "$ref": "#/$defs/__schema110"
         },
         "images": {
           "maxItems": 30,
@@ -3024,40 +2952,91 @@
           "$ref": "#/$defs/__schema19"
         },
         {
-          "type": "object",
-          "properties": {
-            "heading": {
-              "$ref": "#/$defs/__schema109"
+          "anyOf": [
+            {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "$ref": "#/$defs/__schema111"
+                },
+                "cases": {
+                  "minItems": 2,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema118"
+                  }
+                },
+                "image_alt": {
+                  "$ref": "#/$defs/__schema119"
+                },
+                "display_mode": {
+                  "type": "string",
+                  "const": "image_only"
+                }
+              },
+              "required": [
+                "image_alt",
+                "display_mode"
+              ]
             },
-            "before_label": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 35,
-              "pattern": "^[^<>]*$"
-            },
-            "after_label": {
-              "type": "string",
-              "minLength": 2,
-              "maxLength": 35,
-              "pattern": "^[^<>]*$"
-            },
-            "body": {
-              "$ref": "#/$defs/__schema111"
-            },
-            "fact_id": {
-              "$ref": "#/$defs/__schema112"
+            {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "$ref": "#/$defs/__schema111"
+                },
+                "cases": {
+                  "minItems": 2,
+                  "maxItems": 5,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema118"
+                  }
+                },
+                "image_alt": {
+                  "$ref": "#/$defs/__schema119"
+                },
+                "display_mode": {
+                  "type": "string",
+                  "const": "accordion"
+                }
+              },
+              "required": [
+                "heading",
+                "cases"
+              ]
             }
-          },
-          "required": [
-            "heading",
-            "before_label",
-            "after_label",
-            "body"
           ]
         }
       ]
     },
     "__schema118": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "$ref": "#/$defs/__schema114"
+        },
+        "body": {
+          "$ref": "#/$defs/__schema112"
+        },
+        "fact_id": {
+          "$ref": "#/$defs/__schema115"
+        }
+      },
+      "required": [
+        "title",
+        "body"
+      ]
+    },
+    "__schema119": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 500,
+      "pattern": "^[^<>]*$",
+      "description": "Describe el mensaje y los usos incluidos en la imagen para lectores de pantalla."
+    },
+    "__schema120": {
       "type": "object",
       "properties": {
         "key": {
@@ -3102,7 +3081,91 @@
       ],
       "additionalProperties": false
     },
-    "__schema119": {
+    "__schema121": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema19"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/__schema111"
+            },
+            "before_label": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 35,
+              "pattern": "^[^<>]*$"
+            },
+            "after_label": {
+              "type": "string",
+              "minLength": 2,
+              "maxLength": 35,
+              "pattern": "^[^<>]*$"
+            },
+            "body": {
+              "$ref": "#/$defs/__schema112"
+            },
+            "fact_id": {
+              "$ref": "#/$defs/__schema115"
+            }
+          },
+          "required": [
+            "heading",
+            "before_label",
+            "after_label",
+            "body"
+          ]
+        }
+      ]
+    },
+    "__schema122": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "angle_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hook_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/__schema121"
+        },
+        "images": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema13"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "angle_id",
+        "hook_id",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "__schema123": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -3127,7 +3190,7 @@
               "maxItems": 4,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema120"
+                "$ref": "#/$defs/__schema124"
               },
               "description": "3 razones (2 a 4): atributo del producto → beneficio, 3 a 7 palabras, sin punto final. Una puede ser sobre el pago al recibir."
             },
@@ -3145,23 +3208,23 @@
             },
             "rating": {
               "description": "Campo compatible de respaldo entre 4.4 y 4.9. Edita la valoración compartida en review-stars; su rating prevalece en toda la PDP.",
-              "$ref": "#/$defs/__schema121"
+              "$ref": "#/$defs/__schema125"
             },
             "count": {
               "description": "Campo compatible de respaldo. Edita la cantidad compartida en review-stars; su count prevalece en toda la PDP.",
-              "$ref": "#/$defs/__schema122"
+              "$ref": "#/$defs/__schema126"
             },
             "testimonial": {
               "description": "Texto propio con body, name y rating opcionales, o reseña reutilizada por review_id.",
-              "$ref": "#/$defs/__schema123"
+              "$ref": "#/$defs/__schema127"
             },
             "review_id": {
               "description": "Id de una reseña seleccionada de la lista recibida para el testimonio (la más concreta: antes → después). Se muestra tal cual; omítelo si ninguna sirve.",
-              "$ref": "#/$defs/__schema124"
+              "$ref": "#/$defs/__schema128"
             },
             "stats": {
               "description": "0 a 3 cifras con value propio o fact para reutilizar un dato operativo.",
-              "$ref": "#/$defs/__schema125"
+              "$ref": "#/$defs/__schema129"
             }
           },
           "required": [
@@ -3174,22 +3237,22 @@
         }
       ]
     },
-    "__schema120": {
+    "__schema124": {
       "type": "string",
       "minLength": 8,
       "maxLength": 48
     },
-    "__schema121": {
+    "__schema125": {
       "type": "number",
       "minimum": 4.4,
       "maximum": 4.9
     },
-    "__schema122": {
+    "__schema126": {
       "type": "integer",
       "minimum": 0,
       "maximum": 9007199254740991
     },
-    "__schema123": {
+    "__schema127": {
       "type": "object",
       "properties": {
         "review_id": {
@@ -3206,39 +3269,39 @@
         }
       }
     },
-    "__schema124": {
+    "__schema128": {
       "type": "string",
       "minLength": 1
     },
-    "__schema125": {
+    "__schema129": {
       "maxItems": 3,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema126"
+        "$ref": "#/$defs/__schema130"
       }
     },
-    "__schema126": {
+    "__schema130": {
       "type": "object",
       "properties": {
         "fact": {
-          "$ref": "#/$defs/__schema127"
+          "$ref": "#/$defs/__schema131"
         },
         "value": {
-          "$ref": "#/$defs/__schema129"
+          "$ref": "#/$defs/__schema133"
         },
         "label": {
-          "$ref": "#/$defs/__schema131"
+          "$ref": "#/$defs/__schema135"
         }
       },
       "required": [
         "label"
       ]
     },
-    "__schema127": {
+    "__schema131": {
       "description": "Fuente operativa opcional del valor, cuando no se escribe value.",
-      "$ref": "#/$defs/__schema128"
+      "$ref": "#/$defs/__schema132"
     },
-    "__schema128": {
+    "__schema132": {
       "type": "string",
       "enum": [
         "rating",
@@ -3248,23 +3311,23 @@
         "delivery_days_max"
       ]
     },
-    "__schema129": {
+    "__schema133": {
       "description": "Cifra o valor editable del contenido; no requiere un hecho verificado.",
-      "$ref": "#/$defs/__schema130"
+      "$ref": "#/$defs/__schema134"
     },
-    "__schema130": {
+    "__schema134": {
       "type": "string",
       "minLength": 1,
       "maxLength": 32,
       "pattern": "^[^<>]*$"
     },
-    "__schema131": {
+    "__schema135": {
       "type": "string",
       "minLength": 4,
       "maxLength": 32,
       "description": "Qué significa la cifra, sin el número. Ej.: «días para cambiarlo»."
     },
-    "__schema132": {
+    "__schema136": {
       "type": "object",
       "properties": {
         "key": {
@@ -3291,7 +3354,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema119"
+          "$ref": "#/$defs/__schema123"
         },
         "images": {
           "maxItems": 30,
@@ -3309,7 +3372,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema133": {
+    "__schema137": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -3318,18 +3381,18 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema111"
             },
             "stages": {
               "minItems": 2,
               "maxItems": 5,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema134"
+                "$ref": "#/$defs/__schema138"
               }
             },
             "footnote": {
-              "$ref": "#/$defs/__schema111"
+              "$ref": "#/$defs/__schema112"
             }
           },
           "required": [
@@ -3340,7 +3403,7 @@
         }
       ]
     },
-    "__schema134": {
+    "__schema138": {
       "type": "object",
       "properties": {
         "label": {
@@ -3356,10 +3419,10 @@
           "pattern": "^[^<>]*$"
         },
         "body": {
-          "$ref": "#/$defs/__schema111"
+          "$ref": "#/$defs/__schema112"
         },
         "fact_id": {
-          "$ref": "#/$defs/__schema112"
+          "$ref": "#/$defs/__schema115"
         }
       },
       "required": [
@@ -3368,7 +3431,7 @@
         "body"
       ]
     },
-    "__schema135": {
+    "__schema139": {
       "type": "object",
       "properties": {
         "key": {
@@ -3395,7 +3458,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema133"
+          "$ref": "#/$defs/__schema137"
         },
         "images": {
           "maxItems": 30,
@@ -3413,7 +3476,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema136": {
+    "__schema140": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -3424,18 +3487,18 @@
               "type": "object",
               "properties": {
                 "heading": {
-                  "$ref": "#/$defs/__schema109"
+                  "$ref": "#/$defs/__schema111"
                 },
                 "steps": {
                   "minItems": 2,
                   "maxItems": 5,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema110"
+                    "$ref": "#/$defs/__schema118"
                   }
                 },
                 "image_alt": {
-                  "$ref": "#/$defs/__schema137"
+                  "$ref": "#/$defs/__schema141"
                 },
                 "display_mode": {
                   "type": "string",
@@ -3451,18 +3514,18 @@
               "type": "object",
               "properties": {
                 "heading": {
-                  "$ref": "#/$defs/__schema109"
+                  "$ref": "#/$defs/__schema111"
                 },
                 "steps": {
                   "minItems": 2,
                   "maxItems": 5,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema110"
+                    "$ref": "#/$defs/__schema118"
                   }
                 },
                 "image_alt": {
-                  "$ref": "#/$defs/__schema137"
+                  "$ref": "#/$defs/__schema141"
                 },
                 "display_mode": {
                   "type": "string",
@@ -3478,14 +3541,14 @@
         }
       ]
     },
-    "__schema137": {
+    "__schema141": {
       "type": "string",
       "minLength": 8,
       "maxLength": 500,
       "pattern": "^[^<>]*$",
       "description": "Describe el mensaje y las instrucciones de la imagen para lectores de pantalla."
     },
-    "__schema138": {
+    "__schema142": {
       "type": "object",
       "properties": {
         "key": {
@@ -3512,7 +3575,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema136"
+          "$ref": "#/$defs/__schema140"
         },
         "images": {
           "maxItems": 30,
@@ -3530,7 +3593,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema139": {
+    "__schema143": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -3539,14 +3602,14 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema111"
             },
             "items": {
               "minItems": 1,
               "maxItems": 6,
               "type": "array",
               "items": {
-                "$ref": "#/$defs/__schema110"
+                "$ref": "#/$defs/__schema118"
               }
             }
           },
@@ -3557,7 +3620,7 @@
         }
       ]
     },
-    "__schema140": {
+    "__schema144": {
       "type": "object",
       "properties": {
         "key": {
@@ -3584,7 +3647,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema139"
+          "$ref": "#/$defs/__schema143"
         },
         "images": {
           "maxItems": 30,
@@ -3602,7 +3665,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema141": {
+    "__schema145": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -3611,10 +3674,10 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema142"
+              "$ref": "#/$defs/__schema146"
             },
             "stories": {
-              "$ref": "#/$defs/__schema144"
+              "$ref": "#/$defs/__schema148"
             }
           },
           "required": [
@@ -3623,42 +3686,42 @@
         }
       ]
     },
-    "__schema142": {
+    "__schema146": {
       "description": "«Verbo de ver + contexto»: «Míralo en acción», «Así se usa».",
-      "$ref": "#/$defs/__schema143"
+      "$ref": "#/$defs/__schema147"
     },
-    "__schema143": {
+    "__schema147": {
       "type": "string",
       "minLength": 6,
       "maxLength": 32
     },
-    "__schema144": {
+    "__schema148": {
       "minItems": 3,
       "maxItems": 10,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema145"
+        "$ref": "#/$defs/__schema149"
       },
       "description": "Una por medio, en el MISMO orden que insta_story_media: gancho → cómo se usa → detalle → uso diario → cierre con CTA."
     },
-    "__schema145": {
+    "__schema149": {
       "type": "object",
       "properties": {
         "title": {
           "description": "1-2 palabras bajo el círculo: sustantivo o momento de uso («Cómo se usa», «Detalle», «En la oficina»). Nada de frases.",
-          "$ref": "#/$defs/__schema146"
+          "$ref": "#/$defs/__schema150"
         },
         "caption_line_1": {
           "description": "Contexto o beneficio observable, ≈ 20 caracteres: «Te lo pones en segundos».",
-          "$ref": "#/$defs/__schema147"
+          "$ref": "#/$defs/__schema151"
         },
         "caption_line_2": {
           "description": "Remate en acento, 1-4 palabras: «sin ayuda», «no rozan».",
-          "$ref": "#/$defs/__schema148"
+          "$ref": "#/$defs/__schema152"
         },
         "cta_label": {
           "description": "Solo en la última historia (máx. 2): verbo + riesgo cero COD. «Pedir y pagar al recibir».",
-          "$ref": "#/$defs/__schema149"
+          "$ref": "#/$defs/__schema153"
         }
       },
       "required": [
@@ -3666,127 +3729,19 @@
         "caption_line_1"
       ]
     },
-    "__schema146": {
-      "type": "string"
-    },
-    "__schema147": {
-      "type": "string"
-    },
-    "__schema148": {
-      "type": "string"
-    },
-    "__schema149": {
-      "type": "string",
-      "minLength": 4,
-      "maxLength": 22
-    },
     "__schema150": {
-      "type": "object",
-      "properties": {
-        "key": {
-          "$ref": "#/$defs/__schema12"
-        },
-        "angle_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/__schema12"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "hook_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/__schema12"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "content": {
-          "$ref": "#/$defs/__schema141"
-        },
-        "images": {
-          "maxItems": 30,
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/__schema13"
-          }
-        }
-      },
-      "required": [
-        "key",
-        "angle_id",
-        "hook_id",
-        "content"
-      ],
-      "additionalProperties": false
+      "type": "string"
     },
     "__schema151": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/__schema19"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "heading": {
-              "$ref": "#/$defs/__schema109"
-            },
-            "stories": {
-              "minItems": 1,
-              "maxItems": 4,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema152"
-              }
-            }
-          },
-          "required": [
-            "heading",
-            "stories"
-          ]
-        }
-      ]
+      "type": "string"
     },
     "__schema152": {
-      "type": "object",
-      "properties": {
-        "title": {
-          "type": "string",
-          "minLength": 3,
-          "maxLength": 45,
-          "pattern": "^[^<>]*$"
-        },
-        "review_id": {
-          "description": "Referencia opcional para reutilizar una reseña del producto.",
-          "$ref": "#/$defs/__schema153"
-        },
-        "body": {
-          "type": "string",
-          "minLength": 8,
-          "maxLength": 400,
-          "pattern": "^[^<>]*$"
-        },
-        "name": {
-          "type": "string",
-          "minLength": 1,
-          "maxLength": 70,
-          "pattern": "^[^<>]*$"
-        }
-      },
-      "required": [
-        "title"
-      ]
+      "type": "string"
     },
     "__schema153": {
       "type": "string",
-      "minLength": 1,
-      "maxLength": 100,
-      "pattern": "^[^<>]*$"
+      "minLength": 4,
+      "maxLength": 22
     },
     "__schema154": {
       "type": "object",
@@ -3815,7 +3770,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema151"
+          "$ref": "#/$defs/__schema145"
         },
         "images": {
           "maxItems": 30,
@@ -3842,16 +3797,61 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema111"
+            },
+            "stories": {
+              "minItems": 1,
+              "maxItems": 4,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema156"
+              }
             }
           },
           "required": [
-            "heading"
+            "heading",
+            "stories"
           ]
         }
       ]
     },
     "__schema156": {
+      "type": "object",
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 45,
+          "pattern": "^[^<>]*$"
+        },
+        "review_id": {
+          "description": "Referencia opcional para reutilizar una reseña del producto.",
+          "$ref": "#/$defs/__schema157"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 400,
+          "pattern": "^[^<>]*$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 70,
+          "pattern": "^[^<>]*$"
+        }
+      },
+      "required": [
+        "title"
+      ]
+    },
+    "__schema157": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 100,
+      "pattern": "^[^<>]*$"
+    },
+    "__schema158": {
       "type": "object",
       "properties": {
         "key": {
@@ -3896,82 +3896,6 @@
       ],
       "additionalProperties": false
     },
-    "__schema157": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/__schema19"
-        },
-        {
-          "type": "object",
-          "properties": {
-            "heading": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 48,
-              "description": "Título sobre el muro, editable. Ej.: «Fotos de quienes ya lo recibieron» o «{count} compradores ya lo tienen»."
-            },
-            "items": {
-              "minItems": 1,
-              "maxItems": 12,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema123"
-              },
-              "description": "De 1 a 12 textos propios o reseñas reutilizadas, en el orden del muro."
-            }
-          },
-          "required": [
-            "heading",
-            "items"
-          ]
-        }
-      ]
-    },
-    "__schema158": {
-      "type": "object",
-      "properties": {
-        "key": {
-          "$ref": "#/$defs/__schema12"
-        },
-        "angle_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/__schema12"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "hook_id": {
-          "anyOf": [
-            {
-              "$ref": "#/$defs/__schema12"
-            },
-            {
-              "type": "null"
-            }
-          ]
-        },
-        "content": {
-          "$ref": "#/$defs/__schema157"
-        },
-        "images": {
-          "maxItems": 30,
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/__schema13"
-          }
-        }
-      },
-      "required": [
-        "key",
-        "angle_id",
-        "hook_id",
-        "content"
-      ],
-      "additionalProperties": false
-    },
     "__schema159": {
       "anyOf": [
         {
@@ -3981,40 +3905,36 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema111"
             },
-            "name": {
-              "type": "string",
-              "minLength": 3,
-              "maxLength": 70,
-              "pattern": "^[^<>]*$"
-            },
-            "credential": {
-              "type": "string",
-              "minLength": 3,
-              "maxLength": 100,
-              "pattern": "^[^<>]*$"
-            },
-            "quote": {
+            "description": {
               "type": "string",
               "minLength": 8,
-              "maxLength": 280,
-              "pattern": "^[^<>]*$"
+              "maxLength": 145
             },
-            "fact_id": {
-              "$ref": "#/$defs/__schema112"
+            "captions": {
+              "description": "Texto de cada foto en el mismo orden. Usa texto vacío para omitir el pie.",
+              "$ref": "#/$defs/__schema160"
             }
           },
           "required": [
-            "heading",
-            "name",
-            "credential",
-            "quote"
+            "heading"
           ]
         }
       ]
     },
     "__schema160": {
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema161"
+      }
+    },
+    "__schema161": {
+      "type": "string",
+      "maxLength": 42
+    },
+    "__schema162": {
       "type": "object",
       "properties": {
         "key": {
@@ -4059,7 +3979,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema161": {
+    "__schema163": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -4068,19 +3988,200 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema162"
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 48,
+              "description": "Título sobre el muro, editable. Ej.: «Fotos de quienes ya lo recibieron» o «{count} compradores ya lo tienen»."
+            },
+            "items": {
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema127"
+              },
+              "description": "De 1 a 12 textos propios o reseñas reutilizadas, en el orden del muro."
+            }
+          },
+          "required": [
+            "heading",
+            "items"
+          ]
+        }
+      ]
+    },
+    "__schema164": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "angle_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hook_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/__schema163"
+        },
+        "images": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema13"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "angle_id",
+        "hook_id",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "__schema165": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema19"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/__schema111"
+            },
+            "name": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 70,
+              "pattern": "^[^<>]*$"
+            },
+            "credential": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 100,
+              "pattern": "^[^<>]*$"
+            },
+            "quote": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 280,
+              "pattern": "^[^<>]*$"
+            },
+            "fact_id": {
+              "$ref": "#/$defs/__schema115"
+            }
+          },
+          "required": [
+            "heading",
+            "name",
+            "credential",
+            "quote"
+          ]
+        }
+      ]
+    },
+    "__schema166": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "angle_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hook_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/__schema165"
+        },
+        "images": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema13"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "angle_id",
+        "hook_id",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "__schema167": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema19"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/__schema168"
+            },
+            "heading_highlight": {
+              "$ref": "#/$defs/__schema170"
+            },
+            "eyebrow": {
+              "$ref": "#/$defs/__schema171"
+            },
+            "subtitle": {
+              "$ref": "#/$defs/__schema172"
+            },
+            "badge": {
+              "$ref": "#/$defs/__schema173"
+            },
+            "transition_label": {
+              "$ref": "#/$defs/__schema174"
+            },
+            "cta_label": {
+              "$ref": "#/$defs/__schema175"
             },
             "us_label": {
-              "$ref": "#/$defs/__schema164"
+              "$ref": "#/$defs/__schema176"
             },
             "other_labels": {
-              "$ref": "#/$defs/__schema165"
+              "$ref": "#/$defs/__schema177"
             },
             "rows": {
-              "$ref": "#/$defs/__schema167"
+              "$ref": "#/$defs/__schema179"
             },
             "footnote": {
-              "$ref": "#/$defs/__schema173"
+              "$ref": "#/$defs/__schema185"
             }
           },
           "required": [
@@ -4092,56 +4193,86 @@
         }
       ]
     },
-    "__schema162": {
+    "__schema168": {
       "description": "«[Producto o marca propia] vs. [categoría genérica]» o «¿Por qué elegir [producto]?». Nunca una marca o tienda de terceros.",
-      "$ref": "#/$defs/__schema163"
+      "$ref": "#/$defs/__schema169"
     },
-    "__schema163": {
+    "__schema169": {
       "type": "string"
     },
-    "__schema164": {
+    "__schema170": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 30
+    },
+    "__schema171": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 32
+    },
+    "__schema172": {
+      "type": "string",
+      "minLength": 8,
+      "maxLength": 145
+    },
+    "__schema173": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 22
+    },
+    "__schema174": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 36
+    },
+    "__schema175": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 35
+    },
+    "__schema176": {
       "type": "string",
       "minLength": 2,
       "maxLength": 18,
       "description": "Nombre corto de nuestra columna: el producto o la tienda («PosturaFit», «Nuestra tienda»)."
     },
-    "__schema165": {
+    "__schema177": {
       "minItems": 1,
       "maxItems": 2,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema166"
+        "$ref": "#/$defs/__schema178"
       },
       "description": "1 o 2 columnas: lo que el cliente ya probó (alternatives_already_tried: «Crema más espesa», «Colágeno para tomar»); «Genéricos» solo si no hay una alternativa previa clara; canales («Tiendas internacionales», «Tienda física») solo en una tabla de dónde comprar. NUNCA una marca."
     },
-    "__schema166": {
+    "__schema178": {
       "type": "string"
     },
-    "__schema167": {
+    "__schema179": {
       "minItems": 4,
       "maxItems": 6,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema168"
+        "$ref": "#/$defs/__schema180"
       },
       "description": "4 a 6 filas: al menos 3 de producto (basis spec: qué hace, dónde actúa, cómo entra en la rutina) y primero. Filas de compra (policy o service: pago al recibir, envío, cambios) solo si las otras columnas son canales o tiendas."
     },
-    "__schema168": {
+    "__schema180": {
       "type": "object",
       "properties": {
         "feature": {
           "description": "Atributo en positivo, 2 a 5 palabras, sin negaciones dobles. Ej.: «Pago al recibir».",
-          "$ref": "#/$defs/__schema169"
+          "$ref": "#/$defs/__schema181"
         },
         "us": {
-          "$ref": "#/$defs/__schema170"
+          "$ref": "#/$defs/__schema182"
         },
         "others": {
           "minItems": 1,
           "maxItems": 2,
           "type": "array",
           "items": {
-            "$ref": "#/$defs/__schema170"
+            "$ref": "#/$defs/__schema182"
           },
           "description": "Un valor por cada other_labels, en el mismo orden."
         },
@@ -4162,21 +4293,21 @@
         "basis"
       ]
     },
-    "__schema169": {
+    "__schema181": {
       "type": "string"
     },
-    "__schema170": {
+    "__schema182": {
       "anyOf": [
         {
-          "$ref": "#/$defs/__schema171"
+          "$ref": "#/$defs/__schema183"
         },
         {
-          "$ref": "#/$defs/__schema172"
+          "$ref": "#/$defs/__schema184"
         }
       ],
       "description": "\"yes\" | \"no\" | \"partial\" | { text } (≤ 18 con tokens, solo valores cortos; plazos con {min}–{max})."
     },
-    "__schema171": {
+    "__schema183": {
       "type": "string",
       "enum": [
         "yes",
@@ -4184,7 +4315,7 @@
         "partial"
       ]
     },
-    "__schema172": {
+    "__schema184": {
       "type": "object",
       "properties": {
         "text": {
@@ -4195,14 +4326,14 @@
         "text"
       ]
     },
-    "__schema173": {
+    "__schema185": {
       "description": "A qué se compara, en una frase: «Comparación referencial con correctores genéricos sin tallas».",
-      "$ref": "#/$defs/__schema174"
+      "$ref": "#/$defs/__schema186"
     },
-    "__schema174": {
+    "__schema186": {
       "type": "string"
     },
-    "__schema175": {
+    "__schema187": {
       "type": "object",
       "properties": {
         "key": {
@@ -4229,7 +4360,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema161"
+          "$ref": "#/$defs/__schema167"
         },
         "images": {
           "maxItems": 30,
@@ -4247,7 +4378,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema176": {
+    "__schema188": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -4256,10 +4387,10 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema111"
             },
             "body": {
-              "$ref": "#/$defs/__schema111"
+              "$ref": "#/$defs/__schema112"
             }
           },
           "required": [
@@ -4269,7 +4400,7 @@
         }
       ]
     },
-    "__schema177": {
+    "__schema189": {
       "type": "object",
       "properties": {
         "key": {
@@ -4296,7 +4427,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema176"
+          "$ref": "#/$defs/__schema188"
         },
         "images": {
           "maxItems": 30,
@@ -4314,7 +4445,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema178": {
+    "__schema190": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -4323,25 +4454,28 @@
           "type": "object",
           "properties": {
             "eyebrow": {
-              "$ref": "#/$defs/__schema179"
+              "$ref": "#/$defs/__schema191"
             },
             "heading": {
-              "$ref": "#/$defs/__schema181"
+              "$ref": "#/$defs/__schema193"
             },
             "heading_highlight": {
-              "$ref": "#/$defs/__schema183"
+              "$ref": "#/$defs/__schema195"
             },
             "body": {
-              "$ref": "#/$defs/__schema185"
+              "$ref": "#/$defs/__schema197"
             },
             "cta_label": {
-              "$ref": "#/$defs/__schema187"
+              "$ref": "#/$defs/__schema199"
             },
             "social_proof_text": {
-              "$ref": "#/$defs/__schema189"
+              "$ref": "#/$defs/__schema201"
+            },
+            "chips": {
+              "$ref": "#/$defs/__schema203"
             },
             "items": {
-              "$ref": "#/$defs/__schema191"
+              "$ref": "#/$defs/__schema206"
             }
           },
           "required": [
@@ -4351,73 +4485,87 @@
         }
       ]
     },
-    "__schema179": {
+    "__schema191": {
       "description": "Rótulo corto sobre el título: «Preguntas frecuentes».",
-      "$ref": "#/$defs/__schema180"
+      "$ref": "#/$defs/__schema192"
     },
-    "__schema180": {
+    "__schema192": {
       "type": "string",
       "minLength": 3,
       "maxLength": 28
     },
-    "__schema181": {
+    "__schema193": {
       "description": "Tranquilidad + «tus dudas/preguntas», 3 a 7 palabras. Ej.: «Resolvemos tus dudas antes de pedir».",
-      "$ref": "#/$defs/__schema182"
+      "$ref": "#/$defs/__schema194"
     },
-    "__schema182": {
+    "__schema194": {
       "type": "string"
     },
-    "__schema183": {
+    "__schema195": {
       "description": "1 o 2 palabras LITERALES del título que van en acento («tus dudas»).",
-      "$ref": "#/$defs/__schema184"
+      "$ref": "#/$defs/__schema196"
     },
-    "__schema184": {
+    "__schema196": {
       "type": "string",
       "minLength": 3,
       "maxLength": 20
     },
-    "__schema185": {
+    "__schema197": {
       "description": "Una frase de apoyo: dónde más resolver dudas (WhatsApp, soporte en español).",
-      "$ref": "#/$defs/__schema186"
+      "$ref": "#/$defs/__schema198"
     },
-    "__schema186": {
+    "__schema198": {
       "type": "string"
     },
-    "__schema187": {
+    "__schema199": {
       "description": "Verbo + beneficio sin riesgo: «Pedir y pagar al recibir».",
-      "$ref": "#/$defs/__schema188"
+      "$ref": "#/$defs/__schema200"
     },
-    "__schema188": {
+    "__schema200": {
       "type": "string",
       "minLength": 4,
       "maxLength": 24
     },
-    "__schema189": {
+    "__schema201": {
       "description": "Texto de apoyo editable; {rating} y {count} son tokens opcionales del resumen de reseñas.",
-      "$ref": "#/$defs/__schema190"
+      "$ref": "#/$defs/__schema202"
     },
-    "__schema190": {
+    "__schema202": {
       "type": "string"
     },
-    "__schema191": {
+    "__schema203": {
+      "description": "Etiquetas breves que acompañan a la imagen central del FAQ.",
+      "$ref": "#/$defs/__schema204"
+    },
+    "__schema204": {
+      "maxItems": 3,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema205"
+      }
+    },
+    "__schema205": {
+      "type": "string"
+    },
+    "__schema206": {
       "minItems": 3,
       "maxItems": 8,
       "type": "array",
       "items": {
-        "$ref": "#/$defs/__schema192"
+        "$ref": "#/$defs/__schema207"
       },
       "description": "Orden COD: pago_cod, envio, uso, duracion, talla_compat, cuidado, diferencial, resultados, garantia al final."
     },
-    "__schema192": {
+    "__schema207": {
       "type": "object",
       "properties": {
         "question": {
           "description": "Como la pensaría el comprador, 1ª persona y coloquial, una sola pregunta. Ej.: «¿Pago cuando me llegue?».",
-          "$ref": "#/$defs/__schema193"
+          "$ref": "#/$defs/__schema208"
         },
         "answer": {
           "description": "1ª frase responde directo («Sí.», «Entre {min} y {max} días hábiles.»), 2ª el detalle, 3ª opcional la red de seguridad. Sin números, salvo en la de duración (el rendimiento que dio el comerciante).",
-          "$ref": "#/$defs/__schema194"
+          "$ref": "#/$defs/__schema209"
         },
         "topic": {
           "type": "string",
@@ -4442,13 +4590,13 @@
         "topic"
       ]
     },
-    "__schema193": {
+    "__schema208": {
       "type": "string"
     },
-    "__schema194": {
+    "__schema209": {
       "type": "string"
     },
-    "__schema195": {
+    "__schema210": {
       "type": "object",
       "properties": {
         "key": {
@@ -4475,7 +4623,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema178"
+          "$ref": "#/$defs/__schema190"
         },
         "images": {
           "maxItems": 30,
@@ -4493,7 +4641,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema196": {
+    "__schema211": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -4502,10 +4650,10 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema111"
             },
             "body": {
-              "$ref": "#/$defs/__schema111"
+              "$ref": "#/$defs/__schema112"
             },
             "cta_label": {
               "type": "string",
@@ -4522,7 +4670,7 @@
         }
       ]
     },
-    "__schema197": {
+    "__schema212": {
       "type": "object",
       "properties": {
         "key": {
@@ -4549,7 +4697,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema196"
+          "$ref": "#/$defs/__schema211"
         },
         "images": {
           "maxItems": 30,

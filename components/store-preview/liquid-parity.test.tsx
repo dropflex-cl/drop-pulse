@@ -11,7 +11,7 @@ import { SLOT_METAFIELD } from "@/lib/shopify/publish/mapping";
 import { FIXTURE_FACTS, EMPTY_FACTS } from "@/lib/store-preview/fixture";
 import type { StoreFacts } from "@/lib/store-preview/facts";
 import { settingsOf } from "@/lib/store-preview/settings";
-import { PREVIEWS } from "./registry";
+import { PREVIEWS, storefrontPreview } from "./registry";
 import { EventLayerPreview } from "./event-layer";
 import { PackOffersPreview, PricePreview } from "./listing";
 import { SocialProofPreview } from "./social-proof";
@@ -51,7 +51,7 @@ const facts: StoreFacts = {
   reviews: FIXTURE_FACTS.reviews.map((r, i) => ({ ...r, photos: [`https://example.test/review-${i}.webp`] })),
 };
 
-async function liquidMarkup(id: string, content: unknown, f: StoreFacts, images: Record<string, string[]>) {
+async function liquidMarkup(id: string, content: unknown, f: StoreFacts, images: Record<string, string[]>, mentor = false, withVariant = false) {
   const values: Record<string, unknown> = {
     review_summary: { count: f.count, rating: f.rating, five: f.reviews.filter(r => r.rating >= 5).length, positive: f.reviews.filter(r => r.rating >= 4).length },
     reviews: { items: f.reviews.map((r, i) => ({ ...r, date: r.iso, image_from: f.reviews.slice(0, i).reduce((n, r) => n + r.photos.length, 0), image_count: r.photos.length })) },
@@ -59,10 +59,16 @@ async function liquidMarkup(id: string, content: unknown, f: StoreFacts, images:
     offer: { packs: (f.packs ?? []).map(p => ({ ...p, price: p.price * 100, compare_at: (p.compareAt ?? 0) * 100 })) },
     gif_strip_media: (f.gifs ?? []).map(media),
   };
+  const mediaIndices: Record<string, (number | null)[]> = {};
   for (const [slot, spec] of Object.entries(SLOT_METAFIELD[id] ?? {})) {
     if (id === "gif-strip") continue;
     const files = (images[slot] ?? []).map(src => slot === "videos" ? { id: src, sources: [{ mime_type: "video/mp4", url: src, height: 720 }] } : media(src));
-    values[spec.key] = spec.type === "file_reference" ? files[0] : files;
+    values[spec.key] = spec.type === "file_reference" ? files[0] : files.filter(file => file.id);
+    if (withVariant) {
+      const pool = files.filter(file => file.id);
+      values[`${spec.key}_variants`] = pool;
+      mediaIndices[slot] = files.map(file => file.id ? pool.indexOf(file) : null);
+    }
   }
   const variant = { id: 1, price: f.price * 100, compare_at_price: (f.compareAt ?? 0) * 100, available: f.inventory?.available ?? true, inventory_quantity: f.inventory?.quantity ?? 100, inventory_management: f.inventory?.management ?? "shopify", inventory_policy: f.inventory?.policy ?? "deny" };
   const product = { id: 1, available: variant.available, title: f.productName, url: "/products/example", images: (f.productImages ?? []).map(media), featured_image: f.productImage ? media(f.productImage) : null, variants: [variant], selected_or_first_available_variant: variant,
@@ -73,8 +79,9 @@ async function liquidMarkup(id: string, content: unknown, f: StoreFacts, images:
   } } };
   // Estos objetos son globales de Shopify y siguen disponibles en los render aislados.
   engine.options.globals = { product, shop, closest: { product }, request: { page_type: "product", locale: { iso_code: "es" } } };
-  const s = settingsOf(id);
-  const context = { product, shop, content, photos: values.community_photos_media, section: { id: "audit", index: 3, settings: s, blocks: [] }, block: { settings: s } };
+  const s = { ...settingsOf(id), mentor_layout: mentor };
+  const df_variant = withVariant ? { key: "hook-demo", angle_id: "desk", hook_id: "demo", media_indices: mediaIndices } : undefined;
+  const context = { product, shop, content, mentor_layout: mentor, variant: df_variant, df_variant, photos: values[withVariant ? "community_photos_media_variants" : "community_photos_media"], section: { id: "audit", index: 3, settings: s, blocks: [] }, block: { settings: s } };
   if (id === "community-photos") return engine.renderFile("df-community-photos-content", context);
   if ((content as { state?: string })?.state === "empty" && id !== "shipping-timeline")
     return engine.renderFile("df-component-empty", { ...context, component: id });
@@ -294,4 +301,40 @@ describe("contrato visual Liquid → React", () => {
       expect(visualTree(react, c.id)).toEqual(visualTree(liquid, c.id));
     });
   }
+});
+
+describe("ShrineEnry Liquid y preview con datos de la variante", () => {
+  it.each([
+    ["mechanism", ".prb-row", "steps", { heading: "Tu rutina paso a paso", transition_label: "Así cambia tu rutina", items: [{ title: "Inicio", body: "Primer paso de la rutina." }, { title: "Segundo paso", body: "La segunda tarjeta tiene su foto.", chip: "Solución" }] }],
+    ["faq-and-text", ".efq-item", "questions", { heading: "Preguntas de esta rutina", items: [{ question: "¿Cómo se coloca?", answer: "Se coloca sobre la mesa." }, { question: "¿Qué tamaño tiene?", answer: "Mide lo indicado en la ficha." }] }],
+    ["community-photos", ".ecu-slide:not([aria-hidden])", "photos", { heading: "Así se usa en casas reales", description: "Referencias de nuestros clientes", captions: ["", "Instalado junto a la ventana"] }],
+  ] as const)("%s conserva la imagen de la segunda posición", async (id, wrapper, slot, content) => {
+    const images = { [slot]: ["", "https://example.test/segunda.webp"] };
+    const html = await liquidMarkup(id, content, facts, images, true, true);
+    const Preview = storefrontPreview(id);
+    const react = renderToStaticMarkup(<Preview content={content} facts={facts} images={images} />);
+    for (const markup of [html, react]) {
+      const document = parseHTML(markup).document;
+      const nodes = [...document.querySelectorAll(wrapper)];
+      const target = nodes.find(node => node.querySelector('img[src="https://example.test/segunda.webp"]'));
+      expect(target).toBeDefined();
+      if (id !== "community-photos") expect(target).toBe(nodes[1]);
+      expect(document.body.textContent || markup).toContain(content.heading);
+    }
+  });
+
+  it("presenta la comparativa original y el número de la política en Liquid y React", async () => {
+    const f = { ...facts, policies: { ...facts.policies, return_days: 27 } };
+    for (const [id, selector] of [["comparison-table", ".ppc-card"], ["guarantee", ".egt-num"]] as const) {
+      const content = CATALOG.find(component => component.id === id)!.examples[0];
+      const liquid = await liquidMarkup(id, content, f, {}, true);
+      const Preview = storefrontPreview(id);
+      const react = renderToStaticMarkup(<Preview content={content} facts={f} images={{}} />);
+      for (const markup of [liquid, react]) {
+        const element = parseHTML(markup).document.querySelector(selector);
+        expect(element).not.toBeNull();
+        if (id === "guarantee") expect(element?.textContent).toBe("27");
+      }
+    }
+  });
 });

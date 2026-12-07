@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { Button, Field, SegmentedControl } from "@/components/df";
-import { PREVIEWS } from "@/components/store-preview/registry";
+import { storefrontPreview } from "@/components/store-preview/registry";
 import { StoreFrame } from "@/components/store-preview/store-frame";
 import { componentSummary } from "@/lib/copy/page-ui";
 import type { StoreFacts } from "@/lib/store-preview/facts";
@@ -12,7 +12,7 @@ import type { CatalogPreviewEntry, CatalogPreviewGroup } from "./catalog-data";
 function PreviewCard({ entry, facts, accent, wide }: { entry: CatalogPreviewEntry; facts: StoreFacts; accent: string | null; wide: boolean }) {
   const [index, setIndex] = useState(0);
   const example = entry.examples[index];
-  const Preview = PREVIEWS[entry.id];
+  const Preview = storefrontPreview(entry.id);
   return <article id={`preview-${entry.id}`} aria-labelledby={`preview-title-${entry.id}`} className="min-w-0 scroll-mt-6 overflow-hidden rounded-lg border bg-card">
     <header className="flex flex-col gap-3 border-b p-4">
       <div className="flex flex-wrap items-start justify-between gap-2">

@@ -1,4 +1,17 @@
-<div data-df-pdp-offer>{% render 'df-event-ticker', surface: 'body' %}</div>
+<div data-df-pdp-offer {% if section.settings.mentor_layout %}data-df-mentor-template{% endif %}>
+  {% if section.settings.mentor_layout %}
+    {%- capture event_index -%}{% render 'df-event-pick', product: product %}{%- endcapture -%}
+    {%- if event_index != blank -%}
+      {% assign event_index = event_index | plus: 0 %}
+      {% assign event = product.metafields.dropflex.event.value.events[event_index] %}
+      {% if event.countdown_during != blank %}
+        {% render 'df-mentor-ticker', product: product, event: event, policies: shop.metafields.dropflex.policies.value %}
+      {% endif %}
+    {%- endif -%}
+  {% else %}
+    {% render 'df-event-ticker', surface: 'body' %}
+  {% endif %}
+</div>
 {% stylesheet %}
   .df-offer-ticker > .df-event-countdown {
     display: flex;
@@ -12,7 +25,9 @@
   "name": "DropFlex · Cinta oferta",
   "tag": "section",
   "enabled_on": { "templates": ["product"] },
-  "settings": [],
+  "settings": [
+    { "type": "checkbox", "id": "mentor_layout", "label": "Usar diseño del nuevo template", "default": false }
+  ],
   "presets": [{ "name": "DropFlex · Cinta oferta" }]
 }
 {% endschema %}

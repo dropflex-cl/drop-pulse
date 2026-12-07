@@ -8,8 +8,8 @@ export const guarantee = defineComponent({
   kind: "section",
   file: "sections/df-guarantee.liquid",
   metafield: { namespace: "dropflex", key: "guarantee", type: "json" },
-  media: [],
-  imageSlots: [],
+  media: [{ key: "guarantee_photos", type: "list.file_reference", source: "Fotos elegidas para la cabecera de garantía." }],
+  imageSlots: [{ key: "photos", label: "Fotos de garantía", min: 0, max: 3, ratio: "1:1", hint: "Usa el producto real o fotos autorizadas. La duración sale de las políticas." }],
   placement:
     "Compra con confianza: después de la demostración y antes del cierre de compra.",
   objection: "Consulta las condiciones de cambios y garantía antes de comprar.",

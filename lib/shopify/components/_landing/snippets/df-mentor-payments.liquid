@@ -1,0 +1,30 @@
+{%- liquid
+  assign v = product.selected_or_first_available_variant
+  assign low = false
+  if v.available and v.inventory_management != blank and v.inventory_policy == 'deny' and v.inventory_quantity > 0 and v.inventory_quantity <= threshold
+    assign low = true
+  endif
+-%}
+{% if shop.enabled_payment_types.size > 0 or low or policies.cod or policies.free_shipping %}
+  <df-mentor-section class="df df-mentor epu" style="{% render 'df-accent-vars', product: product %}">
+    {% if shop.enabled_payment_types.size > 0 %}
+      <div class="epu-pay epu-in">
+        <p class="epu-pay-label">{% render 'df-icon', name: 'lock' %}Medios de pago aceptados</p>
+        <div class="epu-icons">{% for type in shop.enabled_payment_types %}{{ type | payment_type_svg_tag }}{% endfor %}</div>
+      </div>
+    {% endif %}
+    {% if low %}
+      <div class="epu-stock epu-in"><span class="epu-dot" aria-hidden="true"></span><span>Quedan <b class="epu-n">{{ v.inventory_quantity }}</b> {% if v.inventory_quantity == 1 %}unidad{% else %}unidades{% endif %} en stock</span></div>
+    {% endif %}
+    {% if policies.cod or policies.free_shipping %}
+      <div class="epu-alert epu-in">
+        <span class="epu-ico" aria-hidden="true">{% render 'df-icon', name: 'shield' %}</span>
+        <p>
+          {% if policies.cod %}<strong>Pagas al recibir</strong>{% endif %}
+          {% if policies.cod and policies.free_shipping %}<span aria-hidden="true"> · </span>{% endif %}
+          {% if policies.free_shipping %}Envío sin costo{% if policies.free_shipping_threshold > 0 %} desde {{ policies.free_shipping_threshold | times: 100 | money }}{% endif %}{% endif %}
+        </p>
+      </div>
+    {% endif %}
+  </df-mentor-section>
+{% endif %}

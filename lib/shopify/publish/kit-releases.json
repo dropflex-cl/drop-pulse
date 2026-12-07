@@ -55,6 +55,7 @@
     "9adffaeac6",
     "9b72b86bb5",
     "9bc9a38332",
+    "9c355e0ffd",
     "9d7a0f126d",
     "a10fd1956b",
     "a3361a8e29",
@@ -233,6 +234,12 @@
       "29c9a0ff5aef9b16ae2a965957c5cbe5",
       "5ab3cdf3e6492b8fd8a3a07e6142c677",
       "e9f65d39c0235adee7212ceb77bdf39e"
+    ],
+    "assets/df-mentor.css": [
+      "8edce450f07a7e35bf7a0417f83d4341"
+    ],
+    "assets/df-mentor.js": [
+      "ceb8ebb71bfb263ca82b53eefe531d0b"
     ],
     "assets/df-motion.js": [
       "6e3d92ec1493bc865cd2e90a3177d5c2"
@@ -909,7 +916,8 @@
       "d2698bd43b372f2c4d13b0367bcbbb65"
     ],
     "blocks/df-purchase-confidence.liquid": [
-      "822d7eb79198c6098654d23053f93bae"
+      "822d7eb79198c6098654d23053f93bae",
+      "b2f01a9af33082863f1164ddd6db3065"
     ],
     "blocks/df-review-slider.liquid": [
       "08c945d90f65fb2b0aa99dd9f6f8d490",
@@ -1132,6 +1140,7 @@
       "00c8171bf7046ca93dacaa0254a2ea34",
       "076d7e08ddfe30b5a850f029b45942d5",
       "1f952692c4c5f86e04c4ec6e86339d9c",
+      "27cb7bd9437bbc49572d4304e0e4be44",
       "70d2d0750ed0088152efff591efcf2e4",
       "7436f195e74064b7db6bb905032649f0",
       "947ba131bc2ce02b49e60d4e79e4959f",
@@ -1334,7 +1343,8 @@
       "8b8b04ca0cc5d29ddc2a06194a9ef88f"
     ],
     "sections/df-community-photos.liquid": [
-      "2e947866efb895467bc36b47dd0121d0"
+      "2e947866efb895467bc36b47dd0121d0",
+      "310ca5cd0345231cfd16fb06ff5ae5b3"
     ],
     "sections/df-comparison-table.liquid": [
       "0ff47bba037ff2aff352fbcb6c4db93b",
@@ -1345,7 +1355,8 @@
       "7c7e9a838c59675008df47b8c3eb7d31",
       "9f2fb91b3441b5fdc70f720508b289c0",
       "b533ec35b7d1f575a3e75d01418f8410",
-      "da292ca6506287339a45de2956c23e22"
+      "da292ca6506287339a45de2956c23e22",
+      "e6492527dc3c1fc776001030d25f4b93"
     ],
     "sections/df-customer-stories.liquid": [
       "234b441f698a21a17bc0d56f3345b02c",
@@ -1360,6 +1371,7 @@
       "1efa0488007872cdc4631321ab548e11",
       "41bef6a4a09adb89d1bcfed5e82ce5f2",
       "4d11da4df077d7a74eb6cedf46635ed9",
+      "88a9a02519ec31e059155410ad61bb6e",
       "907e13d0137053aaa564160ae38a4411",
       "aeeb0d5aaa5513716d23dadbbc3aed15",
       "c7a1ccd573df638904fbc7b5c5112b79",
@@ -1367,6 +1379,7 @@
     ],
     "sections/df-guarantee.liquid": [
       "0705053fa21e39b8b20137ef86bb2216",
+      "a89d74090543d22b994c881c7a26cd36",
       "d141dce6bbb603fa977e27e2d3d70e81"
     ],
     "sections/df-image-with-benefits.liquid": [
@@ -1394,13 +1407,15 @@
     ],
     "sections/df-mechanism.liquid": [
       "0c01f3a00a2ed913180d66d322f31fa8",
-      "32691359ae8bd657f42d96d97336f43b"
+      "32691359ae8bd657f42d96d97336f43b",
+      "c2450facb03d8d89871b350231d4049c"
     ],
     "sections/df-offer-summary.liquid": [
       "181349c2e63529a312b1d72b464a6919",
       "f4f49987abf10d9121131538bdc01df6"
     ],
     "sections/df-offer-ticker.liquid": [
+      "2dcae9e97683f86b5bbb4e8605828757",
       "c16c273793371bccf6212b3c9425c70a"
     ],
     "sections/df-pain-block.liquid": [
@@ -1455,7 +1470,8 @@
       "e6df9a4a2ee146d165f48b90cb8288ab"
     ],
     "sections/df-ugc-slider.liquid": [
-      "44c64bb2869823812cad364170fe0d16"
+      "44c64bb2869823812cad364170fe0d16",
+      "b0c4783659289159818dd58b64729a38"
     ],
     "sections/df-usage-steps.liquid": [
       "4718b4b75ad25b7af18f81569275221a",
@@ -1679,12 +1695,14 @@
       "c531879e08a523c9cfb7f669d2826f14"
     ],
     "snippets/df-community-photos-content.liquid": [
-      "4a36ffdc97a0e44bb399289ab8d04413"
+      "4a36ffdc97a0e44bb399289ab8d04413",
+      "c93bf3c3b819b81d5c2be3e9a10561a5"
     ],
     "snippets/df-comparison-table-cell.liquid": [
       "f64f37234c571847833d8c8440af3e6c"
     ],
     "snippets/df-comparison-table-content.liquid": [
+      "40be806a58575aa5e7eb72169b5132ab",
       "90bb8b46557cbe1525fb5b39d2b25054"
     ],
     "snippets/df-component-empty.liquid": [
@@ -1736,6 +1754,7 @@
       "0d677a1dca2ffd60d47796ee2f69e152",
       "1bc0e2afed6ea386e4e2cc72a11f74af",
       "8066c01af821d9040ab8942fad18b6ee",
+      "8e007a9374053c5066f70e5fccbbb7b1",
       "acc72127c6675a13cd70775ad1ec01d0",
       "b3ed3b71bef1be333f09023f84d4ecc4",
       "c163710dd9d0cd586f67b5d2c2bf3322",
@@ -1767,6 +1786,7 @@
     ],
     "snippets/df-faq-and-text-content.liquid": [
       "25c22b1e63d0f8b3624bfdc3051532b1",
+      "42da3d6534884574fdc4fea7d5e11efe",
       "c798ca2bdd71394aeef4face142f580c",
       "e8b16557b2478639cbaec7e857ea9ec8"
     ],
@@ -1801,7 +1821,8 @@
       "f48d7ccda7e5f69b8a653504074084b3"
     ],
     "snippets/df-guarantee-content.liquid": [
-      "41bc1529874c37cbf2d8dd0769b63a20"
+      "41bc1529874c37cbf2d8dd0769b63a20",
+      "61830fe611b4391192b207e6d8d3d766"
     ],
     "snippets/df-icon.liquid": [
       "5b51a637a1799d891f29113a05505d99"
@@ -1840,7 +1861,47 @@
       "e8abb438f5c6c073d4b685116230b819"
     ],
     "snippets/df-mechanism-content.liquid": [
-      "153d5581d49c74662d0c2570377394bb"
+      "153d5581d49c74662d0c2570377394bb",
+      "458738c3047247001faed49f44a39c6d"
+    ],
+    "snippets/df-mentor-cell.liquid": [
+      "00da41d25ad3dccb6e4aafc5ada30e89"
+    ],
+    "snippets/df-mentor-community.liquid": [
+      "f68fa77fbf8531b90dcb17f9f41d10ee"
+    ],
+    "snippets/df-mentor-comparison.liquid": [
+      "ff45f5f162726a7549a2be83656281ea"
+    ],
+    "snippets/df-mentor-faq.liquid": [
+      "90309d6fad35240e9896d3cd738d38c4"
+    ],
+    "snippets/df-mentor-guarantee.liquid": [
+      "ae9cb00e7dccc529200c96fa25f41ff2"
+    ],
+    "snippets/df-mentor-media.liquid": [
+      "0bff945b164b5fb66a575a322e060a0d"
+    ],
+    "snippets/df-mentor-pause.liquid": [
+      "f88122a9926a45fc95b7927b35ed8745"
+    ],
+    "snippets/df-mentor-payments.liquid": [
+      "bb5953842eaa6e0105516996b1f55152"
+    ],
+    "snippets/df-mentor-route.liquid": [
+      "75fac9133530699aea67d91e41022b76"
+    ],
+    "snippets/df-mentor-separator.liquid": [
+      "558844764083a38cc370927f9857d09d"
+    ],
+    "snippets/df-mentor-ticker.liquid": [
+      "abc4cf555bde67940f6870f3baea316b"
+    ],
+    "snippets/df-mentor-urgency.liquid": [
+      "32dd71a2f3312234a6b77c9d9fb54abf"
+    ],
+    "snippets/df-mentor-videos.liquid": [
+      "69f64616269f24e3900fd11a8ae3f1de"
     ],
     "snippets/df-offer-summary-content.liquid": [
       "aebc549c25a604217d74e4d9e348d9ad"
@@ -1970,6 +2031,7 @@
       "0eb535e601f2aa5a04865a6f1ea8fd3b",
       "27c2278bf17b066933a6604f02323686",
       "3f149f4ae6c9cef0e77c8face1cf6c29",
+      "8d69714c12cf318a685d67db68d94118",
       "a25703179b32525fdd116d0aae134ab0",
       "cf4bb0b703f2fbcd6ba2e0f186e3066c"
     ],

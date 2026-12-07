@@ -10,7 +10,7 @@ La instalación usa `lib/shopify/themes/DropPulse/templates/product.json`. El te
 | Prueba | Video, problema, mecanismo, antes y después. | Videos guardados, textos del ángulo y fotos asignadas a sus variantes. |
 | Cierre | Comparativa, preguntas, comunidad, cinta de oferta, garantía y testimonios. | Comparación y FAQ por variante, fotos reales autorizadas, evento con término real, condiciones y testimonios. |
 
-El modo landing, su navegación y atribución, la paleta de DropFlex, la barra fija y los packs de EasySell usan las integraciones del tema actual. Los separadores y destacados usan las superficies y el movimiento de DropFlex.
+El modo landing, su navegación y atribución, la paleta de DropFlex, la barra fija y los packs de EasySell usan las integraciones del tema actual. Las secciones ShrineEnry adaptadas conservan ondas, tarjetas alternadas, carruseles, comparativa, FAQ orbital y garantía animada. Sus colores usan los acentos de DropFlex y el movimiento se integra con la preferencia de accesibilidad del tema.
 
 ## MCP
 
@@ -24,3 +24,17 @@ El modo landing, su navegación y atribución, la paleta de DropFlex, la barra f
 ## Actualizar una tienda existente
 
 La actualización reemplaza los templates con huellas históricas sin ediciones y migra las fichas con la estructura anterior reconocible, conservando ajustes y secciones desactivadas. Para composiciones personalizadas, la transición respeta su orden. Los componentes nuevos se instalan como código del tema. Actualizar el tema y publicar el contenido son acciones independientes.
+
+## Archivos ShrineEnry adaptados
+
+El estilo se extrajo de los Liquid del kit ShrineEnry PRO de Ecom Nation. Los snippets `df-mentor-*`, `df-mentor.css` y `df-mentor.js` conservan el marcado y las transiciones base con contenido vigente. La plantilla inicial activa esta presentación. Las plantillas personalizadas conservan su configuración y pueden activarla por sección en el editor de Shopify.
+
+| Liquid del kit | Destino DropFlex |
+| --- | --- |
+| `comparativa-animada`, `ruta-estado-ab`, `enri-faq-interactivo` | `comparison-table`, `mechanism`, `faq-and-text` |
+| `enri-comunidad-ugc`, `enri-videos-testimonios`, `enri-garantia` | `community-photos`, `ugc-slider`, `guarantee` |
+| `enri-barra-urgencia`, `enri-ticker-cintas` | Barra y cintas del evento publicado |
+| `enri-separador-animado` | Ondas junto a la ruta A → B y la comparativa |
+| `snippet-enri-pagos-urgencia` | Medios de pago de Shopify, stock rastreado y condiciones reales de compra |
+
+Las variantes conservan sus imágenes por posición en las tarjetas de mecanismo, preguntas y comunidad. Los textos y adjuntos nuevos son opcionales para las fichas existentes. Los relojes usan la fecha de término de la campaña. Los videos se reproducen con sus controles y el desplazamiento se pausa mientras se usan.

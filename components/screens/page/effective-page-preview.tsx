@@ -1,8 +1,9 @@
+import { usesImagePositions } from "@/lib/copy/image-positions";
 import { PDP_HERO_ORDER } from "@/lib/shopify/components/_shared/pdp-template";
 import { ListingPreview } from "@/components/store-preview/listing";
 import { SocialProofPreview } from "@/components/store-preview/social-proof";
 import { StoreFrame } from "@/components/store-preview/store-frame";
-import { PREVIEWS } from "@/components/store-preview/registry";
+import { storefrontPreview } from "@/components/store-preview/registry";
 import { LISTING_SLOTS, type ListingSlot } from "@/lib/copy/page-ui";
 import { effectiveRating, effectivePage, pagePlacement } from "@/lib/products/effective-page";
 import type { LandingSelection } from "@/lib/copy/variants";
@@ -14,9 +15,11 @@ export function EffectivePagePreview({ page, selection, accent }: { page: Produc
   const media = resolved.gallery.flatMap(({ key }) => page.urls[key] ? [page.urls[key]] : []);
   const facts = { ...page.facts, productName: resolved.listing.title, productImage: media[0], productImages: media, ...effectiveRating(page.input, selection) };
   const draw = (component: (typeof resolved.components)[number]) => {
-    const Preview = PREVIEWS[component.id];
+    const Preview = storefrontPreview(component.id);
     if (!Preview) return null;
-    const images = Object.fromEntries(Object.entries(component.images).map(([slot, keys]) => [slot, keys.flatMap(key => page.urls[key] ? [page.urls[key]] : [])]));
+    const images = Object.fromEntries(Object.entries(component.images).map(([slot, keys]) => [slot, usesImagePositions(component.id, slot)
+      ? keys.map(key => page.urls[key] ?? "")
+      : keys.flatMap(key => page.urls[key] ? [page.urls[key]] : [])]));
     return <Preview key={component.id} content={component.content} facts={facts} images={images} />;
   };
   const placement = (id: string) => pagePlacement(id, Boolean(resolved.experience));

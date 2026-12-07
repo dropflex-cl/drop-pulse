@@ -1,3 +1,4 @@
+import { placeComponentImage } from "@/lib/copy/image-positions";
 import { contentAvailable, imageSelected } from "@/lib/product-intelligence/current-content";
 import { assertVisualBindingsPublishable } from "@/lib/product-intelligence/visual-publication";
 import { ProductIntelligenceError } from "@/lib/product-intelligence/errors";
@@ -298,7 +299,7 @@ export async function preparePublish(
         const src = resolvePick(pick);
         if (!src) { componentMissing.push({ component: r.component, message: `${r.component}: una imagen ya no está disponible. Elige otra en Página del producto.` }); continue; }
         images.push(src);
-        (bySlot[pick.slot] ??= []).push(src.key);
+        placeComponentImage(bySlot, r.component, pick, src.key);
       }
       if (r.component === "gif-strip" && gifs.length) {
         images.push(...gifs);
@@ -306,7 +307,7 @@ export async function preparePublish(
       }
       const content = currentContent(r);
       if (!isVariants(content)) for (const slot of componentImageSlots(r.component, content)) {
-        if (slot.key !== "videos" && (bySlot[slot.key] ?? []).length < slot.min) componentMissing.push({ component: r.component, message: `${r.component}: elige al menos ${slot.min} imágenes para ${slot.label} en Página del producto.` });
+        if (slot.key !== "videos" && (bySlot[slot.key] ?? []).filter(Boolean).length < slot.min) componentMissing.push({ component: r.component, message: `${r.component}: elige al menos ${slot.min} imágenes para ${slot.label} en Página del producto.` });
       }
       const variantImages = isVariants(content)
         ? contentVariants(content).map((v) => {
@@ -318,11 +319,11 @@ export async function preparePublish(
                 continue;
               }
               images.push(src);
-              (slots[pick.slot] ??= []).push(src.key);
+              placeComponentImage(slots, r.component, pick, src.key);
             }
             if (r.component === "gif-strip") slots[GIFS] = gifs.map((g) => g.key);
             for (const slot of componentImageSlots(r.component, v.content))
-              if (slot.key !== "videos" && (slots[slot.key] ?? []).length < slot.min)
+              if (slot.key !== "videos" && (slots[slot.key] ?? []).filter(Boolean).length < slot.min)
                 componentMissing.push({ component: r.component, variant: v.key, message: `${r.component} (${v.key}): elige al menos ${slot.min} imágenes para ${slot.label}.` });
             if (r.component === "gif-strip")
               slots[GIFS] = gifs.map((g) => g.key);

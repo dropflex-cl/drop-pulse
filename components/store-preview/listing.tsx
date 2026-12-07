@@ -3,6 +3,7 @@ import type { Listing } from "@/lib/copy/listing";
 import type { ListingSlot } from "@/lib/copy/page-ui";
 import { formatMoney, type StorePack, type StoreFacts } from "@/lib/store-preview/facts";
 import { px, settingsOf } from "@/lib/store-preview/settings";
+import { MentorPayments } from "./mentor";
 import { DfIcon } from "./primitives";
 import type { PreviewProps } from "./types";
 import { GalleryPreview } from "./gallery";
@@ -117,7 +118,7 @@ export function ListingPreview({ content, facts, images, slots }: ListingPreview
         {slots?.afterPrice}
         <div id="df-product-purchase" className="df df-purchase-cta" data-df-purchase-cta="">Pídelo ahora y paga al recibir</div>
         <PurchaseCtaRuntime />
-        <PurchaseConfidencePreview facts={facts} />
+        {settingsOf("purchase-confidence").mentor_layout ? <MentorPayments facts={facts} /> : <PurchaseConfidencePreview facts={facts} />}
         {slots?.afterTrust}
         {slots?.afterButton}
         <div className="df-listing-preview__divider"><hr /></div>

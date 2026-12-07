@@ -1,3 +1,7 @@
+
+{%- if mentor_layout -%}
+  {% render 'df-mentor-community', product: product, content: content, variant: variant, photos: photos %}
+{%- else -%}
 {%- if content.heading != blank -%}
   {%- capture tiles -%}
     {%- if variant != blank -%}
@@ -19,4 +23,6 @@
       <ul class="df-community-photos__grid" role="list">{{ tiles }}</ul>
     </div>
   {%- endif -%}
+{%- endif -%}
+
 {%- endif -%}

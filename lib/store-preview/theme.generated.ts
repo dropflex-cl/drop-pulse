@@ -87,8 +87,11 @@ export const SETTINGS: Record<string, Record<string, unknown>> = {
     "margin_top": 0,
     "margin_bottom": 0
   },
-  "community-photos": {},
+  "community-photos": {
+    "mentor_layout": true
+  },
   "comparison-table": {
+    "mentor_layout": true,
     "heading": "Nosotros vs. genéricos",
     "other_label_1": "Genéricos",
     "heading_italic": false,
@@ -101,6 +104,7 @@ export const SETTINGS: Record<string, Record<string, unknown>> = {
   "event-badges": {},
   "expert-endorsement": {},
   "faq-and-text": {
+    "mentor_layout": true,
     "eyebrow": "Preguntas frecuentes",
     "heading": "Resolvemos tus dudas antes de pedir",
     "heading_highlight": "tus dudas",
@@ -122,7 +126,9 @@ export const SETTINGS: Record<string, Record<string, unknown>> = {
     "margin_bottom": 8
   },
   "google-rating": {},
-  "guarantee": {},
+  "guarantee": {
+    "mentor_layout": true
+  },
   "hype-badge": {
     "text": "Pagas al recibir",
     "show_low_stock": true,
@@ -170,7 +176,9 @@ export const SETTINGS: Record<string, Record<string, unknown>> = {
     "margin_top": 0,
     "margin_bottom": 0
   },
-  "mechanism": {},
+  "mechanism": {
+    "mentor_layout": true
+  },
   "offer-summary": {},
   "pack-offers": {
     "heading": "Elige tu pack",
@@ -195,7 +203,10 @@ export const SETTINGS: Record<string, Record<string, unknown>> = {
     "margin_bottom": 0
   },
   "product-includes": {},
-  "purchase-confidence": {},
+  "purchase-confidence": {
+    "mentor_layout": true,
+    "low_stock_threshold": 8
+  },
   "results-timeline": {},
   "review-slider": {
     "max_items": 5,
@@ -327,7 +338,9 @@ export const SETTINGS: Record<string, Record<string, unknown>> = {
     "margin_top": 0,
     "margin_bottom": 0
   },
-  "ugc-slider": {},
+  "ugc-slider": {
+    "mentor_layout": true
+  },
   "usage-steps": {},
   "use-cases": {}
 };

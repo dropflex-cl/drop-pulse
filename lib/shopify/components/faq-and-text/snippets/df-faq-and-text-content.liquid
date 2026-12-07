@@ -127,6 +127,8 @@
   assign group_name = 'df-faq-' | append: section.id
   assign rendered = 0
   assign ld_items = ''
+  assign stage_buttons = ''
+  assign step = 360.0 | divided_by: items.size | default: 360
 -%}
 
 {%- capture items_html -%}
@@ -176,6 +178,42 @@
       endif
       assign ld_items = ld_items | append: ld_item
     -%}
+    {%- if s.mentor_layout -%}
+      {%- liquid
+        assign i = rendered | minus: 1
+        assign answer_id = group_name | append: '-' | append: rendered
+        capture avatar
+          render 'df-mentor-media', product: product, metafield: 'faq_question_images', df_variant: df_variant, slot: 'questions', position: forloop.index0, width: 200, alt: ''
+        endcapture
+        if avatar == blank
+          capture avatar
+            render 'df-icon', name: 'chat'
+          endcapture
+        endif
+        capture button
+          echo '<div class="efq-arm" style="--a: '
+          echo i | times: step
+          echo 'deg;"><button type="button" class="efq-dog" aria-label="'
+          echo question | escape
+          echo '" aria-controls="'
+          echo answer_id | escape
+          echo '"><span class="efq-dog-in">'
+          echo avatar
+          echo '</span><span class="efq-dog-n">'
+          echo rendered
+          echo '</span></button></div>'
+        endcapture
+        assign stage_buttons = stage_buttons | append: button
+      -%}
+      <details class="efq-item" id="{{ answer_id }}" {% if s.exclusive %}name="{{ group_name }}"{% endif %} {% if s.open_first and rendered == 1 %}open{% endif %} style="--d: {{ i | times: 0.1 | plus: 0.2 }}s;" {{ item_attrs }}>
+        <summary class="efq-q">
+          <span class="efq-av">{{ avatar }}</span>
+          <span class="efq-qt"><span class="efq-num">{% if rendered < 10 %}0{% endif %}{{ rendered }}</span><span class="efq-qtext">{{ question | escape }}</span></span>
+          <span class="efq-ic" aria-hidden="true"></span>
+        </summary>
+        <div class="efq-a"><div class="efq-a-in"><div class="efq-a-body">{{ answer | escape | newline_to_br }}</div></div></div>
+      </details>
+    {%- else -%}
     <details
       class="df-faq-and-text__item"
       data-df-reveal
@@ -191,10 +229,14 @@
         <p class="df-text">{{ answer | escape | newline_to_br }}</p>
       </div>
     </details>
+    {%- endif -%}
   {%- endfor -%}
 {%- endcapture -%}
 
-{%- if rendered > 0 or request.design_mode -%}
+{%- if s.mentor_layout and rendered > 0 -%}
+  {% render 'df-mentor-faq', product: product, df_variant: df_variant, content: content, eyebrow: eyebrow, heading_html: heading_html, body: body, social_html: social_html, stage_buttons: stage_buttons, items_html: items_html, cta_href: cta_href, cta_label: cta_label %}
+  {%- if s.emit_schema -%}<script type="application/ld+json">{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[{{ ld_items | replace: '<', '\u003c' }}]}</script>{%- endif -%}
+{%- elsif rendered > 0 or request.design_mode -%}
   {{ 'df-components.css' | asset_url | stylesheet_tag }}
 
   {%- if s.exclusive -%}

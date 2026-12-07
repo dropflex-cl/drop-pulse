@@ -1,0 +1,38 @@
+{% render 'df-mentor-separator', product: product, label: content.transition_label %}
+<df-mentor-section class="df df-mentor ppc ppc-anim" style="--df-mentor-row-end: {{ row_end }}; {% render 'df-accent-vars', product: product %}">
+  <div class="ppc-wrap">
+    <div class="ppc-head" data-mentor-reveal>
+      {% if content.eyebrow != blank %}<span class="ppc-pill"><span class="ppc-dot" aria-hidden="true"></span>{{ content.eyebrow | escape }}</span>{% endif %}
+      {%- capture marked -%}
+        <span class="ppc-hl"><span class="ppc-hl-t">{{ content.heading_highlight | escape }}</span><svg class="ppc-ul" viewBox="0 0 200 14" preserveAspectRatio="none" aria-hidden="true"><path d="M3 9 C 50 3, 120 3, 197 8"/></svg></span>
+      {%- endcapture -%}
+      {%- assign heading_html = heading | escape -%}
+      {%- if content.heading_highlight != blank -%}{%- assign highlight = content.heading_highlight | escape -%}{%- assign heading_html = heading_html | replace_first: highlight, marked -%}{%- endif -%}
+      <h2 class="ppc-title">{{ heading_html }}</h2>
+      {% if content.subtitle != blank %}<p class="ppc-sub">{{ content.subtitle | escape }}</p>{% endif %}
+    </div>
+    <div class="ppc-card{% if cols == 2 %} ppc-card--three{% endif %}" role="table" aria-label="{{ heading | escape }}">
+      <div class="ppc-col" aria-hidden="true"></div>
+      {% if content.badge != blank %}<div class="ppc-badge">{{ content.badge | escape }}</div>{% endif %}
+      <div class="ppc-row" role="row">
+        <div class="ppc-c ppc-h ppc-h--empty" role="columnheader"><span class="df-visually-hidden">Característica</span></div>
+        <div class="ppc-c ppc-h" role="columnheader">
+          {%- capture product_image -%}{% render 'df-mentor-media', product: product, metafield: 'comparison_hero_image', df_variant: df_variant, slot: 'product', position: 0, width: 500, alt: us_label, fallback: product.featured_image %}{%- endcapture -%}
+          {% if product_image != blank %}<div class="ppc-prod">{{ product_image }}</div>{% endif %}
+          <span class="ppc-name">{{ us_label | escape }}</span>
+        </div>
+        {% for i in (1..cols) %}
+          {%- assign alternative = o1_label -%}
+          {%- if i == 2 -%}{%- assign alternative = o2_label -%}{%- endif -%}
+          {%- capture image -%}{% render 'df-mentor-media', product: product, metafield: 'comparison_alternative_images', df_variant: df_variant, slot: 'alternatives', position: forloop.index0, width: 160, alt: '' %}{%- endcapture -%}
+          <div class="ppc-c ppc-h" role="columnheader"><div class="ppc-ico">{% if image != blank %}{{ image }}{% else %}{% render 'df-icon', name: 'package' %}{% endif %}</div><span class="ppc-name ppc-name--dim">{{ alternative | escape }}</span></div>
+        {% endfor %}
+      </div>
+      {{ rows_html }}
+    </div>
+    {% if footnote != blank %}<p class="ppc-sub">{{ footnote | escape }}</p>{% endif %}
+    {% if product.available %}<div class="ppc-cta-wrap" data-mentor-reveal>
+      <a class="ppc-cta" href="#df-product-purchase" data-df-purchase-link>{{ content.cta_label | default: 'Ver opciones de compra' | escape }}<span class="ppc-arrow" aria-hidden="true">{% render 'df-icon', name: 'arrow-right' %}</span></a>
+    </div>{% endif %}
+  </div>
+</df-mentor-section>

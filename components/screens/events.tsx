@@ -70,6 +70,7 @@ export function EventPreview({ event, products, tickerPolicies }: { event: Event
       <div className="mx-auto w-full max-w-sm overflow-hidden rounded-lg border">
         <StoreFrame scale={0.85}>
           <EventLayerPreview
+            mentorLayout
             look={look}
             layers={layers}
             countdown={layers.countdown ? remaining(event) : null}

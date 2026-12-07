@@ -13,7 +13,14 @@ export const faqAndText = defineComponent({
   kind: "section",
   file: "sections/df-faq-and-text.liquid",
   metafield: { namespace: "dropflex", key: "faq_and_text", type: "json" },
-  media: [],
+  media: [
+    { key: "faq_stage_image", type: "file_reference", source: "Imagen principal elegida para la escena del FAQ." },
+    { key: "faq_question_images", type: "list.file_reference", source: "Iconos o fotos elegidas para las preguntas, en su orden." },
+  ],
+  imageSlots: [
+    { key: "stage", label: "Producto del FAQ", min: 0, max: 1, ratio: "3:4", hint: "Foto central. En su ausencia se usa la imagen de portada." },
+    { key: "questions", label: "Fotos de las preguntas", min: 0, max: 8, ratio: "1:1", hint: "Una imagen opcional por pregunta. Mantén la posición." },
+  ],
   placement:
     "Tercio inferior de la landing, después de beneficios, reseñas y comparativa y antes del último llamado: el comprador ya quiere el producto y solo le quedan dudas concretas (pago, plazo, uso, cambios).",
   objection: "Las dudas residuales que se convierten en «lo pienso y vuelvo»: ¿pago al recibir?, ¿cuándo llega?, ¿cómo se usa?, ¿y si no me sirve?",
@@ -40,6 +47,7 @@ export const faqAndText = defineComponent({
         .pipe(z.string().min(10).max(60))
         .optional()
         .describe("Texto de apoyo editable; {rating} y {count} son tokens opcionales del resumen de reseñas."),
+      chips: z.array(text().pipe(z.string().min(2).max(24))).max(3).optional().describe("Etiquetas breves que acompañan a la imagen central del FAQ."),
       items: z
         .array(
           z.object({

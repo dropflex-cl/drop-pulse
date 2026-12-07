@@ -25,6 +25,7 @@ export const ugcSlider = defineComponent({
     "Reproductor flotante en escritorio: sigue mirando mientras baja y compra; acorta la distancia entre prueba y acción.",
   ],
   content: z.object({
+    review_ids: z.array(z.string().uuid().nullable()).max(10).optional().describe("Reseña real por video y posición, cuando se conoce su autor. Usa null para dejar el video sin nombre ni estrellas."),
     script_ids: z.array(z.string().uuid()).max(10).refine((ids) => new Set(ids).size === ids.length, "No repitas videos.").optional().describe("IDs de video_scripts con video final aprobado de este producto, en el orden de captions. Consulta get_ugc_content. En variantes selecciona los videos correspondientes a su ángulo y hook."),
     heading: z
       .string()

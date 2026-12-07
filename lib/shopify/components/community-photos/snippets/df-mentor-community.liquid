@@ -1,0 +1,62 @@
+{%- if content.heading != blank -%}
+  {%- liquid
+    assign files = photos | where: 'id'
+    assign indices = variant.media_indices.photos
+    if variant != blank
+      assign photo_count = indices.size
+    else
+      assign photo_count = files.size | at_most: 8
+    endif
+  -%}
+  {% if photo_count > 0 %}
+    {%- capture ecu_wave -%}<svg viewBox="0 0 2880 100" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0 H2880 V46 C2760 86 2640 86 2520 56 C2400 26 2280 18 2160 46 C2040 76 1920 86 1800 56 C1680 26 1560 18 1440 46 C1320 86 1200 86 1080 56 C960 26 840 18 720 46 C600 76 480 86 360 56 C240 26 120 18 0 46 Z"/></svg>{%- endcapture -%}
+    <df-mentor-section class="df df-mentor ecu ecu-anim" style="{% render 'df-accent-vars', product: product %}" {% if photo_count > 1 %}data-df-mentor-running{% endif %}>
+      <div class="ecu-wave ecu-wave--top"><div class="w2">{{ ecu_wave }}</div><div class="w1">{{ ecu_wave }}</div></div>
+      <div class="ecu-wave ecu-wave--bot"><div class="w2">{{ ecu_wave }}</div><div class="w1">{{ ecu_wave }}</div></div>
+      <div class="ecu-head">
+        <p class="ecu-label"><span class="ecu-dot" aria-hidden="true"></span>Comunidad</p>
+        <h2 class="ecu-title">{{ content.heading | escape }}</h2>
+        {% if content.description != blank %}<p class="ecu-desc">{{ content.description | escape }}</p>{% endif %}
+      </div>
+      <div class="ecu-slider{% if photo_count > 1 %} is-marquee{% endif %}">
+        <div class="{% if photo_count > 1 %}ecu-marquee{% else %}ecu-track{% endif %}" style="--dur: {{ photo_count | times: 4 }}s;">
+          <div class="ecu-belt">
+            {%- assign last = photo_count | minus: 1 -%}
+            {%- assign copies = 1 -%}
+            {%- if photo_count > 1 -%}{%- assign copies = 3 -%}{%- endif -%}
+            {%- for copy in (1..copies) -%}
+              {%- for position in (0..last) -%}
+                {%- liquid
+                  assign index = position
+                  if variant != blank
+                    assign index = indices[position]
+                  endif
+                  assign photo = nil
+                  if index != nil
+                    assign photo = files[index]
+                  endif
+                  assign image = photo.preview_image | default: photo
+                  assign caption = content.captions[position]
+                  assign side = position | modulo: 2
+                  assign rot = side | times: 4 | minus: 2
+                -%}
+                {% if image != blank %}
+                  <div class="ecu-slide" style="--rot: {{ rot }}deg; --d: {{ position | times: 0.08 | plus: 0.15 }}s;" {% if copy > 1 %}aria-hidden="true" data-df-mentor-clone{% endif %}>
+                    <figure class="ecu-card{% if caption == blank %} no-cap{% endif %}">
+                      <div class="ecu-media">
+                        {{ image | image_url: width: 700 | image_tag: loading: 'lazy' }}
+                        <span class="ecu-sticker" aria-hidden="true">{% render 'df-icon', name: 'heart' %}</span>
+                      </div>
+                      {% if caption != blank %}<figcaption class="ecu-cap">{{ caption | escape }}</figcaption>{% endif %}
+                    </figure>
+                  </div>
+                {% endif %}
+              {%- endfor -%}
+            {%- endfor -%}
+          </div>
+        </div>
+      </div>
+      {% if photo_count > 1 %}{% render 'df-mentor-pause' %}{% endif %}
+    </df-mentor-section>
+  {% endif %}
+{%- endif -%}

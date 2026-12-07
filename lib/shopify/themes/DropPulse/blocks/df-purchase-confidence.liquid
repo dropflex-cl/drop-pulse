@@ -2,7 +2,12 @@
   Reaseguro discreto bajo el botón. Solo afirma políticas activas; no requiere textos de IA.
 {%- enddoc -%}
 {%- assign policies = shop.metafields.dropflex.policies.value -%}
-{%- if policies.cod == true or policies.free_shipping == true -%}
+{%- if block.settings.mentor_layout -%}
+  {%- assign df_product = closest.product | default: product -%}
+  <div {{ block.shopify_attributes }}>
+    {% render 'df-mentor-payments', product: df_product, policies: policies, threshold: block.settings.low_stock_threshold %}
+  </div>
+{%- elsif policies.cod == true or policies.free_shipping == true -%}
   {{ 'df-components.css' | asset_url | stylesheet_tag }}
   <p class="df df-purchase-confidence" style="{% render 'df-accent-vars', product: closest.product %}" {{ block.shopify_attributes }}>
     {% render 'df-icon', name: 'shield' %}
@@ -36,6 +41,8 @@
   "name": "DropFlex · Compra segura",
   "tag": null,
   "settings": [
+    { "type": "checkbox", "id": "mentor_layout", "label": "Usar diseño del nuevo template", "default": false },
+    { "type": "range", "id": "low_stock_threshold", "min": 1, "max": 30, "step": 1, "default": 8, "label": "Avisar cuando quedan pocas unidades" },
     { "type": "paragraph", "content": "Bajo el botón: sin adelantos y envío sin costo, solo cuando esas políticas están activas en DropFlex." }
   ],
   "presets": [{ "name": "DropFlex · Compra segura" }]

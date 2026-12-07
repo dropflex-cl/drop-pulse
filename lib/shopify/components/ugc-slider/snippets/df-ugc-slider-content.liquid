@@ -6,6 +6,10 @@
   @param {object} [content]
   @param {object} [df_variant]
 {%- enddoc -%}
+{%- if section.settings.mentor_layout -%}
+  {% render 'df-mentor-videos', product: product, content: content, df_variant: df_variant %}
+{%- else -%}
+
 {%- doc -%}
   DropFlex · Videos del producto (ugc-slider). Bloque de la columna del producto, bajo el botón:
   pista de videos verticales (o círculos tipo historias) que abre un reproductor.
@@ -258,4 +262,6 @@
   <div class="df df-placeholder" {{ block.shopify_attributes }}>
     Videos de clientes: sube videos en DropFlex o elige hasta 6 videos en los ajustes de este bloque.
   </div>
+{%- endif -%}
+
 {%- endif -%}

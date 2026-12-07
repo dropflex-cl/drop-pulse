@@ -1,1 +1,8 @@
+
+{%- if section.settings.mentor_layout -%}
+  {%- if content.heading != blank -%}{% render 'df-mentor-separator', product: product, label: content.transition_label %}{%- endif -%}
+  {% render 'df-mentor-route', product: product, content: content, df_variant: df_variant %}
+{%- else -%}
 {% render 'df-rich-pdp-content', component: 'mechanism', product: product, section: section, content: content, df_variant: df_variant %}
+
+{%- endif -%}

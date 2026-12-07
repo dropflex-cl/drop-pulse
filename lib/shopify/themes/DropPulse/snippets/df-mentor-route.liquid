@@ -1,0 +1,63 @@
+{%- if content.heading != blank and content.items.size > 0 -%}
+  <df-mentor-section class="df df-mentor prb prb-anim" style="--prb-tilt: 3; {% render 'df-accent-vars', product: product %}">
+    <div class="prb-wrap">
+      <div class="prb-head" data-mentor-reveal>
+        <span class="prb-pill"><span class="prb-dot" aria-hidden="true"></span>Así funciona</span>
+        <h2 class="prb-title">{{ content.heading | escape }}</h2>
+        {% if content.intro != blank %}<p class="prb-intro">{{ content.intro | escape }}</p>{% endif %}
+      </div>
+      <div class="prb-list">
+        {%- for item in content.items -%}
+          {%- liquid
+            assign side = forloop.index | modulo: 2
+            assign chip_style = 'process'
+            if forloop.first
+              assign chip_style = 'pain'
+            elsif forloop.last
+              assign chip_style = 'result'
+            endif
+            assign z = content.items.size | minus: forloop.index0 | plus: 1
+            capture image
+              render 'df-mentor-media', product: product, metafield: 'mechanism_steps', df_variant: df_variant, slot: 'steps', position: forloop.index0, width: 900, alt: item.title
+            endcapture
+            if forloop.first and image == blank
+              capture image
+                render 'df-mentor-media', product: product, metafield: 'mechanism_main', df_variant: df_variant, slot: 'main', position: 0, width: 900, alt: item.title
+              endcapture
+            endif
+          -%}
+          <div class="prb-row{% if side == 0 %} is-right{% endif %}" style="z-index: {{ z }};" data-mentor-reveal>
+            <article class="prb-card">
+              {% if image != blank %}
+                <div class="prb-media">
+                  {{ image }}
+                  {% if item.chip != blank %}<span class="prb-chip prb-chip--{{ chip_style }}">{{ item.chip | escape }}</span>{% endif %}
+                </div>
+              {% endif %}
+              <div class="prb-body">
+                {% if image == blank and item.chip != blank %}<span class="prb-step-label">{{ item.chip | escape }}</span>{% endif %}
+                <h3 class="prb-ct">{{ item.title | escape }}</h3>
+                <p class="prb-cx">{{ item.body | escape }}</p>
+              </div>
+            </article>
+            {% unless forloop.last %}
+              <span class="prb-arrow" aria-hidden="true">
+                <svg viewBox="0 0 100 150"><path d="M8 10 C 55 2, 92 28, 78 62 C 68 86, 36 84, 44 62 C 52 42, 86 58, 80 98 C 77 116, 70 128, 62 140"/><path class="prb-head-a" d="M52 133 L 62 141 L 69 129"/></svg>
+              </span>
+            {% endunless %}
+          </div>
+        {%- endfor -%}
+      </div>
+      {% if content.closing != blank %}<div class="prb-close" data-mentor-reveal><p>{{ content.closing | escape }}</p></div>{% endif %}
+      {% if product.available %}
+        <div class="prb-cta-wrap" data-mentor-reveal>
+          <a class="prb-cta" href="#df-product-purchase" data-df-purchase-link>{{ content.cta_label | default: 'Ver opciones de compra' | escape }}
+            <span class="prb-cta-arrow" aria-hidden="true">{% render 'df-icon', name: 'arrow-right' %}</span>
+          </a>
+        </div>
+      {% endif %}
+    </div>
+  </df-mentor-section>
+{%- else -%}
+  {% render 'df-component-empty', component: 'mechanism', product: product %}
+{%- endif -%}

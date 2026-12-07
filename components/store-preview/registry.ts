@@ -1,3 +1,5 @@
+import { settingsOf } from "@/lib/store-preview/settings";
+import { MentorCommunity, MentorComparison, MentorFaq, MentorGuarantee, MentorRoute, MentorVideos } from "./mentor";
 import { createElement } from "react";
 import { PdpEmptyPreview } from "./pdp-empty";
 import type { ComponentType } from "react";
@@ -81,3 +83,17 @@ export const PREVIEWS: typeof NATIVE_PREVIEWS = Object.fromEntries(
     return [id, PreviewWithEmpty];
   }),
 );
+
+// El catálogo y la vista efectiva representan la plantilla entregada por el kit.
+const MENTOR_PREVIEWS: typeof NATIVE_PREVIEWS = {
+  mechanism: MentorRoute,
+  guarantee: MentorGuarantee,
+  "community-photos": MentorCommunity,
+  "comparison-table": MentorComparison,
+  "faq-and-text": MentorFaq,
+  "ugc-slider": MentorVideos,
+};
+
+export function storefrontPreview(id: string) {
+  return settingsOf(id).mentor_layout && MENTOR_PREVIEWS[id] ? MENTOR_PREVIEWS[id] : PREVIEWS[id];
+}

@@ -1,0 +1,77 @@
+{%- liquid
+  assign videos = product.metafields.dropflex.ugc_videos.value | where: 'id'
+  assign selected = videos
+  if df_variant != blank
+    assign videos = product.metafields.dropflex.ugc_videos_variants.value | where: 'id'
+    assign selected = '' | split: ','
+    for index in df_variant.media_indices.videos
+      assign entry = videos[index]
+      if entry != blank
+        assign one = videos | where: 'id', entry.id
+        assign selected = selected | concat: one
+      endif
+    endfor
+  endif
+  assign reviews = product.metafields.dropflex.reviews.value.items
+  assign total = 0
+  assign heading = content.heading
+  capture pdp_rating
+    render 'df-pdp-rating', product: product, df_variant: df_variant
+  endcapture
+  assign rating = pdp_rating | split: '|'
+  assign score = rating[0] | plus: 0
+  assign count = rating[1] | plus: 0
+  if count > 0
+    assign heading = heading | replace: '{count}', count
+  endif
+  if score > 0
+    assign note = score | round: 1 | append: '' | replace: '.', ','
+    assign heading = heading | replace: '{rating}', note
+  endif
+  if heading contains '{'
+    assign heading = blank
+  endif
+-%}
+{%- capture cards -%}
+  {%- for video in selected -%}
+    {%- assign source = video.sources | where: 'mime_type', 'video/mp4' | first -%}
+    {%- if source.url == blank -%}{%- continue -%}{%- endif -%}
+    {%- liquid
+      assign total = total | plus: 1
+      assign caption = content.captions[forloop.index0]
+      assign review_id = content.review_ids[forloop.index0]
+      assign review = reviews | where: 'id', review_id | first
+    -%}
+    <article class="evt-card" data-i="{{ total | minus: 1 }}">
+      <div class="evt-media">
+        <video controls playsinline preload="none" loop {% if video.preview_image != blank %}poster="{{ video.preview_image | image_url: width: 540 }}"{% endif %} aria-label="{{ caption | default: 'Video del producto' | escape }}">
+          <source src="{{ source.url | escape }}" type="video/mp4">
+        </video>
+      </div>
+      {% if caption != blank or review != blank %}
+        <div class="evt-body">
+          {% if review != blank %}<div class="evt-meta">{% render 'df-stars', rating: review.rating %}<span class="evt-name">{{ review.author | escape }}</span></div>{% endif %}
+          {% if caption != blank %}<p class="evt-text">{{ caption | escape }}</p>{% endif %}
+        </div>
+      {% endif %}
+    </article>
+  {%- endfor -%}
+{%- endcapture -%}
+{%- if total > 0 -%}
+  <df-mentor-section class="df df-mentor evt" style="{% render 'df-accent-vars', product: product %}" {% if total > 1 %}data-df-mentor-running{% endif %}>
+    <div class="evt-wrap">
+      <h2 class="evt-title">{{ heading | default: 'Mira el producto en uso' | escape }}</h2>
+      <div class="evt-viewport is-static" data-df-mentor-video-runway tabindex="0" aria-label="Videos del producto">
+        <div class="evt-track">{{ cards }}</div>
+      </div>
+      {% if total > 1 %}
+        <div class="evt-dots" aria-label="Videos">
+          {% for i in (1..total) %}<button type="button" class="evt-dot{% if forloop.first %} is-active{% endif %}" aria-label="Ver video {{ i }}" aria-current="{% if forloop.first %}true{% else %}false{% endif %}"></button>{% endfor %}
+        </div>
+        {% render 'df-mentor-pause' %}
+      {% endif %}
+    </div>
+  </df-mentor-section>
+{%- else -%}
+  {% render 'df-component-empty', component: 'ugc-slider', product: product %}
+{%- endif -%}

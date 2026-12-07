@@ -20,8 +20,8 @@ describe("oferta antes del despacho", () => {
       content: { title: "Nombre del producto", short_description: "Bajada" }, facts: { ...FIXTURE_FACTS, packs: [] }, images: {},
       slots: { afterTrust: createElement("div", { id: "dispatch" }), afterButton: createElement("div", { id: "inventory" }) },
     }));
-    expect(markup.indexOf("Pídelo ahora")).toBeLessThan(markup.indexOf("Sin adelantos"));
-    expect(markup.indexOf("Sin adelantos")).toBeLessThan(markup.indexOf('id="dispatch"'));
+    expect(markup.indexOf("Pídelo ahora")).toBeLessThan(markup.indexOf("Pagas al recibir"));
+    expect(markup.indexOf("Pagas al recibir")).toBeLessThan(markup.indexOf('id="dispatch"'));
     expect(markup.indexOf('id="dispatch"')).toBeLessThan(markup.indexOf('id="inventory"'));
   });
 

@@ -3,7 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Button, Icon, Switch } from "@/components/df";
 import { PdpEmptyPreview } from "@/components/store-preview/pdp-empty";
-import { PREVIEWS } from "@/components/store-preview/registry";
+import { storefrontPreview } from "@/components/store-preview/registry";
 import { StoreFrame } from "@/components/store-preview/store-frame";
 import {
   componentName,
@@ -52,7 +52,7 @@ export function ComponentCard({
   const def = componentById(id)!;
   const name = componentName(id);
   const permanent = ALWAYS_ON_SUPPORTS.includes(id);
-  const Preview = PREVIEWS[id];
+  const Preview = storefrontPreview(id);
   const examples = view
     ? exampleTokens(
         view.content,
@@ -136,7 +136,7 @@ export function ComponentCard({
                   <Preview
                     content={view.content}
                     facts={facts}
-                    images={imagesBySlot(view.images, catalog)}
+                    images={imagesBySlot(view.images, catalog, id)}
                   />
                 </div>
               </StoreFrame>

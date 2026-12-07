@@ -1,7 +1,7 @@
 import * as z from "zod/v4";
 import { PDP_COMPONENT_COPY_RULES } from "../_shared/pdp-writing";
 import { defineComponent } from "../define";
-import { pdpHeading, pdpItem } from "../_shared/pdp-content";
+import { pdpBody, pdpHeading, pdpItem } from "../_shared/pdp-content";
 export const mechanism = defineComponent({
   id: "mechanism",
   name: "DropFlex · Mecanismo",
@@ -9,6 +9,7 @@ export const mechanism = defineComponent({
   file: "sections/df-mechanism.liquid",
   metafield: { namespace: "dropflex", key: "mechanism", type: "json" },
   media: [
+    { key: "mechanism_steps", type: "list.file_reference", source: "Imágenes elegidas para las tarjetas de la ruta, en el orden de los pasos." },
     {
       key: "mechanism_main",
       type: "list.file_reference",
@@ -17,6 +18,7 @@ export const mechanism = defineComponent({
     },
   ],
   imageSlots: [
+    { key: "steps", label: "Fotos de la ruta", min: 0, max: 4, ratio: "1:1", hint: "Cada foto ilustra la tarjeta de la misma posición." },
     {
       key: "main",
       label: "Detalle del mecanismo",
@@ -32,7 +34,11 @@ export const mechanism = defineComponent({
   levers: ["Claridad visual", "Reducción de incertidumbre", "Valor respaldado"],
   content: z.object({
     heading: pdpHeading,
-    items: z.array(pdpItem).min(2).max(4),
+    intro: pdpBody.optional(),
+    transition_label: pdpHeading.optional(),
+    items: z.array(pdpItem.extend({ chip: z.string().min(2).max(24).optional() })).min(2).max(4),
+    closing: pdpBody.optional(),
+    cta_label: z.string().min(3).max(35).optional(),
   }),
   realData: [
     "Contenido vigente del producto, imágenes disponibles y referencias opcionales. Precios y políticas salen de los datos comerciales.",

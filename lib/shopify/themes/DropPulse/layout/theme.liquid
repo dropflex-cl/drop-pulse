@@ -33,6 +33,10 @@
     {%- render 'color-palette' -%}
     {%- comment -%} DropFlex: design system (Geist, foco, acento del producto). Después de la paleta para ganarle. {%- endcomment -%}
     {%- render 'df-design-system' -%}
+    {%- if request.page_type == 'product' -%}
+      {{ 'df-mentor.css' | asset_url | stylesheet_tag }}
+      <script src="{{ 'df-mentor.js' | asset_url }}" defer></script>
+    {%- endif -%}
     {%- comment -%} DropFlex: eventos (Cyber, Black Friday, Navidad…). Después del design system para ganarle al acento. {%- endcomment -%}
     {%- render 'df-event-head' -%}
 
@@ -50,7 +54,11 @@
 
     <div class="page-wrapper">
       {%- comment -%} DropFlex: barra del evento (aviso o cuenta regresiva) y su cinta de avisos, sobre el header. {%- endcomment -%}
-      {%- render 'df-event-bar' -%}
+      {%- if content_for_layout contains 'data-df-mentor-template' -%}
+        {%- render 'df-event-bar', presentation: 'mentor' -%}
+      {%- else -%}
+        {%- render 'df-event-bar' -%}
+      {%- endif -%}
       {%- unless content_for_layout contains 'data-df-pdp-offer' -%}
         {%- render 'df-event-ticker' -%}
       {%- endunless -%}

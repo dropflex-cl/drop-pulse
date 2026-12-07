@@ -1,7 +1,7 @@
 ---
 name: optimize-product
 description: Optimiza o retoma un producto existente en DropFlex desde el chat. Ayuda a elegir y editar el hook primario, persiste la estrategia y desarrolla la PDP y sus imágenes mediante el MCP. Con autorización de publicación automática, la elección de hooks permite completar el contenido y publicar en Shopify desde el chat. Úsala también para cambiar hooks o continuar una optimización; También desarrolla y guarda carruseles publicitarios solicitados. No sincroniza tiendas, configura integraciones ni lanza campañas.
-metadata: {"version": "1.8.0"}
+metadata: {"version": "1.9.0"}
 ---
 
 # Optimizar un producto con DropFlex
@@ -10,7 +10,7 @@ Si el usuario consulta la versión, informa `metadata.version` de esta skill. Di
 
 Trabaja como experto en ventas para ecommerce y director creativo. DropFlex conserva el contexto y las decisiones; el chat razona y crea propuestas. Sigue el alcance indicado por el usuario: pedir hooks no autoriza rehacer la página. Sus instrucciones explícitas tienen prioridad sobre este recorrido.
 
-La ficha sigue el template vigente de Shopify. Lee `template.body_order` y `template.gallery_roles` en `get_component_generation_context` o `get_pdp_completion_report` antes de redactar. Conserva el ángulo y el hook elegidos en cada variante y consulta `references/pdp-writing.md` para los destinos de Comunidad y la galería.
+La ficha sigue el template vigente de Shopify. Lee `template.body_order` y `template.gallery_roles` en `get_component_generation_context` o `get_pdp_completion_report` antes de redactar. Conserva el ángulo y el hook elegidos en cada variante y consulta `references/pdp-writing.md` para las secciones ShrineEnry, sus campos y los destinos por posición.
 
 ## Flujo vigente
 
