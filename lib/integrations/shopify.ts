@@ -1,6 +1,7 @@
 import "server-only";
 
 import { createHmac, randomUUID } from "node:crypto";
+import { setTimeout as delay } from "node:timers/promises";
 import { shopifyEnv } from "./env";
 import { ConnectionError } from "./errors";
 import { beginOAuth, safeEqual } from "./oauth-state";
@@ -100,25 +101,54 @@ async function shopifyTokenRequest(shop: string, grant: Record<string, string | 
   return { access: token.access_token, refresh: token.refresh_token, scopes, expiresAt, refreshExpiresAt };
 }
 
+type ShopifyResponse<T> = {
+  data?: T;
+  errors?: { extensions?: { code?: string } }[];
+  extensions?: { cost?: {
+    requestedQueryCost?: number;
+    throttleStatus?: { currentlyAvailable: number; restoreRate: number };
+  } };
+};
+
+export async function shopifyQuery<T>(shop: string, token: string, query: string, variables: Record<string, unknown> = {}) {
+  if (!isShopifyDomain(shop)) throw new ConnectionError("unavailable");
+  const url = `https://${shop}/admin/api/${shopifyEnv().version}/graphql.json`;
+  for (let attempt = 0; ; attempt++) {
+    const response = await fetch(url, {
+      method: "POST",
+      redirect: "error",
+      cache: "no-store",
+      signal: AbortSignal.timeout(TIMEOUT),
+      headers: { "X-Shopify-Access-Token": token, "Content-Type": "application/json" },
+      body: JSON.stringify({ query, variables }),
+    });
+    const body: ShopifyResponse<T> | null = response.ok ? await response.json() : null;
+    const throttled = response.status === 429 || body?.errors?.some(({ extensions }) => extensions?.code === "THROTTLED");
+    if ((throttled || response.status >= 500) && attempt < 2) {
+      const { requestedQueryCost = 0, throttleStatus } = body?.extensions?.cost ?? {};
+      const bucketDelay = throttleStatus?.restoreRate
+        ? (requestedQueryCost - throttleStatus.currentlyAvailable) / throttleStatus.restoreRate
+        : 0;
+      const retryAfter = Number(response.headers.get("Retry-After")) || 0;
+      await delay(Math.min(5000, Math.max(500 * 2 ** attempt, 1000 * Math.max(bucketDelay, retryAfter))));
+      continue;
+    }
+    if (!response.ok || body?.errors?.length || !body?.data) throw new ConnectionError("unavailable");
+    return body.data;
+  }
+}
+
 async function loadShop(shop: string, accessToken: string) {
-  const response = await fetch(`https://${shop}/admin/api/${shopifyEnv().version}/graphql.json`, {
-    method: "POST",
-    redirect: "error",
-    cache: "no-store",
-    signal: AbortSignal.timeout(TIMEOUT),
-    headers: { "X-Shopify-Access-Token": accessToken, "Content-Type": "application/json" },
-    body: JSON.stringify({ query: "{ shop { id name currencyCode } }" }),
-  });
-  if (!response.ok) throw new ConnectionError("unavailable");
-  const { data, errors } = await response.json();
-  const info = data?.shop;
-  if (errors?.length || !info?.id || !info?.name || !/^[A-Z]{3}$/.test(info?.currencyCode)) {
+  const { shop: info } = await shopifyQuery<{ shop: { id: string; name: string; currencyCode: string } }>(
+    shop, accessToken, "{ shop { id name currencyCode } }",
+  );
+  if (!info?.id || !info?.name || !/^[A-Z]{3}$/.test(info.currencyCode)) {
     throw new ConnectionError("unavailable");
   }
   return { shop_gid: info.id, shop_name: info.name, currency: info.currencyCode };
 }
 
-async function withShopifyLease<T>(userId: string, shop: string, run: (lease: string) => Promise<T>): Promise<T> {
+export async function withShopifyLease<T>(userId: string, shop: string, run: (lease: string) => Promise<T>): Promise<T> {
   const db = integrationAdmin();
   const lease = randomUUID();
   const { data, error } = await db.rpc("acquire_shopify_lease", { p_user_id: userId, p_shop: shop, p_lease: lease });

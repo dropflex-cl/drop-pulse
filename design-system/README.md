@@ -8,6 +8,7 @@ Usa los tokens semánticos de [app/globals.css](../app/globals.css) y los compon
 | [Select](../components/ui/select.tsx) | Control nativo de selección cuando se elige un valor de una lista. Usa un `Label` asociado por `id`. | `<Select id="account" name="account" required><option value="1">Mi cuenta</option></Select>` |
 | [FormAlert](../components/ui/form-alert.tsx) | Mensaje de error de un formulario o de una conexión, anunciado a lectores de pantalla. | `<FormAlert>{state?.error}</FormAlert>` |
 | [SubmitButton](../components/ui/submit-button.tsx) | Envío de un formulario con una acción de React. Muestra el texto de espera y bloquea envíos duplicados mientras la acción se ejecuta. | `<SubmitButton pendingLabel="Guardando…">Guardar</SubmitButton>` |
+| [ProductIndex](../components/products/product-index.tsx) | Catálogo de Shopify en filas compactas con miniatura, nombre y separadores dentro de `Card`. | `<ProductIndex shopName="Mi tienda" />` |
 
 Los formularios compuestos de conexión viven en [`ShopifyForm`](../components/onboarding/shopify-form.tsx) y [`MetaAuthorizeForm` y `MetaAssetsForm`](../components/onboarding/meta-form.tsx). Úsalos en las vistas que inician OAuth o necesitan que el usuario elija activos de Meta.
 

@@ -1,6 +1,8 @@
 # Onboarding de DropFlex
 
-`/onboarding` retoma la configuración después del inicio de sesión. El primer paso, `/onboarding/shopify`, vincula una tienda de Shopify. El segundo, `/onboarding/meta`, autoriza Meta Ads y guarda una cuenta publicitaria activa, una página y un píxel disponible para esa cuenta. Al terminar, el usuario llega a `/protected` para revisar sus conexiones.
+`/onboarding` retoma la configuración después del inicio de sesión. El primer paso, `/onboarding/shopify`, vincula una tienda de Shopify. El segundo, `/onboarding/meta`, autoriza Meta Ads y guarda una cuenta publicitaria activa, una página y un píxel disponible para esa cuenta. Al terminar, el usuario llega al índice de productos en `/protected`.
+
+El índice recorre el catálogo completo al abrirse o al pulsar **Actualizar**. Registra los productos nuevos y confirma en Shopify cada producto ausente antes de borrar sus archivos de Storage y su ficha de DropFlex. Para asociar archivos al producto, guárdalos en Storage bajo `<user_id>/<product_id>/`.
 
 ## Configuración local y despliegue
 
