@@ -28,10 +28,29 @@ Cuando un cliente aparece con acceso inactivo, revoca la conexión desde `/oauth
 | Recurso `dropflex://products/schema` | URI | JSON Schema del producto. |
 | `get_product` | `product_id` en formato UUID | Documento reconstruido, con `updated_at`. La lectura está limitada a los productos del usuario. |
 | `save_product` | `product` completo. Para un reemplazo, también `expected_updated_at` de la última lectura. | `product_id` y el nuevo `updated_at`. |
+| `get_product_pricing` | `product_id`. Agrega `pricing` para calcular una vista previa. | Moneda, supuestos por defecto, `updated_at` y plan guardado o calculado. |
+| `save_product_pricing` | `product_id`, `pricing` y `expected_updated_at` de la última lectura. | Nuevo `updated_at` y plan calculado y guardado. |
 
 Para crear, envía un UUID nuevo y omite `expected_updated_at`. Si el producto ya existe, lee su documento antes de editar. Para un producto importado del catálogo con una PDP todavía vacía, conserva sus identificadores y completa las secciones requeridas antes de guardar. `save_product` reemplaza el documento completo, incluidas sus colecciones. Para conservar contenido existente, inclúyelo en el documento enviado.
 
 El guardado valida el JSON, conserva el orden de las colecciones y usa una transacción bajo las políticas de propiedad de Supabase. Un conflicto o una referencia inválida revierte el cambio. El usuario y las marcas de tiempo del registro los administra Supabase. La lectura usa la representación canónica de las tablas: omite valores nulos y puede omitir colecciones opcionales vacías, devuelve las fechas en formato de Postgres y presenta los precios de la variante predeterminada cuando existe.
+
+## Precio y packs
+
+Antes de calcular una vista previa o guardar un plan, pregunta cuánto paga el comerciante al proveedor por una unidad y envía ese importe en `pricing.unit_cost`. La moneda sale del producto. Los importes están en unidades de moneda. Las tasas de confirmación y entrega deben ser mayores que 0 y llegar hasta 100 %. El descuento admite de 0 a 95 %.
+
+| Campo | Significado |
+| --- | --- |
+| `unit_cost` | Precio por unidad que cobra el proveedor. Obligatorio en cada cálculo. |
+| `avg_shipping_cost` | Despacho por pedido enviado. Valor por defecto de 9.000 en CLP. |
+| `purchase_cost_limit` | Costo objetivo de anuncios por pedido recibido. Valor por defecto de 5.000 en CLP. |
+| `confirmation_rate`, `delivery_rate` | Porcentaje de pedidos que se confirman y porcentaje de confirmados que se entregan. Ambos parten en 75 %. |
+| `extra_unit_discount` | Descuento sobre cada unidad adicional. Parte en 50 %. |
+| `sale_price`, `compare_at_price` | Precio manual de una unidad y tachado opcional. Si se omite el primero, se usa el sugerido. |
+
+El cálculo de Drop Pulse divide el costo de anuncios por la probabilidad de confirmar y entregar, y el despacho por la tasa de entrega. A esa suma le agrega el costo del proveedor por cada unidad. Para calcular la oferta de 2 y 3 unidades, mantiene el precio de la primera unidad, aplica el descuento a las adicionales y redondea al final comercial de la moneda. Cada pack devuelve precio, mínimo, ganancia, margen, precio por unidad y ahorro. La recomendación avanza hasta el último pack de ganancia positiva y creciente frente al pack anterior.
+
+Para aplicar una oferta a la ficha, usa `plan.sale_price` en el precio de una unidad y los precios calculados de `plan.packs` en los packs elegidos del documento guardado con `save_product`. Prepara el proveedor de descuentos de Shopify que corresponda para las ofertas por cantidad.
 
 ## Prueba local
 

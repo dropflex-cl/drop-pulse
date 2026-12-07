@@ -46,7 +46,20 @@ type CatalogPage = {
 };
 type LocalProduct = { id: string; shopify_product_id: string | null; shopify_gid: string | null };
 
-export type ProductIndexItem = { id: string; title: string; imageUrl: string | null };
+export type ProductIndexItem = { id: string; localId: string | null; title: string; imageUrl: string | null };
+
+function shopifyProductId(row: LocalProduct) {
+  return row.shopify_product_id ?? PRODUCT_GID.exec(row.shopify_gid ?? "")?.[1];
+}
+
+function localIds(rows: LocalProduct[]) {
+  const ids = new Map<string, string>();
+  for (const row of rows) {
+    const shopifyId = shopifyProductId(row);
+    if (shopifyId && (row.shopify_product_id || !ids.has(shopifyId))) ids.set(shopifyId, row.id);
+  }
+  return ids;
+}
 
 async function loadCatalog(shop: ShopConnection, token: string) {
   const products = new Map<string, ShopifyProductNode>();
@@ -125,7 +138,7 @@ async function cleanProduct(db: Admin, userId: string, lease: string, productId:
 }
 
 async function reconcileCatalog(userId: string, shop: ShopConnection, token: string, catalog: Map<string, ShopifyProductNode>) {
-  await withShopifyLease(userId, shop.shop_domain, async (lease) => {
+  return withShopifyLease(userId, shop.shop_domain, async (lease) => {
     const current = await shopifyConnection(userId);
     if (!current || !shopifyIsConnected(current) || current.connected_at !== shop.connected_at || current.shop_gid !== shop.shop_gid) {
       throw new ConnectionError("expired");
@@ -133,24 +146,25 @@ async function reconcileCatalog(userId: string, shop: ShopConnection, token: str
 
     const db = integrationAdmin();
     const local = await loadLocalProducts(db, userId);
-    const installed = new Set<string>();
-    const missing: { id: string; shopifyId: string }[] = [];
-
-    for (const row of local) {
-      const shopifyId = row.shopify_product_id ?? PRODUCT_GID.exec(row.shopify_gid ?? "")?.[1];
-      if (!shopifyId) continue;
-      installed.add(shopifyId);
-      if (!catalog.has(shopifyId)) missing.push({ id: row.id, shopifyId });
-    }
+    const installed = localIds(local);
+    const missing = local.flatMap((row) => {
+      const shopifyId = shopifyProductId(row);
+      return shopifyId && !catalog.has(shopifyId) ? [{ id: row.id, shopifyId }] : [];
+    });
 
     const additions = [...catalog.entries()].filter(([id]) => !installed.has(id));
+    let reload = false;
     for (let i = 0; i < additions.length; i += LOCAL_PAGE_SIZE) {
       const rows = additions.slice(i, i + LOCAL_PAGE_SIZE).map(([id, product]) => ({
         user_id: userId, shopify_product_id: id, shopify_gid: product.id, title: product.title,
         handle: product.handle || null, currency: shop.currency, shopify_status: PRODUCT_STATUS[product.status],
       }));
-      const { error } = await db.from("products").upsert(rows, { onConflict: "user_id,shopify_product_id", ignoreDuplicates: true });
+      const { data, error } = await db.from("products")
+        .upsert(rows, { onConflict: "user_id,shopify_product_id", ignoreDuplicates: true })
+        .select("id,shopify_product_id");
       if (error) databaseError("Guardar catálogo de Shopify", error);
+      for (const row of data) installed.set(row.shopify_product_id, row.id);
+      if (data.length !== rows.length) reload = true;
     }
 
     let cleanupFailure: unknown;
@@ -175,6 +189,7 @@ async function reconcileCatalog(userId: string, shop: ShopConnection, token: str
       }
     }
     if (cleanupFailure) throw cleanupFailure;
+    return reload ? localIds(await loadLocalProducts(db, userId)) : installed;
   });
 }
 
@@ -184,15 +199,18 @@ export async function refreshShopifyProducts(userId: string, shop: ShopConnectio
   if (!token) throw new ConnectionError("expired");
 
   const catalog = await loadCatalog(shop, token);
-  const products: ProductIndexItem[] = [...catalog.values()].map((node) => ({
-    id: node.id, title: node.title, imageUrl: node.featuredMedia?.preview?.image?.url ?? null,
-  }));
+  let ids: Map<string, string> | undefined;
+  let error = null;
 
   try {
-    await reconcileCatalog(userId, shop, token, catalog);
-    return { products, error: null };
+    ids = await reconcileCatalog(userId, shop, token, catalog);
   } catch (failure) {
     console.error("Sincronizar catálogo de Shopify", failure instanceof Error ? failure.message : "Error desconocido");
-    return { products, error: "No se pudo completar la sincronización de DropFlex. Vuelve a actualizar." };
+    error = "No se pudo completar la sincronización de DropFlex. Vuelve a actualizar.";
   }
+  const products: ProductIndexItem[] = [...catalog].map(([id, node]) => ({
+    id: node.id, localId: ids?.get(id) ?? null, title: node.title,
+    imageUrl: node.featuredMedia?.preview?.image?.url ?? null,
+  }));
+  return { products, error };
 }

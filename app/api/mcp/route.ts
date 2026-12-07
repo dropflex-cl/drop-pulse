@@ -31,6 +31,10 @@ async function handle(request: Request) {
       save: (product, updatedAt) => db.rpc("mcp_product_operation", {
         ...identity, p_document: product, p_expected_updated_at: updatedAt,
       }),
+      getPricing: (id) => db.rpc("mcp_product_pricing", { ...identity, p_product_id: id }),
+      savePricing: (id, updatedAt, currency, pricing) => db.rpc("mcp_product_pricing", {
+        ...identity, p_product_id: id, p_expected_updated_at: updatedAt, p_currency: currency, p_pricing: pricing,
+      }),
     });
     const transport = new WebStandardStreamableHTTPServerTransport({
       enableJsonResponse: true,

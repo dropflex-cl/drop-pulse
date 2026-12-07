@@ -2,8 +2,10 @@
 
 import { Package, RefreshCw } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { refreshProductIndex } from "@/app/protected/actions";
+import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormAlert } from "@/components/ui/form-alert";
 import { SubmitButton } from "@/components/ui/submit-button";
@@ -49,7 +51,14 @@ export function ProductIndex({ shopName }: { shopName: string }) {
                       <Image unoptimized src={product.imageUrl} alt="" width={36} height={36} className="size-full object-cover" />
                     ) : <Package aria-hidden="true" className="size-4 text-muted-foreground" />}
                   </span>
-                  <span className="min-w-0 break-words text-sm font-medium">{product.title}</span>
+                  <span className="min-w-0 flex-1 break-words text-sm font-medium">{product.title}</span>
+                  {product.localId && (
+                    <Button asChild variant="ghost" size="sm" className="shrink-0">
+                      <Link href={`/protected/products/${product.localId}/pricing`} aria-label={`Precio y packs de ${product.title}`}>
+                        Precio y packs
+                      </Link>
+                    </Button>
+                  )}
                 </li>
               ))}
             </ul>

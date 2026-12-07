@@ -8,3 +8,7 @@
 ## Git
 
 - Haz los nuevos commits de DropFlex en `main` y súbelos directamente a `origin/main`.
+
+## Precio y packs
+
+- Antes de calcular el precio o los packs de un producto, pregunta cuánto paga el comerciante al proveedor por unidad. Usa el importe que indique como base del cálculo, aunque el catálogo ya tenga un costo registrado.
