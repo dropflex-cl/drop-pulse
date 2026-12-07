@@ -7,4 +7,4 @@
 
 ## Git
 
-- Usa `main-simple` como rama de destino para todos los pushes a GitHub.
+- Haz los nuevos commits de DropFlex en `main` y súbelos directamente a `origin/main`.
