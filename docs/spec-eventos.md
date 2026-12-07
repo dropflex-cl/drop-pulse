@@ -57,7 +57,7 @@ Migración `supabase/migrations/20261015000000_events.sql`.
 - **Nada inventado:**
   - El % de la etiqueta sale de `compare_at_price` y se actualiza con la variante (`df-price.js`).
   - La cuenta regresiva va a la fecha real del evento, igual para todos.
-- **Adornos:** SVG en línea (`df-event-decor`, los mismos trazos que `lib/events/decor.ts`; un test lo compara). No hay archivos que subir.
+- **Adornos:** SVG en línea (`df-event-decor`, los mismos trazos que `lib/events/decor.ts`). En Navidad con intensidad total, la barra suma luces ámbar estáticas y siluetas de pinos. Sobre la ficha cae nieve una sola vez durante 4,8 s. La nieve se omite si el comprador prefiere movimiento reducido, si las animaciones del tema están apagadas o en el editor de Shopify. La vista previa de Eventos muestra la composición estática.
 
 ## Publicar
 

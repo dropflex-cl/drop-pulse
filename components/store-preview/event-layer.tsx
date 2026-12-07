@@ -41,6 +41,11 @@ const UNITS = ["Días", "Hrs", "Min", "Seg"];
 function ClockBar({ look, decor, clock, early, saving }: { look: EventLook; decor: EventDecorUi | null; clock: [string, string, string, string] | null; early: boolean; saving: string | null }) {
   return (
     <aside className="df df-event-bar df-event-bar--clock" aria-label={look.headline}>
+      {look.kind === "christmas" && decor ? (
+        <span className="df-event-christmas-trim" aria-hidden="true">
+          <span className="df-event-christmas-lights" />
+        </span>
+      ) : null}
       <div className="df-event-bar__inner">
         <div className="df-event-bar__lead">
           <p className="df-event-bar__headline">
@@ -120,6 +125,7 @@ export function EventLayerPreview({ look, layers, countdown, clock = null, early
   const save = price != null && compareAt != null && compareAt > price ? compareAt - price : 0;
   const percent = save > 0 && compareAt ? Math.round((save * 100) / compareAt) : 0;
   const decor = look && layers.decor ? look.decor : null;
+  const christmas = look?.kind === "christmas" && layers.decor;
   const vars = look
     ? ({
         "--df-event-surface": look.surface,
@@ -131,7 +137,7 @@ export function EventLayerPreview({ look, layers, countdown, clock = null, early
   const subtitle = look && product.eventSubtitle ? product.eventSubtitle : product.subtitle;
 
   return (
-    <div className="df flex flex-col pb-4" style={vars}>
+    <div className={`df flex flex-col pb-4${christmas ? " df-event-christmas-preview" : ""}`} style={vars}>
       {look && layers.countdown ? (
         <>
           <ClockBar look={look} decor={decor} clock={clock} early={early} saving={percent > 0 ? `Ahorra ${percent} %` : null} />
@@ -180,6 +186,7 @@ export function EventLayerPreview({ look, layers, countdown, clock = null, early
         ) : null}
         <div className="grid h-12 place-items-center rounded-(--df-radius) bg-(--df-accent) text-small font-semibold text-(--df-on-accent)">Comprar ahora</div>
       </div>
+      {christmas ? <span className="df-event-christmas-snow df-event-christmas-snow--preview" aria-hidden="true" /> : null}
     </div>
   );
 }

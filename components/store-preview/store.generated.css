@@ -1161,6 +1161,113 @@ df-landing-content > [data-df-active] { display: contents; }
   }
 }
 
+/* _event/snippets/df-event-christmas.liquid */
+.df-event-christmas-trim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Las luces toman el ámbar de la tienda y el color de texto del evento. */
+.df-event-christmas-lights {
+  --df-christmas-light: color-mix(in srgb, var(--df-star) 42%, currentColor);
+  --df-christmas-light-gap: clamp(24px, 3cqw, 40px);
+  position: absolute;
+  inset: 0 0 auto;
+  height: 10px;
+  background:
+    radial-gradient(circle at 50% 4px, var(--df-christmas-light) 1.5px, transparent 2.5px),
+    radial-gradient(circle at 50% 4px, color-mix(in srgb, var(--df-star) 30%, transparent), transparent 5px),
+    radial-gradient(ellipse 50% 3px at 50% 0, transparent 80%, color-mix(in srgb, currentColor 28%, transparent) 92%, transparent);
+  background-position: center top;
+  background-size: var(--df-christmas-light-gap) 100%;
+  background-repeat: repeat-x;
+}
+
+.df-event-christmas-trim::before,
+.df-event-christmas-trim::after {
+  position: absolute;
+  inset-block-end: 0;
+  content: '';
+  width: clamp(24px, 7%, 72px);
+  height: clamp(12px, 45%, 32px);
+  background: color-mix(in srgb, currentColor 22%, transparent);
+  clip-path: polygon(0 100%, 14% 65%, 11% 65%, 24% 28%, 38% 65%, 34% 65%, 45% 96%, 62% 53%, 56% 53%, 74% 0, 92% 53%, 86% 53%, 100% 100%);
+}
+
+.df-event-christmas-trim::before {
+  inset-inline-start: 0;
+}
+
+.df-event-christmas-trim::after {
+  inset-inline-end: 0;
+  scale: -1 1;
+}
+
+.df-event-christmas-snow {
+  position: fixed;
+  inset: 0;
+  z-index: var(--layer-sticky, 8);
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Copos espaciados y con un borde suave para que se vean también sobre fondos claros. */
+.df-event-christmas-snow::before,
+.df-event-christmas-snow::after {
+  --df-christmas-flake: var(--df-bg);
+  --df-christmas-edge: color-mix(in srgb, var(--df-fg) 25%, transparent);
+  --df-christmas-opacity: 0.75;
+  position: absolute;
+  inset: -12% 0 0;
+  content: '';
+  opacity: var(--df-christmas-opacity);
+  background:
+    radial-gradient(circle at 7% 21%, var(--df-christmas-flake) 1px, var(--df-christmas-edge) 1.5px, transparent 3px),
+    radial-gradient(circle at 26% 48%, var(--df-christmas-flake) 1px, var(--df-christmas-edge) 2px, transparent 3px),
+    radial-gradient(circle at 42% 12%, var(--df-christmas-flake) 1px, var(--df-christmas-edge) 2px, transparent 4px),
+    radial-gradient(circle at 65% 61%, var(--df-christmas-flake) 1px, var(--df-christmas-edge) 1.5px, transparent 3px),
+    radial-gradient(circle at 84% 30%, var(--df-christmas-flake) 1px, var(--df-christmas-edge) 2px, transparent 4px),
+    radial-gradient(circle at 95% 74%, var(--df-christmas-flake) 1px, var(--df-christmas-edge) 1.5px, transparent 3px),
+    radial-gradient(circle at 13% 82%, var(--df-christmas-flake) 1px, var(--df-christmas-edge) 2px, transparent 4px);
+}
+
+.df-event-christmas-snow::after {
+  --df-christmas-opacity: 0.45;
+  inset-inline: 14% 3%;
+  scale: -1 1;
+}
+
+.df-event-christmas-preview {
+  position: relative;
+  isolation: isolate;
+}
+
+.df-event-christmas-snow--preview {
+  position: absolute;
+  visibility: visible;
+  opacity: 0.7;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :root.df-event-on:not(.shopify-design-mode, [data-df-motion='off']) .df-event-christmas-snow.df-ev-only {
+    visibility: visible;
+  }
+
+  :root.df-event-on:not(.shopify-design-mode, [data-df-motion='off']) .df-event-christmas-snow.df-ev-only::before,
+  :root.df-event-on:not(.shopify-design-mode, [data-df-motion='off']) .df-event-christmas-snow.df-ev-only::after {
+    /* Una sola pasada, por debajo de 5 s, en múltiplos del token de revelado. */
+    animation: df-event-christmas-fall calc(var(--df-dur-reveal) * 10) linear both;
+  }
+}
+
+@keyframes df-event-christmas-fall {
+  0% { opacity: 0; translate: 0 0; }
+  25%, 75% { opacity: var(--df-christmas-opacity); }
+  100% { opacity: 0; translate: 1% 12%; }
+}
+
 /* _event/snippets/df-event-countdown.liquid */
 .df-event-countdown {
   display: flex;

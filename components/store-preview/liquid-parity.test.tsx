@@ -5,12 +5,14 @@ import { Liquid } from "liquidjs";
 import { parseHTML } from "linkedom";
 import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it } from "vitest";
+import { EVENT_THEMES, INTENSITY_LAYERS } from "@/lib/events/catalog";
 import { CATALOG } from "@/lib/shopify/components/catalog";
 import { SLOT_METAFIELD } from "@/lib/shopify/publish/mapping";
 import { FIXTURE_FACTS, EMPTY_FACTS } from "@/lib/store-preview/fixture";
 import type { StoreFacts } from "@/lib/store-preview/facts";
 import { settingsOf } from "@/lib/store-preview/settings";
 import { PREVIEWS } from "./registry";
+import { EventLayerPreview } from "./event-layer";
 import { PackOffersPreview, PricePreview } from "./listing";
 import { SocialProofPreview } from "./social-proof";
 
@@ -101,6 +103,38 @@ function visualTree(html: string, id: string) {
 }
 
 describe("contrato visual Liquid → React", () => {
+  it.each([
+    ["christmas", "full", true],
+    ["christmas", "medium", false],
+    ["christmas", "subtle", false],
+    ["black_friday", "full", false],
+  ] as const)("luces y nieve en la tienda y la vista previa: %s, %s", async (kind, intensity, visible) => {
+    const theme = EVENT_THEMES[kind];
+    const layers = INTENSITY_LAYERS[intensity];
+    const now = Math.floor(Date.now() / 1000);
+    const event = {
+      kind, intensity, name: theme.badge_label, announcement: theme.announcement,
+      from: now - 60, start: now - 60, to: now + 3600,
+      countdown_during: layers.countdown ? theme.countdown_during : undefined,
+      decor: layers.decor ? theme.decor : undefined,
+    };
+    const product = { variants: [], metafields: { dropflex: { event: { value: { events: [event] } } } } };
+    const liquid = await engine.renderFile("df-event-bar", { request: { page_type: "product" }, product });
+    const look = {
+      kind, accent: theme.accent, onAccent: theme.on_surface, surface: theme.surface, onSurface: theme.on_surface,
+      announcement: theme.announcement, badge: theme.badge_label, decor: theme.decor, headline: event.name,
+      earlyLabel: theme.early_label, countdownDuring: theme.countdown_during, tickerItems: [],
+    };
+    const react = renderToStaticMarkup(<EventLayerPreview look={look} layers={layers} countdown={null}
+      product={{ title: "Producto", subtitle: "", price: null, compareAt: null, currency: "CLP" }} />);
+    for (const markup of [liquid, react]) {
+      const { document } = parseHTML(markup);
+      expect(document.querySelector(".df-event-bar")).not.toBeNull();
+      expect(document.querySelectorAll('.df-event-bar .df-event-christmas-trim[aria-hidden="true"] .df-event-christmas-lights')).toHaveLength(visible ? 1 : 0);
+      expect(document.querySelectorAll('.df-event-christmas-snow[aria-hidden="true"]')).toHaveLength(visible ? 1 : 0);
+    }
+  });
+
   it.each([0, 1, 3, 5])("demostraciones: %i GIFs conservan texto, medios y controles en Liquid y React", async total => {
     const content = CATALOG.find(component => component.id === "gif-strip")!.examples[0];
     const f = { ...facts, gifs: Array.from({ length: total }, (_, index) => `https://example.test/demo-${index}.webp`) };

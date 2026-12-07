@@ -11,6 +11,7 @@ Capa de branding estacional (Cyber, Black Friday, Navidad…) sobre la ficha del
 | `snippets/df-event-badge.liquid` | Dentro de `df-price` | Etiqueta del evento con el % de ahorro **real** de la variante (`compare_at_price`); `df-price.js` lo cambia con la variante. |
 | `snippets/df-event-countdown.liquid` + `assets/df-event.js` | Dentro de `df-price` | Cuenta regresiva hasta la fecha real (inicio en la antesala, término durante). `df-event.js` también mueve las cajas de la barra. Al llegar a cero quita `df-event-on`. |
 | `snippets/df-event-decor.liquid` | Barra y etiqueta | Adorno SVG en línea, con el color del texto. Mismos trazos que `lib/events/decor.ts` (test). |
+| `snippets/df-event-christmas.liquid` | En la barra y sobre la ficha | Navidad con intensidad total: guirnalda ámbar y siluetas de pinos en la barra. La nieve cae una sola vez durante 4,8 s y se omite con movimiento reducido, en el editor de temas o con las animaciones del tema apagadas. |
 
 Reglas:
 

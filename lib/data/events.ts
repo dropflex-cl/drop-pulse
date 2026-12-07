@@ -43,6 +43,7 @@ function activationView(a: ActivationRow, timezone: string): EventActivationView
 function look(event: EventRow, overrides: unknown): EventLook {
   const t = themeWithOverrides(event, overrides);
   return {
+    kind: event.kind,
     accent: t.accent,
     onAccent: accentCheck(t.accent).onAccent,
     surface: t.surface,

@@ -8,6 +8,7 @@ import type { StageState } from "@/components/df/stage-list";
 import type { ContentStatus } from "@/components/df/status-badge";
 import type { PackLabel } from "@/lib/pricing/labels-schemas";
 import type { AngleSlot } from "@/lib/angles/catalog";
+import type { EventKind } from "@/lib/events/catalog";
 import type { ImageProvider, ImageProviderChoice } from "@/lib/image-provider";
 import type { PricingForm, PricingPlan } from "@/lib/pricing/plan";
 import type { StoreFacts } from "@/lib/store-preview/facts";
@@ -807,6 +808,7 @@ export type EventDecorUi = "bolt" | "tag" | "pumpkin" | "heart" | "snowflake" | 
 
 /** Los colores y textos con que se ve el evento (tema + cambios del comerciante). */
 export interface EventLook {
+  kind: EventKind;
   accent: string;
   onAccent: string;
   surface: string;

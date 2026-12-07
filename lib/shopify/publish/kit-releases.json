@@ -62,6 +62,7 @@
     "aa43948962",
     "ab002b8d61",
     "af4319ff8b",
+    "afe5b6103a",
     "b2919ecf91",
     "b392934dbf",
     "b3aacb1c39",
@@ -1720,8 +1721,12 @@
       "8066c01af821d9040ab8942fad18b6ee",
       "acc72127c6675a13cd70775ad1ec01d0",
       "b3ed3b71bef1be333f09023f84d4ecc4",
+      "c163710dd9d0cd586f67b5d2c2bf3322",
       "f6b4cf0b82f4b0d400484de5294222fc",
       "fc40159698233b3ca1f38d47621e65c9"
+    ],
+    "snippets/df-event-christmas.liquid": [
+      "67a304c42b2cb341ea50c1649ab0f49a"
     ],
     "snippets/df-event-countdown.liquid": [
       "02e55afa69f1e5e49f7fa76780833e82",

@@ -29,6 +29,10 @@
     {%- liquid
       assign df_i = df_i | plus: 0
       assign ev = product.metafields.dropflex.event.value.events[df_i]
+      assign df_christmas = false
+      if ev.kind == 'christmas' and ev.intensity == 'full'
+        assign df_christmas = true
+      endif
     -%}
     {{ 'df-components.css' | asset_url | stylesheet_tag }}
     {%- if ev.countdown_during != blank -%}
@@ -83,6 +87,9 @@
         data-end="{{ df_end }}"
         data-during="{{ ev.countdown_during | escape }}"
       >
+        {%- if df_christmas -%}
+          {% render 'df-event-christmas', part: 'trim' %}
+        {%- endif -%}
         <div class="df-event-bar__inner">
           <div class="df-event-bar__lead">
             <p class="df-event-bar__headline">
@@ -115,6 +122,9 @@
           </div>
         </div>
       </aside>
+      {%- if df_christmas -%}
+        {% render 'df-event-christmas', part: 'snow' %}
+      {%- endif -%}
     {%- else -%}
       <aside class="df df-event-bar df-ev-only" aria-label="{{ ev.name | escape }}">
         {%- if ev.decor != blank -%}
