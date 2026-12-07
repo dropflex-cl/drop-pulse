@@ -10,6 +10,7 @@ import { PREVIEWS } from "./registry";
 import { StoreFrame } from "./store-frame";
 
 const IMAGES = {
+  photos: ["https://example.test/customer.jpg"],
   before: ["https://example.test/before.jpg"],
   after: ["https://example.test/after.jpg"],
   cases: ["https://example.test/cases.jpg"],

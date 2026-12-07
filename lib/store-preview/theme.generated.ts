@@ -87,6 +87,7 @@ export const SETTINGS: Record<string, Record<string, unknown>> = {
     "margin_top": 0,
     "margin_bottom": 0
   },
+  "community-photos": {},
   "comparison-table": {
     "heading": "Nosotros vs. genéricos",
     "other_label_1": "Genéricos",
@@ -326,22 +327,7 @@ export const SETTINGS: Record<string, Record<string, unknown>> = {
     "margin_top": 0,
     "margin_bottom": 0
   },
-  "ugc-slider": {
-    "show_rating": false,
-    "min_reviews": 3,
-    "sponsored": false,
-    "shape": "reel",
-    "cards_visible": "3",
-    "play_style": "glass",
-    "preview_motion": false,
-    "pagination": "bar",
-    "show_arrows": false,
-    "boxed": false,
-    "player": "auto",
-    "show_progress": true,
-    "margin_top": 16,
-    "margin_bottom": 0
-  },
+  "ugc-slider": {},
   "usage-steps": {},
   "use-cases": {}
 };

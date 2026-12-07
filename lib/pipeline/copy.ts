@@ -10,7 +10,7 @@ import {
   contextDatabaseError,
   createContextRepository,
 } from "@/lib/product-intelligence/repository";
-import { componentById } from "@/lib/shopify/components/catalog";
+import { componentById, componentImageSlots } from "@/lib/shopify/components/catalog";
 import type { ImagePick } from "@/lib/types";
 import "server-only";
 import { OptimizeError } from "./errors";
@@ -34,7 +34,7 @@ export function imageProblem(
   images: ImagePick[],
   allowed: Set<string>,
 ): string | null {
-  const slots = componentById(component)?.imageSlots ?? [];
+  const slots = componentImageSlots(component);
   for (const pick of images) {
     if (!slots.some((s) => s.key === pick.slot))
       return "Ese componente no lleva esa imagen.";

@@ -71,6 +71,7 @@ export const SHARED_METAFIELDS = {
    * de la ficha aprobada (lib/copy/listing.ts). Lo lee `df-subtitle` (_landing).
    */
   landingExperiences: { owner: "product", namespace: "dropflex", key: "landing_experiences", type: "json" },
+  landingGallery: { owner: "product", namespace: "dropflex", key: "landing_gallery", type: "list.file_reference" },
   landingListing: { owner: "product", namespace: "dropflex", key: "landing_listing", type: "json" },
   subtitle: { owner: "product", namespace: "dropflex", key: "subtitle", type: "single_line_text_field" },
   /** Producto · json. Tres beneficios { icon, text } de la ficha aprobada, junto a la galería. */

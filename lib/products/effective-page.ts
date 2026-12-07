@@ -1,3 +1,4 @@
+import { PDP_COMPONENT_BODY_ORDER, PDP_HERO_ORDER } from "@/lib/shopify/components/_shared/pdp-template";
 import { pdpRating } from "@/lib/copy/pdp-rating";
 import { contentVariants, landingSelections, selectVariant, type LandingVariant, type LandingSelection } from "@/lib/copy/variants";
 import { isEmptyContent } from "@/lib/copy/page-schema";
@@ -8,6 +9,7 @@ import type { Listing } from "@/lib/copy/listing";
 
 export interface EffectivePage {
   listing: Listing;
+  gallery: PublishInput["gallery"];
   components: PublishComponent[];
   experience: string | null;
 }
@@ -23,7 +25,8 @@ export function effectivePage(input: PublishInput, selection: LandingSelection =
     const key = sections.find(s => s.component === id)?.content_variant_key;
     return key ? contentVariants(content).find(v => v.key === key) : selectVariant(content, selection);
   };
-  const listing = pick("listing", input.listingVariants ?? input.listing)?.content as Listing | undefined;
+  const listing = pick("listing", input.listingVariants ?? input.listing);
+  const gallery = input.listingGalleries?.[listing?.key ?? "default"] ?? input.gallery;
   const disabled = new Set(input.disabledConversionComponents ?? []);
   const components = input.components.filter(c => !disabled.has(c.id) && (!experience || sections.some(s => s.component === c.id))).flatMap(c => {
     const variant = pick(c.id, c.content);
@@ -31,9 +34,11 @@ export function effectivePage(input: PublishInput, selection: LandingSelection =
     return [{ ...c, content: variant.content, images: c.variantImages?.find(v => v.key === variant.key)?.images ?? c.images }];
   });
   // El runtime de Shopify coloca primero el cuerpo de la experiencia; lo restante conserva orden.
-  const bodyOrder = sections.filter(s => s.placement === "body").map(s => s.component);
+  const bodyOrder = experience
+    ? sections.filter(s => s.placement === "body").map(s => s.component)
+    : PDP_COMPONENT_BODY_ORDER;
   const ordered = [...bodyOrder.flatMap(id => components.filter(c => c.id === id)), ...components.filter(c => !bodyOrder.includes(c.id))];
-  return { listing: listing ?? input.listing, components: ordered, experience: experience?.experience_key ?? null };
+  return { listing: (listing?.content as Listing | undefined) ?? input.listing, gallery, components: ordered, experience: experience?.experience_key ?? null };
 }
 
 /** Variante exacta que muestra una experiencia; la edición usa esta misma selección. */
@@ -45,7 +50,10 @@ export function effectiveVariant(input: PublishInput, id: string, content: unkno
   return (key ? contentVariants(content).find(v => v.key === key) : null) ?? selectVariant(content, selection);
 }
 
-export const pagePlacement = (id: string) => componentCapability(id)?.placement ?? "body";
+export const pagePlacement = (id: string, experience = false) => {
+  if (!experience && PDP_HERO_ORDER.includes(id)) return "hero";
+  return componentCapability(id)?.placement ?? "body";
+};
 
 /** Versiones que el comerciante puede ver, incluyendo experiencias con orden propio y textos compartidos. */
 export function pageSelections(input: PublishInput): LandingVariant[] {

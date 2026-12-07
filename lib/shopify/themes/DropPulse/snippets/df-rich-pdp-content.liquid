@@ -109,6 +109,7 @@
    <label class="df-rich__range" hidden>Desliza para comparar<input type="range" min="0" max="100" value="50" aria-label="Proporción visible del antes y después"></label>
   </div>
   <p class="df-text df-rich__note">{{ content.body | escape }}</p>
+  {% if product.available %}<a class="df-rich__cta df-press" href="#df-product-purchase" data-df-purchase-link>Ver opciones de compra{% render 'df-icon', name: 'arrow-right' %}</a>{% endif %}
  {% when 'results-timeline' %}
   <ol class="df-rich__timeline" role="list">
    {% for stage in content.stages %}<li class="df-rich__card" data-df-reveal><span class="df-rich__label">{{ stage.label | escape }}</span><h3 class="df-heading">{{ stage.title | escape }}</h3><p class="df-text">{{ stage.body | escape }}</p></li>{% endfor %}

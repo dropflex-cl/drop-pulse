@@ -218,10 +218,6 @@
               "type": "df-review-slider",
               "settings": {}
             },
-            "ugc_slider": {
-              "type": "df-ugc-slider",
-              "settings": {}
-            },
             "details_accordion": {
               "type": "accordion",
               "settings": {
@@ -271,27 +267,26 @@
             }
           },
           "block_order": [
+            "title",
             "google_rating",
             "review_stars",
-            "title",
-            "price",
             "subtitle",
+            "gallery_benefits",
+            "price",
             "pack_offers",
-            "benefit_usps",
             "buy_buttons",
+            "payment_icons",
             "purchase_confidence",
+            "benefit_usps",
+            "inventory",
+            "details_accordion",
             "shipping_timeline",
             "benefit_double_box",
-            "inventory",
-            "payment_icons",
             "divider",
-            "gallery_benefits",
             "stars_row",
             "gif_strip",
             "social_proof",
-            "review_slider",
-            "ugc_slider",
-            "details_accordion"
+            "review_slider"
           ]
         }
       },
@@ -377,27 +372,49 @@
     "offer_summary": {
       "type": "df-offer-summary",
       "settings": {}
+    },
+    "ugc_slider": {
+      "type": "df-ugc-slider",
+      "blocks": {
+        "video-proof": {
+          "static": true,
+          "type": "df-ugc-slider",
+          "settings": {}
+        }
+      },
+      "settings": {}
+    },
+    "community_photos": {
+      "type": "df-community-photos",
+      "settings": {}
+    },
+    "offer_ticker": {
+      "type": "df-offer-ticker",
+      "settings": {}
     }
   },
   "order": [
     "main",
-    "scrolling_benefits",
+    "ugc_slider",
     "pain_block",
-    "image_with_benefits",
     "mechanism",
-    "use_cases",
     "before_after",
+    "image_with_benefits",
+    "use_cases",
     "stats_with_image",
     "results_timeline",
     "usage_steps",
     "product_includes",
     "insta_story",
     "customer_stories",
-    "review_wall",
     "expert_endorsement",
+    "offer_summary",
     "comparison_table",
-    "guarantee",
     "faq_and_text",
-    "offer_summary"
+    "community_photos",
+    "offer_ticker",
+    "scrolling_benefits",
+    "guarantee",
+    "review_wall"
   ]
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CATALOG } from "@/lib/shopify/components/catalog";
+import { CATALOG, componentImageSlots } from "@/lib/shopify/components/catalog";
 import { COMPONENT_ARGUMENTS, componentGenerationContext, pdpCompletionReport } from "./component-generation";
 import { visualFixture } from "./visual-fixtures";
 import { makeVisualRecord, prepareIdentity, prepareIteration, prepareVisualPlan, prepareBindings, prepareVisualReview, recordRef, targetKey, vHash } from "./visual-domain";
@@ -48,7 +48,7 @@ describe("Contexto de cada componente desde el tema y el hook", () => {
       };
       const context = componentGenerationContext(f.state, component);
       expect(context.component.rules.join(" ")).not.toMatch(/nunca redactar|Solo elegir ids|Solo seleccionar ids/);
-      expect(context.instructions.join(" ")).toContain("campos propios");
+      expect(context.instructions.join(" ")).toContain("testimonios reales");
     }
     const report = pdpCompletionReport(f.state);
     for (const component of ["review-slider", "review-wall"]) {
@@ -66,7 +66,7 @@ describe("Contexto de cada componente desde el tema y el hook", () => {
       expect(result.other_arguments).toHaveLength(ids.length - 1);
       expect(JSON.stringify(result.component.schema)).toContain('"properties"');
       expect(result.canonical_reference).toMatchObject({ id: f.reference, content_hash: f.hash });
-      expect(result.component.image_slots).toEqual(CATALOG.find(c => c.id === id)?.imageSlots ?? []);
+      expect(result.component.image_slots).toEqual(componentImageSlots(id));
       expect(parseToolOutput("get_component_generation_context", { ok: true, request_id: f.product, product_id: f.product, revision: 3,
         data: { etag: f.state.etag, dependency_stamp: f.state.dependency_stamp, ...result } }).ok).toBe(true);
     }

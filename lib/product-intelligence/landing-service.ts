@@ -5,7 +5,7 @@ import { pdpBindingSchema } from "./pdp-bindings";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { z } from "zod";
-import { CATALOG, componentById } from "@/lib/shopify/components/catalog";
+import { CATALOG, componentById, componentImageSlots } from "@/lib/shopify/components/catalog";
 import { LISTING_INFO, LISTING_RULES, listingSchema } from "@/lib/copy/listing";
 import { strictSchema } from "@/lib/copy/page-schema";
 import { contentVariants } from "@/lib/copy/variants";
@@ -176,7 +176,7 @@ export function createLandingExecutor(
                     heading: PDP_EMPTY_STATES[id].heading,
                     body: PDP_EMPTY_STATES[id].body,
                   },
-            image_slots: c?.imageSlots ?? [],
+            image_slots: componentImageSlots(id),
             examples: c?.examples.slice(0, 1) ?? [],
           },
           current: row
@@ -257,7 +257,7 @@ export function validateLandingProposal(
   const allowed = new Set(read.image_catalog.map((i) => `${i.source}:${i.id}`));
   for (const entry of entries)
     for (const variant of contentVariants(entry.content)) {
-      const slots = componentById(entry.component)?.imageSlots ?? [];
+      const slots = componentImageSlots(entry.component, variant.content);
       for (const pick of variant.images ?? []) {
         if (
           !slots.some((s) => s.key === pick.slot) ||

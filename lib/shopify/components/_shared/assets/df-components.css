@@ -788,3 +788,10 @@ df-landing-content > [data-df-active] { display: contents; }
   :is(.df-purchase-cta, #es-popup-button)[data-df-es-shine],
   :is(.df-purchase-cta, #es-popup-button)[data-df-es-shine]::after { animation: none !important; }
 }
+
+/* La cinta de beneficios y la de oferta conservan el contenido en modo estático. */
+:root[data-df-motion='off'] .df-scrolling-benefits__viewport { mask-image: none; }
+:root[data-df-motion='off'] .df-scrolling-benefits__track { width: auto; animation: none; }
+:root[data-df-motion='off'] .df-scrolling-benefits__set { flex: 1; flex-wrap: wrap; justify-content: center; }
+:root[data-df-motion='off'] .df-scrolling-benefits__set[aria-hidden='true'],
+:root[data-df-motion='off'] .df-scrolling-benefits [data-df-pause] { display: none; }

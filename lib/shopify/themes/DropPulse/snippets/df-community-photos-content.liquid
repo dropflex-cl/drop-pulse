@@ -1,0 +1,22 @@
+{%- if content.heading != blank -%}
+  {%- capture tiles -%}
+    {%- if variant != blank -%}
+      {%- for index in variant.media_indices.photos -%}
+        {%- assign photo = photos[index] -%}
+        {%- if photo != blank -%}
+          <li>{{ photo | image_url: width: 750 | image_tag: loading: 'lazy', widths: '180, 360, 540, 750' }}</li>
+        {%- endif -%}
+      {%- endfor -%}
+    {%- else -%}
+      {%- for photo in photos limit: 8 -%}
+        <li>{{ photo | image_url: width: 750 | image_tag: loading: 'lazy', widths: '180, 360, 540, 750' }}</li>
+      {%- endfor -%}
+    {%- endif -%}
+  {%- endcapture -%}
+  {%- if tiles != blank -%}
+    <div class="df df-community-photos">
+      <h2 class="df-heading">{{ content.heading | escape }}</h2>
+      <ul class="df-community-photos__grid" role="list">{{ tiles }}</ul>
+    </div>
+  {%- endif -%}
+{%- endif -%}

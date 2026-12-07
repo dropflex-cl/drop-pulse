@@ -9,12 +9,13 @@ import { visualTargetSchema } from "./visual-schemas";
 import { selectMcpBindings } from "./content-decisions";
 import { ensureVisualRenditions } from "./visual-renditions";
 import { ProductApiError } from "@/lib/products/http";
+import { GALLERY_MAX } from "@/lib/page-images/catalog";
 import { pageImageRows } from "@/lib/page-images/store";
 import { contextDatabaseError } from "./repository";
 
 export const imageSelectionInput = z.strictObject({
   expected_revision: z.number().int().nonnegative(), expected_etag: z.string(), expected_dependency_stamp: z.string(),
-  idempotency_key: z.string().uuid(), cover: z.string().uuid().nullable(), gallery: z.array(z.string().uuid()).max(5),
+  idempotency_key: z.string().uuid(), cover: z.string().uuid().nullable(), gallery: z.array(z.string().uuid()).max(GALLERY_MAX),
 });
 /** Decisión manual: un único commit del dominio visual y de sus proyecciones nativas, con historial y CAS. */
 export async function setProductImageSelection(userId: string, productId: string, raw: unknown) {

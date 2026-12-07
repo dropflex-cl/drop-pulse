@@ -29,9 +29,14 @@ export function slotKind(slot: string): SlotKind | null {
 
 /** Tomas de galería que propone el director. */
 export const GALLERY_SHOTS = 5;
-/** La galería de la página: de 4 a 6 elegidas, después de la portada (design-system imagenes.md). */
+/** Nueve posiciones después de la portada. Los productos pueden usar menos imágenes. */
 export const GALLERY_MIN = 4;
-export const GALLERY_MAX = 6;
+export const GALLERY_ROLES = [
+  "Portada y oferta", "Situación inicial", "Señales del problema", "Beneficio principal",
+  "Mecanismo", "Primera demostración", "Segunda demostración", "Prueba social real",
+  "Modo de uso", "Garantía vigente",
+] as const;
+export const GALLERY_MAX = GALLERY_ROLES.length - 1;
 
 /** Imágenes que genera sola «Generar la galería»: la portada y las mínimas de galería. */
 export const AUTO_SHOTS = 1 + GALLERY_MIN;
@@ -104,7 +109,7 @@ export const SHOT_NAMES: Record<ShotType, string> = {
  */
 export const SLOT_RATIO: Record<SlotKind, "1:1" | "3:4"> = { cover: "1:1", gallery: "1:1", benefit: "3:4", gif: "1:1" };
 
-export const SLOT_FORMAT: Record<SlotKind, string> = { cover: "1:1 · imagen", gallery: "1:1 · 4 a 6 imágenes", benefit: "3:4 · imagen", gif: `GIF animado · hasta ${GIF_MAX}` };
+export const SLOT_FORMAT: Record<SlotKind, string> = { cover: "1:1 · imagen", gallery: `1:1 · hasta ${GALLERY_MAX} imágenes`, benefit: "3:4 · imagen", gif: `GIF animado · hasta ${GIF_MAX}` };
 
 /** Topes: protegen la cuenta de Higgsfield del comerciante de un bucle. */
 export const DAILY_RUNS = 10;

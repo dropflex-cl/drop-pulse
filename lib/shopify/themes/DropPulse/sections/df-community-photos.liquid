@@ -1,0 +1,64 @@
+{%- unless product.metafields.dropflex.conversion_supports.value.disabled_components contains 'community-photos' -%}
+  {%- assign content = product.metafields.dropflex.community_photos.value -%}
+  {%- assign photos = product.metafields.dropflex.community_photos_media.value -%}
+  {%- if content != blank and photos != blank -%}
+    {{ 'df-components.css' | asset_url | stylesheet_tag }}
+    <div data-df-pdp-component="community-photos">
+      {%- if content.first.key != blank -%}
+        <df-landing-content data-df-component="df-community-photos">
+          {%- assign default_variant = content | where: 'key', 'default' | first -%}
+          <div data-df-active>{% render 'df-community-photos-content', content: default_variant.content, variant: default_variant, photos: photos %}</div>
+          {%- for variant in content -%}
+            <template data-df-variant="{{ variant.key | escape }}" data-angle="{{ variant.angle_id | escape }}" data-hook="{{ variant.hook_id | escape }}">
+              {% render 'df-community-photos-content', content: variant.content, variant: variant, photos: photos %}
+            </template>
+          {%- endfor -%}
+          <script>window.DropFlexLanding?.mount(document.currentScript.parentElement);</script>
+        </df-landing-content>
+      {%- else -%}
+        {% render 'df-community-photos-content', content: content, photos: photos %}
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+{%- endunless -%}
+
+{% stylesheet %}
+  .df-community-photos {
+    max-width: var(--df-container);
+    margin-inline: auto;
+    padding: var(--df-gutter);
+  }
+
+  .df-community-photos__grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--df-gutter);
+    margin-block: var(--df-gutter) 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .df-community-photos__grid img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 1;
+    object-fit: cover;
+    border-radius: var(--df-radius);
+  }
+
+  @media (min-width: 750px) {
+    .df-community-photos__grid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+{% endstylesheet %}
+
+{% schema %}
+{
+  "name": "DropFlex · Comunidad",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [],
+  "presets": [{ "name": "DropFlex · Comunidad" }]
+}
+{% endschema %}

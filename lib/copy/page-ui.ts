@@ -19,8 +19,8 @@ import { textsOf } from "./page-schema";
 export type ListingSlot = "top" | "afterPrice" | "afterTrust" | "afterButton" | "afterBenefits";
 export const LISTING_SLOTS: Record<string, ListingSlot> = {
   "review-stars": "top",
-  "benefit-usps": "afterPrice",
-  inventory: "afterButton",
+  "benefit-usps": "afterTrust",
+  inventory: "afterTrust",
   "shipping-timeline": "afterTrust",
   "benefit-double-box": "afterTrust",
   "gif-strip": "afterBenefits",

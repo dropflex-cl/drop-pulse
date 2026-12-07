@@ -1,0 +1,26 @@
+{%- doc -%}
+  Galería del ángulo, con el carrusel nativo de la ficha como respaldo.
+  @param {block} block - Bloque de galería de Shopify
+  @param {section} section - Sección de producto
+{%- enddoc -%}
+{%- liquid
+  assign df_product = closest.product | default: product
+  assign variants = df_product.metafields.dropflex.landing_listing.value
+  assign pool = df_product.metafields.dropflex.landing_gallery.value | where: 'id'
+-%}
+{%- if variants.first.key != blank and pool.size > 0 -%}
+  <df-landing-content data-df-component="df-listing-gallery">
+    {%- assign fallback = variants | where: 'key', 'default' | first -%}
+    <div data-df-active>
+      {% render 'product-media-gallery-content', media_presentation: block.settings.media_presentation, block_settings: block.settings, block_id: block.id, block_shopify_attributes: block.shopify_attributes, block: block, section: section, df_media_pool: pool, df_media_indices: fallback.gallery_indices %}
+    </div>
+    {%- for variant in variants -%}
+      <template data-df-variant="{{ variant.key | escape }}" data-angle="{{ variant.angle_id | escape }}" data-hook="{{ variant.hook_id | escape }}">
+        {% render 'product-media-gallery-content', media_presentation: block.settings.media_presentation, block_settings: block.settings, block_id: block.id, block_shopify_attributes: block.shopify_attributes, block: block, section: section, df_media_pool: pool, df_media_indices: variant.gallery_indices %}
+      </template>
+    {%- endfor -%}
+    <script>window.DropFlexLanding?.mount(document.currentScript.parentElement);</script>
+  </df-landing-content>
+{%- else -%}
+  {% render 'product-media-gallery-content', media_presentation: block.settings.media_presentation, block_settings: block.settings, block_id: block.id, block_shopify_attributes: block.shopify_attributes, block: block, section: section %}
+{%- endif -%}

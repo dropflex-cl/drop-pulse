@@ -1,6 +1,7 @@
 {%- doc -%}
   DropFlex · Eventos: la cinta de avisos del evento, justo bajo la barra con cuenta regresiva
-  (layout/theme.liquid). Solo con intensidad media o total (la capa de la cuenta regresiva).
+  (layout/theme.liquid) en plantillas anteriores, o antes de la garantía en la ficha actual.
+  Solo con intensidad media o total (la capa de la cuenta regresiva).
 
   Se desplaza sola, con los colores del acento del evento:
     1. el aviso del evento (o el adaptado al producto, con intensidad total);
@@ -12,6 +13,7 @@
   Movimiento: el mismo de la cinta de beneficios (<df-scrolling-benefits>, sus clases y su JS):
   velocidad constante, botón de pausa (WCAG 2.2.2), pausa con puntero o foco, fuera de pantalla y
   con la pestaña oculta. Con prefers-reduced-motion queda quieta. Con un solo aviso, quieta y centrada.
+  @param {string} [surface] - 'body' añade el contador junto a la cinta
 {%- enddoc -%}
 {%- if request.page_type == 'product' and product != blank -%}
   {%- capture df_i -%}{% render 'df-event-pick', product: product %}{%- endcapture -%}
@@ -82,6 +84,10 @@
         {%- unless is_static -%}
           <script src="{{ 'df-scrolling-benefits.js' | asset_url }}" defer></script>
         {%- endunless -%}
+        {%- if surface == 'body' -%}
+          <div class="df df-offer-ticker df-ev-only">
+            {% render 'df-event-countdown', product: product %}
+        {%- endif -%}
         <df-scrolling-benefits
           class="df df-scrolling-benefits df-scrolling-benefits--hover-pause df-event-ticker df-ev-only{% if is_static %} df-scrolling-benefits--static{% endif %}"
           style="--df-sb-pt: 0px; --df-sb-pb: 0px; --df-sb-gap: 40px; --df-sb-text: 13px; --df-sb-icon: 18px; --df-marquee-duration: {{ estimate }}s;"
@@ -109,6 +115,7 @@
             {%- endunless -%}
           </div>
         </df-scrolling-benefits>
+        {%- if surface == 'body' -%}</div>{%- endif -%}
       {%- endif -%}
     {%- endif -%}
   {%- endif -%}

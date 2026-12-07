@@ -132,6 +132,7 @@ const uploadView = z.strictObject({ url: z.string().url(), token: z.string(), pa
 const operationView = { operation_id: visualUuid, kind: z.enum(["upload", "ingest"]), iteration_id: visualUuid, state: z.enum(["pending", "processing", "succeeded", "failed"]), expires_at: z.string().datetime({ offset: true }),
   result: z.strictObject({ asset_id: visualUuid, file_id: visualUuid, revision: z.number().int().nonnegative() }).nullable(), error: z.string().nullable() };
 const commonVisualOutput = { etag: visualHash, dependency_stamp: visualHash };
+const pdpTemplate = z.strictObject({ body_order: z.array(z.string()), gallery_roles: z.array(z.string()) });
 const pageFields = { total: z.number().int().nonnegative(), next_cursor: z.string().nullable() };
 const visualPage = <T extends z.ZodType>(item: T) => z.strictObject({ items: z.array(item).max(VISUAL_LIMITS.pageSize), ...pageFields });
 export function visualOutputs<E extends z.ZodType>(error: E) {
@@ -141,8 +142,8 @@ export function visualOutputs<E extends z.ZodType>(error: E) {
   const plans = envelope(z.strictObject({ ...commonVisualOutput, current: visualRecordViewSchema.nullable(), shots: visualPage(z.looseObject({ shot_key: z.string(), validity: visualValiditySchema })), identity: visualRecordSchema.nullable(), canonical_reference: canonicalView,
     assets: z.array(visualRecordViewSchema).max(3), items: z.array(z.strictObject({ id: visualUuid, version: z.number().int().positive(), etag: visualHash, name: z.string(), status: z.string() })).max(VISUAL_LIMITS.plans) }));
   return {
-    get_component_generation_context: envelope(z.strictObject({ ...commonVisualOutput, product: z.unknown(), context: z.unknown(), pricing: z.unknown(), policies: z.unknown(), selected_strategy: z.unknown(), primary_direction: z.unknown(), evidence_context: z.unknown(), component: z.unknown(), current: z.unknown(), other_arguments: z.array(z.unknown()), rating_source: z.unknown(), canonical_reference: canonicalView, targets: z.array(z.unknown()), available_images: z.array(z.unknown()), available_reviews: z.array(z.unknown()), media: z.unknown(), instructions: z.array(z.string()) })),
-    get_pdp_completion_report: envelope(z.strictObject({ ...commonVisualOutput, primary_direction: z.unknown(), canonical_reference: canonicalView, components: visualPage(z.unknown()), summary: z.unknown(), limitations: z.array(z.string()) })),
+    get_component_generation_context: envelope(z.strictObject({ ...commonVisualOutput, template: pdpTemplate, product: z.unknown(), context: z.unknown(), pricing: z.unknown(), policies: z.unknown(), selected_strategy: z.unknown(), primary_direction: z.unknown(), evidence_context: z.unknown(), component: z.unknown(), current: z.unknown(), other_arguments: z.array(z.unknown()), rating_source: z.unknown(), canonical_reference: canonicalView, targets: z.array(z.unknown()), available_images: z.array(z.unknown()), available_reviews: z.array(z.unknown()), media: z.unknown(), instructions: z.array(z.string()) })),
+    get_pdp_completion_report: envelope(z.strictObject({ ...commonVisualOutput, template: pdpTemplate, primary_direction: z.unknown(), canonical_reference: canonicalView, components: visualPage(z.unknown()), summary: z.unknown(), limitations: z.array(z.string()) })),
     record_visual_transfer_event: envelope(z.strictObject({ event_id: visualUuid, recorded: z.boolean() })),
     get_visual_transfer_history: envelope(z.strictObject({ events: z.array(visualTransferEventSchema.extend({ reported_by: z.enum(["widget", "server"]), created_at: z.string() })).max(50) })),
     get_visual_reference_image: envelope(z.strictObject({ ...commonVisualOutput, canonical_reference: canonicalView.unwrap(),

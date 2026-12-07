@@ -329,6 +329,7 @@
         "product-includes",
         "insta-story",
         "customer-stories",
+        "community-photos",
         "review-wall",
         "expert-endorsement",
         "comparison-table",
@@ -580,10 +581,10 @@
               "maximum": 7
             },
             "max_support_sections": {
-              "default": 26,
+              "default": 27,
               "type": "integer",
               "minimum": 0,
-              "maximum": 26
+              "maximum": 27
             },
             "copy_density": {
               "default": "low",
@@ -639,7 +640,7 @@
         },
         "sections": {
           "minItems": 1,
-          "maxItems": 27,
+          "maxItems": 28,
           "type": "array",
           "items": {
             "$ref": "#/$defs/__schema7"

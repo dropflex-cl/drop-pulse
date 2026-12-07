@@ -1,3 +1,4 @@
+import { effectivePage } from "@/lib/products/effective-page";
 import { describe, expect, it } from "vitest";
 import { CATALOG } from "@/lib/shopify/components/catalog";
 import {
@@ -251,5 +252,32 @@ describe("videos UGC por variante", () => {
     expect(mapped.set.find((m)=>m.key==="ugc_slider")!.value).not.toContain("script_ids");
     expect(JSON.parse(mapped.set.find((m)=>m.key==="ugc_videos_variants")!.value)).toEqual(["gid://shopify/Video/1","gid://shopify/Video/2"]);
     expect(JSON.parse(mapped.set.find((m)=>m.key==="ugc_videos")!.value)).toEqual(["gid://shopify/Video/1"]);
+  });
+});
+
+it("publica galería y comunidad en el orden específico del hook", () => {
+  const community = "community-photos";
+  const primary = { key: "default", angle_id: null, hook_id: null, content: LISTING };
+  const hook = { key: "desk-hook", angle_id: "desk", hook_id: "hook", content: LISTING };
+  const a = { key: "a", alt: "Portada" };
+  const b = { key: "b", alt: "Uso real" };
+  const payload = input({
+    listingVariants: [primary, hook],
+    listingGalleries: { default: [a, b], "desk-hook": [b, a] },
+    components: [{
+      id: community,
+      content: [{ ...primary, content: { heading: "Fotos de la comunidad" } }, { ...hook, content: { heading: "En sus escritorios" } }],
+      images: { photos: ["a"] },
+      variantImages: [{ key: hook.key, images: { photos: ["b", "a"] } }],
+    }],
+  });
+  const { set } = productMetafields(payload, new Map([["a", "gid://shopify/MediaImage/1"], ["b", "gid://shopify/MediaImage/2"]]));
+  const value = (key: string) => JSON.parse(set.find(field => field.key === key)!.value);
+  expect(value("landing_gallery")).toEqual(["gid://shopify/MediaImage/1", "gid://shopify/MediaImage/2"]);
+  expect(value("landing_listing")[1]).toMatchObject({ key: hook.key, gallery_indices: [1, 0] });
+  expect(value("community_photos")[1]).toMatchObject({ key: hook.key, media_indices: { photos: [1, 0] } });
+  expect(effectivePage(payload, { angle_id: "desk", hook_id: "hook" })).toMatchObject({
+    gallery: [b, a],
+    components: [{ id: community, content: { heading: "En sus escritorios" }, images: { photos: ["b", "a"] } }],
   });
 });

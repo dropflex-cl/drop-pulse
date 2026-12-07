@@ -1,0 +1,345 @@
+{
+  "sections": {
+    "main": {
+      "type": "product-information",
+      "blocks": {
+        "media-gallery": {
+          "type": "_product-media-gallery",
+          "static": true,
+          "settings": {},
+          "blocks": {}
+        },
+        "product-details": {
+          "type": "_product-details",
+          "static": true,
+          "settings": {
+            "width": "fill",
+            "width_mobile": "fill",
+            "height": "fit",
+            "details_position": "flex-start",
+            "gap": 12,
+            "sticky_details_desktop": false,
+            "background_media": "none",
+            "border": "none",
+            "padding-block-start": 0,
+            "padding-block-end": 0,
+            "padding-inline-start": 0,
+            "padding-inline-end": 0
+          },
+          "blocks": {
+            "social_proof": {
+              "type": "df-social-proof",
+              "settings": {}
+            },
+            "stars_row": {
+              "type": "group",
+              "settings": {
+                "content_direction": "row",
+                "vertical_on_mobile": true,
+                "horizontal_alignment": "flex-start",
+                "vertical_alignment": "center",
+                "gap": 8,
+                "width": "fill",
+                "width_mobile": "fill",
+                "height": "fit"
+              },
+              "blocks": {
+                "hype_badge": {
+                  "type": "df-hype-badge",
+                  "disabled": true,
+                  "settings": {
+                    "margin_top": 0,
+                    "margin_bottom": 0
+                  }
+                },
+                "event_badges": {
+                  "type": "df-event-badges",
+                  "settings": {}
+                },
+                "social_badge": {
+                  "type": "df-social-badge",
+                  "settings": {
+                    "margin_top": 4
+                  }
+                }
+              },
+              "block_order": [
+                "event_badges",
+                "hype_badge",
+                "social_badge"
+              ]
+            },
+            "title": {
+              "type": "df-title",
+              "settings": {}
+            },
+            "subtitle": {
+              "type": "df-subtitle",
+              "settings": {}
+            },
+            "divider": {
+              "type": "_divider",
+              "settings": {
+                "thickness": 1,
+                "divider_color": "#e4e6eb",
+                "width_percent": 100,
+                "padding-block-start": 4,
+                "padding-block-end": 4
+              }
+            },
+            "price": {
+              "type": "df-price",
+              "settings": {}
+            },
+            "benefit_usps": {
+              "type": "df-benefit-usps",
+              "settings": {
+                "icon_color": "accent"
+              }
+            },
+            "inventory": {
+              "type": "df-inventory",
+              "settings": {
+                "show_when_untracked": true
+              }
+            },
+            "pack_offers": {
+              "type": "df-pack-offers",
+              "settings": {
+                "margin_top": 8
+              }
+            },
+            "buy_buttons": {
+              "type": "buy-buttons",
+              "settings": {},
+              "blocks": {
+                "quantity": {
+                  "type": "quantity",
+                  "static": true,
+                  "settings": {},
+                  "blocks": {}
+                },
+                "add-to-cart": {
+                  "type": "add-to-cart",
+                  "static": true,
+                  "settings": {},
+                  "blocks": {}
+                },
+                "accelerated-checkout": {
+                  "type": "accelerated-checkout",
+                  "static": true,
+                  "settings": {},
+                  "blocks": {}
+                }
+              },
+              "block_order": []
+            },
+            "purchase_confidence": {
+              "type": "df-purchase-confidence",
+              "settings": {}
+            },
+            "payment_icons": {
+              "type": "payment-icons",
+              "settings": {
+                "horizontal_alignment": "center"
+              }
+            },
+            "shipping_timeline": {
+              "type": "df-shipping-timeline",
+              "settings": {}
+            },
+            "benefit_double_box": {
+              "type": "df-benefit-double-box",
+              "settings": {}
+            },
+            "gif_strip": {
+              "type": "df-gif-strip",
+              "settings": {}
+            },
+            "review_slider": {
+              "type": "df-review-slider",
+              "settings": {}
+            },
+            "ugc_slider": {
+              "type": "df-ugc-slider",
+              "settings": {}
+            },
+            "details_accordion": {
+              "type": "accordion",
+              "settings": {
+                "dividers": true,
+                "divider_color": "#e4e6eb"
+              },
+              "blocks": {
+                "row_description": {
+                  "type": "_accordion-row",
+                  "settings": {
+                    "heading": "Descripción",
+                    "open_by_default": false
+                  },
+                  "blocks": {
+                    "description": {
+                      "type": "product-description",
+                      "settings": {}
+                    }
+                  },
+                  "block_order": [
+                    "description"
+                  ]
+                }
+              },
+              "block_order": [
+                "row_description"
+              ]
+            },
+            "google_rating": {
+              "type": "df-google-rating",
+              "settings": {}
+            },
+            "review_stars": {
+              "type": "df-review-stars",
+              "disabled": true,
+              "settings": {
+                "compact": true,
+                "star_size": 16,
+                "text_size": 12,
+                "margin_top": 0,
+                "margin_bottom": 0
+              }
+            },
+            "gallery_benefits": {
+              "type": "df-gallery-benefits",
+              "settings": {}
+            }
+          },
+          "block_order": [
+            "google_rating",
+            "review_stars",
+            "title",
+            "price",
+            "subtitle",
+            "pack_offers",
+            "benefit_usps",
+            "buy_buttons",
+            "purchase_confidence",
+            "shipping_timeline",
+            "benefit_double_box",
+            "inventory",
+            "payment_icons",
+            "divider",
+            "gallery_benefits",
+            "stars_row",
+            "gif_strip",
+            "social_proof",
+            "review_slider",
+            "ugc_slider",
+            "details_accordion"
+          ]
+        }
+      },
+      "settings": {
+        "content_width": "content-center-aligned",
+        "desktop_media_position": "left",
+        "equal_columns": true,
+        "limit_details_width": false,
+        "gap": 48,
+        "enable_sticky_add_to_cart": true,
+        "padding-block-start": 32,
+        "padding-block-end": 32
+      }
+    },
+    "pain_block": {
+      "type": "df-pain-block",
+      "settings": {}
+    },
+    "stats_with_image": {
+      "type": "df-stats-with-image",
+      "settings": {}
+    },
+    "scrolling_benefits": {
+      "type": "df-scrolling-benefits",
+      "settings": {}
+    },
+    "image_with_benefits": {
+      "type": "df-image-with-benefits",
+      "settings": {}
+    },
+    "insta_story": {
+      "type": "df-insta-story",
+      "settings": {}
+    },
+    "review_wall": {
+      "type": "df-review-wall",
+      "settings": {}
+    },
+    "comparison_table": {
+      "type": "df-comparison-table",
+      "settings": {}
+    },
+    "faq_and_text": {
+      "type": "df-faq-and-text",
+      "settings": {}
+    },
+    "product_includes": {
+      "type": "df-product-includes",
+      "settings": {}
+    },
+    "usage_steps": {
+      "type": "df-usage-steps",
+      "settings": {}
+    },
+    "use_cases": {
+      "type": "df-use-cases",
+      "settings": {}
+    },
+    "before_after": {
+      "type": "df-before-after",
+      "settings": {}
+    },
+    "results_timeline": {
+      "type": "df-results-timeline",
+      "settings": {}
+    },
+    "customer_stories": {
+      "type": "df-customer-stories",
+      "settings": {}
+    },
+    "expert_endorsement": {
+      "type": "df-expert-endorsement",
+      "settings": {}
+    },
+    "mechanism": {
+      "type": "df-mechanism",
+      "settings": {}
+    },
+    "guarantee": {
+      "type": "df-guarantee",
+      "settings": {}
+    },
+    "offer_summary": {
+      "type": "df-offer-summary",
+      "settings": {}
+    }
+  },
+  "order": [
+    "main",
+    "scrolling_benefits",
+    "pain_block",
+    "image_with_benefits",
+    "mechanism",
+    "use_cases",
+    "before_after",
+    "stats_with_image",
+    "results_timeline",
+    "usage_steps",
+    "product_includes",
+    "insta_story",
+    "customer_stories",
+    "review_wall",
+    "expert_endorsement",
+    "comparison_table",
+    "guarantee",
+    "faq_and_text",
+    "offer_summary"
+  ]
+}

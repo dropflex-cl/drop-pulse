@@ -15,12 +15,15 @@ import {
   withPdpDispatchTicket,
   withPdpOfferFirst,
   withPdpReviewOrder,
+  withPdpProductTemplate,
 } from "./kit";
+
+const priorTemplate = readFileSync(new URL("./fixtures/product-before-template.json", import.meta.url), "utf8");
 
 describe("kit del tema", () => {
   it("migra el default de precio materializado por Shopify una vez y conserva tamaños personalizados", () => {
     for (const size of [28, 32, 40]) {
-      const data = JSON.parse(readFileSync(join(KIT_DIR, "templates/product.json"), "utf8"));
+      const data = JSON.parse(priorTemplate);
       const details = data.sections.main.blocks["product-details"];
       details.blocks.price.settings.price_size = size;
       expect(withPdpOfferFirst(JSON.stringify(data))).toBeNull();
@@ -38,7 +41,7 @@ describe("kit del tema", () => {
     }
   });
   it("lleva la oferta antes del ticket sin perder ajustes, apagados, omisiones ni bloques propios", () => {
-    const data = JSON.parse(readFileSync(join(KIT_DIR, "templates/product.json"), "utf8"));
+    const data = JSON.parse(priorTemplate);
     expect(withPdpOfferFirst(JSON.stringify(data))).toBeNull();
     const details = data.sections.main.blocks["product-details"];
     details.block_order = details.block_order.filter((id: string) => !["shipping_timeline", "benefit_double_box", "purchase_confidence", "gallery_benefits"].includes(id));
@@ -66,7 +69,7 @@ describe("kit del tema", () => {
 
   it("no recupera una confianza omitida ni pierde otro bloque con el mismo identificador", () => {
     for (const omitted of [true, false]) {
-      const data = JSON.parse(readFileSync(join(KIT_DIR, "templates/product.json"), "utf8"));
+      const data = JSON.parse(priorTemplate);
       const details = data.sections.main.blocks["product-details"];
       details.block_order = details.block_order.filter((id: string) => !["purchase_confidence", "shipping_timeline", "benefit_double_box"].includes(id));
       details.block_order.splice(details.block_order.indexOf("buy_buttons"), 0, "shipping_timeline", "benefit_double_box");
@@ -84,7 +87,7 @@ describe("kit del tema", () => {
   });
 
   it("lleva ticket y COD al botón desde el orden anterior sin alterar ajustes ni órdenes personalizados", () => {
-    const data = JSON.parse(readFileSync(join(KIT_DIR, "templates/product.json"), "utf8"));
+    const data = JSON.parse(priorTemplate);
     const details = data.sections.main.blocks["product-details"];
     expect(withPdpDispatchTicket(JSON.stringify(data))).toBeNull();
     const previous = details.block_order.filter((id: string) => !["shipping_timeline", "benefit_double_box"].includes(id));
@@ -301,7 +304,7 @@ describe("app embeds", () => {
 });
 
 describe("actualizar una PDP personalizada", () => {
-  const kit = readFileSync(join(KIT_DIR, "templates/product.json"), "utf8");
+  const kit = priorTemplate;
   it.each([true, false])("pone opiniones antes del slider conservando ajustes y bloques (UGC: %s)", videos => {
     const remote = JSON.parse(kit);
     const details = remote.sections.main.blocks["product-details"];
@@ -489,7 +492,33 @@ describe("actualizar una PDP personalizada", () => {
         (s) => (s as { type: string }).type === "df-guarantee",
       ),
     ).toHaveLength(1);
-    expect(Object.keys(result.sections)).toHaveLength(12);
+    expect(Object.keys(result.sections)).toHaveLength(14);
     expect(withPdpSections(JSON.stringify(result), kit)).toBeNull();
+  });
+});
+
+describe("migración a la nueva ficha", () => {
+  const current = readFileSync(join(KIT_DIR, "templates/product.json"), "utf8");
+
+  it("mueve los videos y conserva sus opciones, los ajustes y las secciones apagadas", () => {
+    const remote = JSON.parse(priorTemplate);
+    const details = remote.sections.main.blocks["product-details"];
+    details.blocks.ugc_slider.settings.heading = "Videos de la tienda";
+    details.blocks.ugc_slider.disabled = true;
+    details.blocks.price.settings.price_size = 42;
+    remote.sections.mechanism.disabled = true;
+    const migrated = JSON.parse(withPdpProductTemplate(JSON.stringify(remote), current)!);
+    expect(migrated.order).toEqual(JSON.parse(current).order);
+    expect(migrated.sections.ugc_slider.disabled).toBe(true);
+    expect(migrated.sections.ugc_slider.blocks["video-proof"].settings.heading).toBe("Videos de la tienda");
+    expect(migrated.sections.main.blocks["product-details"].blocks.price.settings.price_size).toBe(42);
+    expect(migrated.sections.mechanism).toEqual(remote.sections.mechanism);
+    expect(withPdpProductTemplate(JSON.stringify(migrated), current)).toBeNull();
+  });
+
+  it("mantiene intacto el orden personalizado", () => {
+    const remote = JSON.parse(priorTemplate);
+    remote.order.reverse();
+    expect(withPdpProductTemplate(JSON.stringify(remote), current)).toBeNull();
   });
 });

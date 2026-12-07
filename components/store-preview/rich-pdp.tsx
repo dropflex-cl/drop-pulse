@@ -182,6 +182,9 @@ export function RichPdpPreview({
             </label>
           </div>
           <p className="df-text df-rich__note">{content.body}</p>
+          {facts.inventory?.available !== false ? <a className="df-rich__cta df-press" href="#df-product-purchase" data-df-purchase-link="">
+            Ver opciones de compra<DfIcon name="arrow-right" />
+          </a> : null}
         </>
       ) : null}
       {component === "results-timeline" ? (

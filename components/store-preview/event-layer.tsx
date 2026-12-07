@@ -141,7 +141,6 @@ export function EventLayerPreview({ look, layers, countdown, clock = null, early
       {look && layers.countdown ? (
         <>
           <ClockBar look={look} decor={decor} clock={clock} early={early} saving={percent > 0 ? `Ahorra ${percent} %` : null} />
-          {ticker.length ? <Ticker items={ticker} /> : null}
         </>
       ) : look ? (
         <aside className="df df-event-bar">
@@ -187,6 +186,12 @@ export function EventLayerPreview({ look, layers, countdown, clock = null, early
         <div className="grid h-12 place-items-center rounded-(--df-radius) bg-(--df-accent) text-small font-semibold text-(--df-on-accent)">Comprar ahora</div>
       </div>
       {christmas ? <span className="df-event-christmas-snow df-event-christmas-snow--preview" aria-hidden="true" /> : null}
+      {look && layers.countdown && ticker.length ? <div className="df df-offer-ticker">
+        {countdown ? <p className={`df-event-countdown df-event-countdown--${countdown.phase}`}>
+          <span>{countdown.label}</span><span className="df-event-countdown__time">{countdown.time}</span>
+        </p> : null}
+        <Ticker items={ticker} />
+      </div> : null}
     </div>
   );
 }

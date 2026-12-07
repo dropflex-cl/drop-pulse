@@ -65,7 +65,7 @@ async function liquidMarkup(id: string, content: unknown, f: StoreFacts, images:
     values[spec.key] = spec.type === "file_reference" ? files[0] : files;
   }
   const variant = { id: 1, price: f.price * 100, compare_at_price: (f.compareAt ?? 0) * 100, available: f.inventory?.available ?? true, inventory_quantity: f.inventory?.quantity ?? 100, inventory_management: f.inventory?.management ?? "shopify", inventory_policy: f.inventory?.policy ?? "deny" };
-  const product = { id: 1, title: f.productName, url: "/products/example", images: (f.productImages ?? []).map(media), featured_image: f.productImage ? media(f.productImage) : null, variants: [variant], selected_or_first_available_variant: variant,
+  const product = { id: 1, available: variant.available, title: f.productName, url: "/products/example", images: (f.productImages ?? []).map(media), featured_image: f.productImage ? media(f.productImage) : null, variants: [variant], selected_or_first_available_variant: variant,
     metafields: { dropflex: Object.fromEntries(Object.entries(values).map(([k, value]) => [k, { value }])) } };
   const shop = { name: "Nuestra tienda", refund_policy: { url: f.policyLinks?.refund }, shipping_policy: { url: f.policyLinks?.shipping }, metafields: { dropflex: {
     policies: { value: { ...f.policies, free_shipping_threshold: f.policies.threshold ?? 0 } },
@@ -74,7 +74,8 @@ async function liquidMarkup(id: string, content: unknown, f: StoreFacts, images:
   // Estos objetos son globales de Shopify y siguen disponibles en los render aislados.
   engine.options.globals = { product, shop, closest: { product }, request: { page_type: "product", locale: { iso_code: "es" } } };
   const s = settingsOf(id);
-  const context = { product, shop, content, section: { id: "audit", index: 3, settings: s, blocks: [] }, block: { settings: s } };
+  const context = { product, shop, content, photos: values.community_photos_media, section: { id: "audit", index: 3, settings: s, blocks: [] }, block: { settings: s } };
+  if (id === "community-photos") return engine.renderFile("df-community-photos-content", context);
   if ((content as { state?: string })?.state === "empty" && id !== "shipping-timeline")
     return engine.renderFile("df-component-empty", { ...context, component: id });
   const html = await engine.renderFile(id === "price" ? "df-price" : id === "social-proof" ? "df-social-proof" : `df-${id}-content`, context);

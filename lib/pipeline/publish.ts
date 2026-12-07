@@ -44,6 +44,7 @@ import { missingPublishScopes } from "@/lib/integrations/shopify/oauth";
 import {
   COVER,
   GALLERY,
+  GALLERY_ROLES,
   GIFS,
   slotKind,
 } from "@/lib/page-images/catalog";
@@ -229,9 +230,9 @@ export async function preparePublish(
     .filter((p) => p.slot === GALLERY)
     .sort((a, b) => (a.position ?? 0) - (b.position ?? 0));
   const benefits = chosen.filter((p) => slotKind(p.slot) === "benefit");
-  if (!cover || !pageSource(cover, name)) missing.push("Elige una portada disponible en Imágenes.");
 
   const galleryImages = [cover, ...gallery, ...benefits]
+    .slice(0, GALLERY_ROLES.length)
     .filter((p): p is NonNullable<typeof p> => Boolean(p))
     .map((p, i) => pageSource(p, i === 0 ? name : `${name}, imagen ${i + 1}`))
     .filter((s): s is SourceImage => Boolean(s));
@@ -248,6 +249,35 @@ export async function preparePublish(
       ? pageSource(p, name)
       : null;
   };
+  const listingGalleries: NonNullable<PublishInput["listingGalleries"]> = {};
+  if (listingRow) for (const variant of contentVariants(listingContent)) {
+    const picks = variant.images ?? (variant.key === "default" ? listingRow.images : []) ?? [];
+    if (!picks.length) continue;
+    const forSlot = (slot: string) => picks
+      .filter(pick => pick.slot === slot)
+      .sort((a, b) => (a.position ?? 0) - (b.position ?? 0))
+      .flatMap(pick => {
+        const source = resolvePick(pick);
+        if (!source) {
+          componentMissing.push({ component: LISTING, variant: variant.key, message: "Una imagen de la galería de la ficha ya no está disponible." });
+          return [];
+        }
+        images.push(source);
+        return [source];
+      });
+    const coverOverride = forSlot(COVER);
+    const galleryOverride = forSlot(GALLERY);
+    const ordered = [coverOverride[0] ?? (cover ? pageSource(cover, name) : null), ...(galleryOverride.length ? galleryOverride : galleryImages.slice(1, GALLERY_ROLES.length))];
+    const seen = new Set<string>();
+    listingGalleries[variant.key] = ordered.flatMap(image => {
+      if (!image || seen.has(image.key)) return [];
+      seen.add(image.key);
+      return [{ key: image.key, alt: image.alt }];
+    });
+  }
+  const defaultCover = (contentVariants(listingContent).find(variant => variant.key === "default")?.images ?? listingRow?.images ?? []).find(pick => pick.slot === COVER);
+  const hasCover = (cover && pageSource(cover, name)) || (defaultCover && resolvePick(defaultCover));
+  if (!hasCover) missing.push("Elige una portada disponible en Imágenes o en la ficha predeterminada.");
   // Los GIF de Imágenes, en su orden: el GIF N lleva el texto N de gif-strip.
   const gifs = chosen
     .filter((p) => p.slot === GIFS)
@@ -396,13 +426,15 @@ export async function preparePublish(
       seo_title: "",
       seo_description: "",
     },
-    ...(isVariants(listingContent) ? { listingVariants: listingContent } : {}),
+    ...(isVariants(listingContent) || Object.keys(listingGalleries).length
+      ? { listingVariants: contentVariants(listingContent), listingGalleries }
+      : {}),
     components,
     disabledConversionComponents: CATALOG.filter(c => !components.some(r => r.id === c.id)).map(c => c.id),
     reviews: publishReviews,
     packs,
     accent: row.page_accent_color,
-    gallery: galleryImages.map((g) => ({ key: g.key, alt: g.alt })),
+    gallery: !cover && listingGalleries.default?.length ? listingGalleries.default : galleryImages.map((g) => ({ key: g.key, alt: g.alt })),
   };
   input.experienceManifest = await prepareExperienceManifest(userId, productId, input, missing);
   const used = input.experienceManifest?.experiences.flatMap(e => e.sections);
@@ -417,10 +449,10 @@ export async function preparePublish(
     if (!(error instanceof ProductIntelligenceError) || !["VALIDATION_ERROR", "INVALID_REFERENCE"].includes(error.code)) throw error;
     missing.push("Un video ya no está disponible para esta página. Elige otro en Página del producto.");
   }
-  const keys = new Set([...input.gallery.map(g => g.key), ...input.reviews.flatMap(r => r.photos), ...input.components.flatMap(c => c.variantImages ? c.variantImages.filter(v => uses(c.id, v.key)).flatMap(v => Object.values(v.images).flat()) : Object.values(c.images).flat())]);
+  const keys = new Set([...input.gallery.map(g => g.key), ...Object.values(input.listingGalleries ?? {}).flatMap(gallery => gallery.map(g => g.key)), ...input.reviews.flatMap(r => r.photos), ...input.components.flatMap(c => c.variantImages ? c.variantImages.filter(v => uses(c.id, v.key)).flatMap(v => Object.values(v.images).flat()) : Object.values(c.images).flat())]);
   const usedPageIds = new Set([cover, ...gallery, ...benefits].flatMap(p => p ? [p.id] : []));
   if (input.components.some(c => c.id === "gif-strip")) for (const p of chosen.filter(p => p.slot === GIFS)) usedPageIds.add(p.id);
-  for (const r of rows.filter(r => input.components.some(c => c.id === r.component))) {
+  for (const r of rows.filter(r => r === listingRow || input.components.some(c => c.id === r.component))) {
     for (const v of contentVariants(currentContent(r)).filter(v => uses(r.component, v.key))) {
       for (const pick of v.images ?? r.images ?? []) if (pick.source === "page_image") usedPageIds.add(pick.id);
     }

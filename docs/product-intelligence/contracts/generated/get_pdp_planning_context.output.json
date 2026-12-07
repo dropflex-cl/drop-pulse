@@ -166,7 +166,7 @@
             },
             "landing": {},
             "catalog": {
-              "maxItems": 27,
+              "maxItems": 28,
               "type": "array",
               "items": {
                 "$ref": "#/$defs/__schema4"
@@ -304,6 +304,7 @@
             "product-includes",
             "insta-story",
             "customer-stories",
+            "community-photos",
             "review-wall",
             "expert-endorsement",
             "comparison-table",

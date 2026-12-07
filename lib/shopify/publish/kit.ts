@@ -87,7 +87,7 @@ export function readKit(dir = KIT_DIR): Kit {
   // Esta transición también debe ofrecer Actualizar tema cuando el código ya está al día.
   const kit = {
     files,
-    version: md5(Buffer.from(`${code}\npdp-intro:1\npdp-review-order:1\npdp-purchase-hierarchy:1\npdp-dispatch-ticket:1\npdp-offer-first:2`)).slice(0, 10),
+    version: md5(Buffer.from(`${code}\npdp-intro:1\npdp-review-order:1\npdp-purchase-hierarchy:1\npdp-dispatch-ticket:1\npdp-offer-first:2\npdp-product-template:1`)).slice(0, 10),
   };
   if (dir === KIT_DIR) memo = kit;
   return kit;
@@ -575,6 +575,8 @@ export function withPdpSections(
     )
       return null;
     const newTypes = new Set([
+      "df-community-photos",
+      "df-offer-ticker",
       "df-product-includes",
       "df-usage-steps",
       "df-use-cases",
@@ -623,4 +625,58 @@ export function withPdpSections(
     if (error instanceof SyntaxError) return null;
     throw error;
   }
+}
+
+const priorPdpSections = [
+  "main", "scrolling_benefits", "pain_block", "image_with_benefits", "mechanism",
+  "use_cases", "before_after", "stats_with_image", "results_timeline", "usage_steps",
+  "product_includes", "insta_story", "customer_stories", "review_wall", "expert_endorsement",
+  "comparison_table", "guarantee", "faq_and_text", "offer_summary",
+];
+const priorPdpBlocks = [
+  "google_rating", "review_stars", "title", "price", "subtitle", "pack_offers", "benefit_usps",
+  "buy_buttons", "purchase_confidence", "shipping_timeline", "benefit_double_box", "inventory",
+  "payment_icons", "divider", "gallery_benefits", "stars_row", "gif_strip", "social_proof",
+  "review_slider", "ugc_slider", "details_accordion",
+];
+
+/** Las composiciones personalizadas mantienen su estructura y sus bloques Liquid compatibles. */
+export function withPdpProductTemplate(remote: string, kitTemplate: string): string | null {
+  let data, kit;
+  try {
+    data = parseThemeJson(remote);
+    kit = parseThemeJson(kitTemplate);
+  } catch (error) {
+    if (error instanceof SyntaxError) return null;
+    throw error;
+  }
+  const matches = (current: string[] | undefined, previous: string[]) =>
+    JSON.stringify(current) === JSON.stringify(previous);
+  const details = data?.sections?.main?.blocks?.["product-details"];
+  const defaults = kit?.sections?.main?.blocks?.["product-details"];
+  if (
+    !matches(data?.order, priorPdpSections) ||
+    !matches(details?.block_order, priorPdpBlocks) ||
+    !defaults?.block_order || !kit.sections?.ugc_slider ||
+    data.sections.main.type !== "product-information" ||
+    details.type !== "_product-details" ||
+    details.blocks?.ugc_slider?.type !== "df-ugc-slider"
+  ) return null;
+
+  for (const id of ["community_photos", "offer_ticker", "ugc_slider"]) {
+    if (Object.hasOwn(data.sections, id)) return null;
+  }
+
+  const video = details.blocks.ugc_slider;
+  data.sections.ugc_slider = video.disabled
+    ? { ...kit.sections.ugc_slider, disabled: true }
+    : structuredClone(kit.sections.ugc_slider);
+  data.sections.ugc_slider.blocks["video-proof"] = { ...video, static: true };
+  delete data.sections.ugc_slider.blocks["video-proof"].disabled;
+  delete details.blocks.ugc_slider;
+  details.block_order = [...defaults.block_order];
+  data.sections.community_photos = kit.sections.community_photos;
+  data.sections.offer_ticker = kit.sections.offer_ticker;
+  data.order = [...kit.order];
+  return JSON.stringify(data);
 }

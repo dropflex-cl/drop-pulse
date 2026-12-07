@@ -26,6 +26,7 @@ export interface CatalogPreviewEntry {
 const SECTION_GROUP: Record<string, CatalogPreviewEntry["group"]> = {
   "before-after": "demonstration", "insta-story": "demonstration",
   "stats-with-image": "social-proof", "customer-stories": "social-proof",
+  "ugc-slider": "social-proof", "community-photos": "social-proof",
   "review-wall": "social-proof", "expert-endorsement": "social-proof",
   "comparison-table": "closing", guarantee: "closing",
   "faq-and-text": "closing", "offer-summary": "closing",

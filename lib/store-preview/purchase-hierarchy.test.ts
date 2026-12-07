@@ -12,7 +12,7 @@ describe("oferta antes del despacho", () => {
   it("representa la misma composición en template y React", () => {
     const template = JSON.parse(readFileSync("lib/shopify/themes/DropPulse/templates/product.json", "utf8"));
     const order: string[] = template.sections.main.blocks["product-details"].block_order;
-    const positions = ["title", "price", "subtitle", "buy_buttons", "purchase_confidence", "shipping_timeline", "benefit_double_box", "inventory"].map(id => order.indexOf(id));
+    const positions = ["title", "subtitle", "gallery_benefits", "price", "pack_offers", "buy_buttons", "payment_icons", "purchase_confidence", "inventory", "shipping_timeline", "benefit_double_box"].map(id => order.indexOf(id));
     expect(positions.every((position, index) => position >= 0 && (!index || position > positions[index - 1]))).toBe(true);
     expect(LISTING_SLOTS["shipping-timeline"]).toBe("afterTrust");
     expect(LISTING_SLOTS["benefit-double-box"]).toBe("afterTrust");

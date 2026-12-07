@@ -2,7 +2,7 @@ import "server-only";
 import { carouselContentSchema } from "@/lib/ads/carousel";
 import { z } from "zod";
 import sharp from "sharp";
-import { GALLERY_MAX, slotKind } from "@/lib/page-images/catalog";
+import { GALLERY_MAX, GALLERY_ROLES, slotKind } from "@/lib/page-images/catalog";
 import { imagesForGeneration } from "@/lib/products/store";
 import { componentLandingSchema } from "./component-generation";
 import { contentVariants } from "@/lib/copy/variants";
@@ -75,14 +75,14 @@ export async function hydrateVisualState(raw: unknown, principal: Principal, pro
     for (const section of p.payload.sections) add("persuasion_section", `${p.id}:${section.section_key}`, { section, claims: p.payload.claims.filter(c => section.claim_keys.includes(c.key)), beliefs: p.payload.beliefs.filter(b => section.belief_keys.includes(b.key)) }, p.payload.status === "archived");
   }
   const addTarget = (target: VisualTarget, value: unknown) => { const key = targetKey(target), etag = vHash(semantic(value)); targets.push({ key, etag, value: { target, detail: semantic(value) } }); live[`content_variant:${key}`] = { hash: etag, value, blocked: false }; };
-  addTarget({ type: "gallery_shot", slot: "cover", shot_key: "general", position: null }, { slot: "cover", ratio: "1:1" });
-  for (let position = 1; position <= GALLERY_MAX; position++) addTarget({ type: "gallery_shot", slot: "gallery", shot_key: "general", position }, { slot: "gallery", position, ratio: "1:1" });
+  addTarget({ type: "gallery_shot", slot: "cover", shot_key: "general", position: null }, { slot: "cover", ratio: "1:1", editorial_role: GALLERY_ROLES[0] });
+  for (let position = 1; position <= GALLERY_MAX; position++) addTarget({ type: "gallery_shot", slot: "gallery", shot_key: "general", position }, { slot: "gallery", position, ratio: "1:1", editorial_role: GALLERY_ROLES[position] });
   for (const shot of src.gallery_shots.filter(s => slotKind(String(s.slot)) === "benefit")) addTarget({ type: "gallery_shot", slot: String(shot.slot), shot_key: "general", position: null }, { slot: shot.slot, ratio: "3:4", shot: shot.payload });
   for (const content of src.pdp.landing.rows) {
     const native = componentCapabilityCatalog().find(c => c.component === content.component);
     for (const variant of contentVariants(content.content ?? content.proposal)) for (const slot of native?.image_slots ?? []) {
       for (let position = 1; position <= slot.max; position++) addTarget({ type: "landing_component", component: content.component, content_variant_key: variant.key, slot: slot.key, position },
-        { variant: { ...variant, images: undefined }, slot, position });
+        { variant: { ...variant, images: undefined }, slot, position, ...(content.component === "listing" ? { editorial_role: GALLERY_ROLES[slot.key === "cover" ? 0 : position] } : {}) });
     }
   }
   for (const exp of src.pdp.experiences.filter(e => e.payload.status !== "archived")) {

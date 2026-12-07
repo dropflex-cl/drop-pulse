@@ -159,7 +159,7 @@ export function ShippingTimelinePreview({
   const rangeOf = (a: number, b: number) =>
     a === b
       ? capitalize(dayText(a))
-      : fmtShort.formatRange(new Date(a * DAY), new Date(b * DAY));
+      : fmtShort.formatRange(new Date(a * DAY), new Date(b * DAY)).replace(/[\u2009\u202f]/g, " ");
   const range = extra ? `${city}: ${rangeOf(from, to)}` : rangeOf(from, to);
   const sentence = (a: number, b: number) =>
     a === b

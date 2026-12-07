@@ -1,3 +1,5 @@
+import { PDP_BODY_ORDER } from "@/lib/shopify/components/_shared/pdp-template";
+import { GALLERY_ROLES } from "@/lib/page-images/catalog";
 import { z } from "zod";
 import { PDP_WRITING_INSTRUCTIONS } from "@/lib/shopify/components/_shared/pdp-writing";
 import { pdpRating } from "@/lib/copy/pdp-rating";
@@ -19,7 +21,7 @@ export const COMPONENT_ARGUMENTS: Record<string, string> = {
   "benefit-double-box": "Reduce dos fricciones de compra con condiciones comerciales concretas.",
   "gif-strip": "Demuestra visualmente una acción del producto que hace creíble su utilidad.",
   "review-slider": "Redacta voces que respondan dudas puntuales de esta dirección o reutiliza reseñas por ID.",
-  "ugc-slider": "Muestra el uso en una escena cotidiana, con un guion coherente con el hook.",
+  "ugc-slider": "Abre el cuerpo con videos pertinentes al ángulo y al hook. Distingue un testimonio real de una demostración de la tienda.",
   "scrolling-benefits": "Recuerda ventajas de compra en mensajes breves que acompañan el recorrido.",
   "pain-block": "Desarrolla el problema cotidiano reconocido por el hook y su consecuencia.",
   "image-with-benefits": "Conecta características visibles con beneficios distintos para el comprador.",
@@ -32,7 +34,8 @@ export const COMPONENT_ARGUMENTS: Record<string, string> = {
   "product-includes": "Explica qué recibe el comprador y el valor de cada elemento incluido.",
   "insta-story": "Desarrolla una secuencia visual de descubrimiento, uso y beneficio.",
   "customer-stories": "Narra situaciones y su resolución con textos propios o reseñas reutilizadas.",
-  "review-wall": "Desarrolla experiencias variadas y concretas con textos propios o reseñas reutilizadas.",
+  "community-photos": "Muestra con fotos reales autorizadas cómo compradores de este ángulo reciben o usan el producto.",
+  "review-wall": "Cierra con testimonios escritos reales sobre las dudas del ángulo. Reutiliza las reseñas por ID o conserva el texto del comprador autorizado.",
   "expert-endorsement": "Desarrolla una perspectiva experta pertinente con nombre, credencial y declaración editables.",
   "comparison-table": "Compara alternativas por criterios que importan al comprador de este hook.",
   guarantee: "Reduce el riesgo percibido con la garantía y las condiciones vigentes.",
@@ -50,6 +53,7 @@ const knowledgeSchema = z.object({ product: z.unknown(), context: z.unknown(), p
   strategy: z.object({ id: z.string(), snapshot: z.object({ angles: z.array(z.looseObject({ id: z.string(), hook: z.string() })) }).passthrough() }).nullable(),
   graph: z.unknown(), landing: componentLandingSchema,
   media: z.object({ selected_gifs: z.array(z.string()), available_video_scripts: z.array(z.string()) }).default({ selected_gifs: [], available_video_scripts: [] }) });
+const template = { body_order: PDP_BODY_ORDER, gallery_roles: GALLERY_ROLES };
 const contentSchema = (id: string) => strictSchema(id) ?? listingSchema;
 const isEmpty = (content: unknown) => content == null || (typeof content === "object" && "state" in content && content.state === "empty");
 function canonicalReference(state: VisualState) {
@@ -70,7 +74,7 @@ export function componentGenerationContext(state: VisualState, component: string
     return target.type === "landing_component" && target.component === component && target.content_variant_key === variantKey;
   });
   return { product: k.product, context: k.context, pricing: k.pricing, policies: k.policies,
-    selected_strategy: k.strategy, primary_direction: primary, evidence_context: k.graph,
+    selected_strategy: k.strategy, primary_direction: primary, template, evidence_context: k.graph,
     component: { id: component, name: native?.name ?? LISTING_INFO.name, kind: native?.kind ?? "listing",
       argument_job: COMPONENT_ARGUMENTS[component], objection: native?.objection ?? LISTING_INFO.objection,
       placement: native?.placement ?? LISTING_INFO.placement, capability: componentCapabilityCatalog().find(c => c.component === component),
@@ -94,7 +98,7 @@ export function componentGenerationContext(state: VisualState, component: string
       "Para una imagen solicitada, traduce el argumento a una escena y mensaje propios del slot, con su ratio y posición. Inspecciona y adjunta la imagen base real al generador; conserva identidad, envase y proporciones.",
       "Prepara la toma con prepare_visual_iteration, ingiere el archivo y consulta su estado. Selecciona el destino landing_component exacto con bind_visual_asset; cada posición conserva las demás imágenes.",
       "Edita la nota y cantidad agregadas en review-stars. Esa fuente se comparte con Google y los demás componentes; no escribas agregados distintos en cada bloque. Las calificaciones de testimonios individuales son independientes.",
-      "Desarrolla reseñas e historias con los campos propios del schema. Los IDs de reseñas importadas y la evidencia son referencias opcionales; no dejes textos pendientes por carecer de ellos.",
+      "En el cierre usa testimonios reales. Para Comunidad asigna fotos autorizadas de clientes mediante photos; una demostración de marca va en su sección y se identifica como tal.",
       "GIF y video necesitan archivos reproducibles de su tipo. Los archivos pueden ser generados o subidos; no necesitan procedencia manual. Si falta el archivo, guarda el texto o guion solicitado y reporta únicamente el medio faltante."],
   };
 }
@@ -125,7 +129,7 @@ export function pdpCompletionReport(state: VisualState) {
       rating_source: "review-stars" };
   });
   const active = components.filter(c => c.enabled && !c.discarded);
-  return { primary_direction: k.strategy?.snapshot.angles[0] ?? null, canonical_reference: canonicalReference(state), components,
+  return { template, primary_direction: k.strategy?.snapshot.angles[0] ?? null, canonical_reference: canonicalReference(state), components,
     summary: { total: components.length, active: active.length, hidden: components.filter(c => !c.enabled).length,
       content_pending: active.filter(c => c.variants.some(v => v.content_state !== "complete")).map(c => c.component),
       media_pending: active.filter(c => c.variants.some(v => v.media_pending.length)).map(c => c.component),

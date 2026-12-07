@@ -23,6 +23,7 @@ import {
   withPdpOfferFirst,
   withPdpReviewOrder,
   withPdpSections,
+  withPdpProductTemplate,
   type Kit,
   type RemoteFile,
 } from "./kit";
@@ -181,6 +182,7 @@ export async function assertLandingVariantTheme(
   const required = kit.files.filter(
     (f) =>
       /^(blocks|sections)\/df-/.test(f.path) ||
+      ["blocks/_product-media-gallery.liquid", "snippets/product-media-gallery-content.liquid", "snippets/df-listing-gallery.liquid"].includes(f.path) ||
       /^snippets\/df-.*(?:content|selector|design-system|pdp-experience)\.liquid$/.test(
         f.path,
       ),
@@ -519,13 +521,16 @@ async function prepareThemeUpdate(
   ) {
     const remote = await readThemeFile(conn, inst.theme_gid, productTemplate);
     const kitTemplate = byPath.get(productTemplate)!.data.toString("utf8");
-    const intro = remote ? withPdpIntro(remote, kitTemplate) : null;
-    const sections = remote ? withPdpSections(intro ?? remote, kitTemplate) : null;
-    const reviewOrder = remote ? withPdpReviewOrder(sections ?? intro ?? remote) : null;
-    const hierarchy = remote ? withPdpPurchaseHierarchy(reviewOrder ?? sections ?? intro ?? remote) : null;
-    const dispatchTicket = remote ? withPdpDispatchTicket(hierarchy ?? reviewOrder ?? sections ?? intro ?? remote) : null;
-    const offerFirst = remote ? withPdpOfferFirst(dispatchTicket ?? hierarchy ?? reviewOrder ?? sections ?? intro ?? remote, inst.kit_version === "a8da9b0aa3") : null;
-    const merged = offerFirst ?? dispatchTicket ?? hierarchy ?? reviewOrder ?? sections ?? intro;
+    const initial = remote ? withPdpProductTemplate(remote, kitTemplate) : null;
+    const intro = remote && !initial ? withPdpIntro(remote, kitTemplate) : null;
+    const sections = remote && !initial ? withPdpSections(intro ?? remote, kitTemplate) : null;
+    const reviewOrder = remote && !initial ? withPdpReviewOrder(sections ?? intro ?? remote) : null;
+    const hierarchy = remote && !initial ? withPdpPurchaseHierarchy(reviewOrder ?? sections ?? intro ?? remote) : null;
+    const dispatchTicket = remote && !initial ? withPdpDispatchTicket(hierarchy ?? reviewOrder ?? sections ?? intro ?? remote) : null;
+    const offerFirst = remote && !initial ? withPdpOfferFirst(dispatchTicket ?? hierarchy ?? reviewOrder ?? sections ?? intro ?? remote, inst.kit_version === "a8da9b0aa3") : null;
+    const earlier = offerFirst ?? dispatchTicket ?? hierarchy ?? reviewOrder ?? sections ?? intro;
+    const next = remote ? withPdpProductTemplate(earlier ?? remote, kitTemplate) : null;
+    const merged = initial ?? next ?? earlier;
     if (merged) {
       byPath.set(productTemplate, {
         ...byPath.get(productTemplate)!,

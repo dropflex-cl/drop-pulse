@@ -1,0 +1,18 @@
+<div data-df-pdp-offer>{% render 'df-event-ticker', surface: 'body' %}</div>
+{% stylesheet %}
+  .df-offer-ticker > .df-event-countdown {
+    display: flex;
+    justify-content: center;
+    margin-block: var(--df-gap);
+    margin-inline: auto;
+  }
+{% endstylesheet %}
+{% schema %}
+{
+  "name": "DropFlex · Cinta oferta",
+  "tag": "section",
+  "enabled_on": { "templates": ["product"] },
+  "settings": [],
+  "presets": [{ "name": "DropFlex · Cinta oferta" }]
+}
+{% endschema %}

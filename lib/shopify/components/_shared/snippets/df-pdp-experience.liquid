@@ -18,7 +18,7 @@
     'mechanism': 'body',
     'guarantee': 'body',
     'offer-summary': 'body',
-    'insta-story': 'body', 'review-wall': 'body', 'comparison-table': 'body', 'faq-and-text': 'body',
+    'insta-story': 'body', 'community-photos': 'body', 'review-wall': 'body', 'comparison-table': 'body', 'faq-and-text': 'body',
   };
     const disabled = ({{ product.metafields.dropflex.conversion_supports.value.disabled_components | json | replace: '<', '\u003c' }} || []);
   const valid = (v) => typeof v === 'string' && /^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$/.test(v);
@@ -27,7 +27,7 @@
     if (!e || !valid(e.landing_angle_id) || (e.landing_hook_id !== null && !valid(e.landing_hook_id))
       || !['id','product_id','strategy_id','angle_id','persuasion_plan_id'].every(k => uuid(e[k]))
       || !Number.isSafeInteger(e.revision) || e.revision < 1 || !Number.isSafeInteger(e.plan_revision) || e.plan_revision < 1
-      || typeof e.is_default !== 'boolean' || !valid(e.experience_key) || !valid(e.architecture_variant) || !Array.isArray(e.sections) || !e.sections.length || e.sections.length > 27) return false;
+      || typeof e.is_default !== 'boolean' || !valid(e.experience_key) || !valid(e.architecture_variant) || !Array.isArray(e.sections) || !e.sections.length || e.sections.length > Object.keys(placements).length) return false;
     if (e.sections[0].component !== 'listing' || new Set(e.sections.map(s => s.component)).size !== e.sections.length
       || new Set(e.sections.map(s => s.section_key)).size !== e.sections.length) return false;
     let body = false;
@@ -46,8 +46,10 @@
       || manifest.experiences.filter(e => e.is_default).length > 1
       || new Set(manifest.experiences.map(e => `${e.landing_angle_id}:${e.landing_hook_id || ''}`)).size !== manifest.experiences.length) return;
   } catch { return; }
-  let originals = [], stream = null;
+  let originals = [], stream = null, offerPosition = null;
   const restore = () => {
+    if (offerPosition?.marker.isConnected) offerPosition.marker.replaceWith(offerPosition.node);
+    offerPosition = null;
     for (const { node, marker, hidden, sectionKey, job, container } of originals) {
       if (marker?.isConnected) marker.replaceWith(node);
       node.hidden = hidden;
@@ -109,6 +111,14 @@
       }
       // Una experiencia define las secciones en uso: lo omitido se oculta.
       for (const [component, node] of nodes) if (node.dataset.dfFixed === undefined && placements[component] === 'body' && !selected.sections.some(s => s.component === component)) stream.append(node);
+      const offer = document.querySelector('[data-df-pdp-offer]')?.closest('.shopify-section');
+      if (offer) {
+        const marker = document.createComment('DropFlex offer position');
+        offer.before(marker);
+        offerPosition = { marker, node: offer };
+        const anchor = [nodes.get('guarantee'), nodes.get('review-wall')].find(node => node?.parentElement === stream && !node.hidden);
+        stream.insertBefore(offer, anchor ?? null);
+      }
       window.DropFlexPdp.current = selected;
       window.DropFlexLanding.scan();
       document.dispatchEvent(new CustomEvent('df:experience-selected', { detail: selected }));

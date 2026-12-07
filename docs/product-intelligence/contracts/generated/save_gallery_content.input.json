@@ -90,14 +90,108 @@
       "maximum": 9007199254740991
     },
     "__schema11": {
+      "type": "object",
+      "properties": {
+        "slot": {
+          "type": "string",
+          "enum": [
+            "cover",
+            "gallery",
+            "benefit"
+          ]
+        },
+        "benefit": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "description": "Solo slot benefit: el número del beneficio (1, 2…) de benefits. null en los demás."
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "hero_clean",
+            "hero_mood",
+            "infographic",
+            "comparison",
+            "in_the_box",
+            "detail",
+            "in_use",
+            "scale",
+            "benefit"
+          ]
+        },
+        "name": {
+          "type": "string",
+          "description": "Nombre corto para el comerciante, en el idioma del mercado."
+        },
+        "look": {
+          "type": "string",
+          "description": "Una frase para el comerciante: qué problema resuelve, qué beneficio muestra y cómo se verá la imagen desde el hook elegido. En el idioma del mercado."
+        },
+        "art": {
+          "$ref": "#/$defs/__schema6"
+        },
+        "scene": {
+          "type": "string",
+          "description": "En inglés, 30 a 70 palabras: situación, acción del producto y beneficio o solución visible; fondo, superficie, props_allowed y luz. En antes/después conserva sujeto, escala, encuadre e iluminación comparables; no inventes resultados ni plazos."
+        },
+        "layout": {
+          "type": "string",
+          "description": "En inglés, 20 a 50 palabras: dónde va el producto, cuánto del cuadro ocupa, zonas para el texto."
+        },
+        "product_units": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "kit_parts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema13"
+          },
+          "description": "Partes del kit que aparecen, escritas igual que en kit. [] si ninguna."
+        },
+        "hands": {
+          "type": "boolean",
+          "description": "true si se ven manos o la parte del cuerpo donde se usa (nunca una cara)."
+        },
+        "texts": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema14"
+          },
+          "description": "Textos elegidos para la toma, también en portada y ambiente. [] solo cuando se elija una toma sin texto."
+        }
+      },
+      "required": [
+        "slot",
+        "benefit",
+        "type",
+        "name",
+        "look",
+        "art",
+        "scene",
+        "layout",
+        "product_units",
+        "kit_parts",
+        "hands",
+        "texts"
+      ]
+    },
+    "__schema12": {
       "type": "integer",
       "minimum": -9007199254740991,
       "maximum": 9007199254740991
     },
-    "__schema12": {
+    "__schema13": {
       "type": "string"
     },
-    "__schema13": {
+    "__schema14": {
       "type": "object",
       "properties": {
         "role": {
@@ -123,7 +217,7 @@
         "points_to": {
           "anyOf": [
             {
-              "$ref": "#/$defs/__schema14"
+              "$ref": "#/$defs/__schema15"
             },
             {
               "type": "null"
@@ -139,7 +233,7 @@
         "points_to"
       ]
     },
-    "__schema14": {
+    "__schema15": {
       "type": "string"
     }
   },
@@ -252,99 +346,9 @@
             "shots": {
               "type": "array",
               "items": {
-                "type": "object",
-                "properties": {
-                  "slot": {
-                    "type": "string",
-                    "enum": [
-                      "cover",
-                      "gallery",
-                      "benefit"
-                    ]
-                  },
-                  "benefit": {
-                    "anyOf": [
-                      {
-                        "$ref": "#/$defs/__schema11"
-                      },
-                      {
-                        "type": "null"
-                      }
-                    ],
-                    "description": "Solo slot benefit: el número del beneficio (1, 2…) de benefits. null en los demás."
-                  },
-                  "type": {
-                    "type": "string",
-                    "enum": [
-                      "hero_clean",
-                      "hero_mood",
-                      "infographic",
-                      "comparison",
-                      "in_the_box",
-                      "detail",
-                      "in_use",
-                      "scale",
-                      "benefit"
-                    ]
-                  },
-                  "name": {
-                    "type": "string",
-                    "description": "Nombre corto para el comerciante, en el idioma del mercado."
-                  },
-                  "look": {
-                    "type": "string",
-                    "description": "Una frase para el comerciante: qué problema resuelve, qué beneficio muestra y cómo se verá la imagen desde el hook elegido. En el idioma del mercado."
-                  },
-                  "art": {
-                    "$ref": "#/$defs/__schema6"
-                  },
-                  "scene": {
-                    "type": "string",
-                    "description": "En inglés, 30 a 70 palabras: situación, acción del producto y beneficio o solución visible; fondo, superficie, props_allowed y luz. En antes/después conserva sujeto, escala, encuadre e iluminación comparables; no inventes resultados ni plazos."
-                  },
-                  "layout": {
-                    "type": "string",
-                    "description": "En inglés, 20 a 50 palabras: dónde va el producto, cuánto del cuadro ocupa, zonas para el texto."
-                  },
-                  "product_units": {
-                    "type": "integer",
-                    "minimum": 1,
-                    "maximum": 3
-                  },
-                  "kit_parts": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/__schema12"
-                    },
-                    "description": "Partes del kit que aparecen, escritas igual que en kit. [] si ninguna."
-                  },
-                  "hands": {
-                    "type": "boolean",
-                    "description": "true si se ven manos o la parte del cuerpo donde se usa (nunca una cara)."
-                  },
-                  "texts": {
-                    "type": "array",
-                    "items": {
-                      "$ref": "#/$defs/__schema13"
-                    },
-                    "description": "Textos elegidos para la toma, también en portada y ambiente. [] solo cuando se elija una toma sin texto."
-                  }
-                },
-                "required": [
-                  "slot",
-                  "benefit",
-                  "type",
-                  "name",
-                  "look",
-                  "art",
-                  "scene",
-                  "layout",
-                  "product_units",
-                  "kit_parts",
-                  "hands",
-                  "texts"
-                ]
-              }
+                "$ref": "#/$defs/__schema11"
+              },
+              "description": "Plan completo: portada, 9 tomas de galería y 3 tomas de beneficios opcionales para otros usos. Los planes guardados con 5 tomas de galería siguen siendo compatibles."
             }
           },
           "required": [

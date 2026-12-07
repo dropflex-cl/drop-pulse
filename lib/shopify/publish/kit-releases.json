@@ -21,6 +21,7 @@
     "2dc0ac4699",
     "2eafa77fc2",
     "311d4e887b",
+    "33fc82f557",
     "35854ffc60",
     "35b44432f5",
     "372fe05d87",
@@ -160,6 +161,7 @@
       "1799dea3ef889a4d5c0339dc4ec26f66"
     ],
     "assets/df-components.css": [
+      "005e32387cfca7974fc1fb7cec744eed",
       "01fab4293a06f818bef559e78a2f9d53",
       "03289481a1ba8aba6e615baec1635e6b",
       "0cffcd402fabc6466834665f84581bdb",
@@ -200,7 +202,8 @@
       "8967f7bfd49229b3254a917cff027f1d"
     ],
     "assets/df-gallery.js": [
-      "98de300fd3499843c50a2b43a9c0741b"
+      "98de300fd3499843c50a2b43a9c0741b",
+      "f881175d68bd2c79d493be2dfc8504cb"
     ],
     "assets/df-geist-400.woff2": [
       "34fdf7e852ee448b052ded627c7e60f0"
@@ -775,6 +778,7 @@
       "4dcf2fb8c38d3c65e7ca085539742ec6"
     ],
     "blocks/_product-media-gallery.liquid": [
+      "02990288079ffbb3b33442aafb3aa2bb",
       "32b2bfa676665da95bf53afe6138e049",
       "9688f2f7f2a2cfc9c2e5eff05a2409de"
     ],
@@ -1126,6 +1130,7 @@
     ],
     "layout/theme.liquid": [
       "00c8171bf7046ca93dacaa0254a2ea34",
+      "076d7e08ddfe30b5a850f029b45942d5",
       "1f952692c4c5f86e04c4ec6e86339d9c",
       "70d2d0750ed0088152efff591efcf2e4",
       "7436f195e74064b7db6bb905032649f0",
@@ -1328,6 +1333,9 @@
       "743e9369d1b562df1bb4eceacc4b99d1",
       "8b8b04ca0cc5d29ddc2a06194a9ef88f"
     ],
+    "sections/df-community-photos.liquid": [
+      "2e947866efb895467bc36b47dd0121d0"
+    ],
     "sections/df-comparison-table.liquid": [
       "0ff47bba037ff2aff352fbcb6c4db93b",
       "1d0221d821cac5200edc705b4b66c4a6",
@@ -1392,6 +1400,9 @@
       "181349c2e63529a312b1d72b464a6919",
       "f4f49987abf10d9121131538bdc01df6"
     ],
+    "sections/df-offer-ticker.liquid": [
+      "c16c273793371bccf6212b3c9425c70a"
+    ],
     "sections/df-pain-block.liquid": [
       "02dc8e812859447af882a5b203dcc776",
       "70b42063ed2bcedae637bac720049cb5",
@@ -1442,6 +1453,9 @@
       "d50a4c08d599ff33cfc1e45382132213",
       "e277b2bd2339a34b655b7c5a4d3bdb9e",
       "e6df9a4a2ee146d165f48b90cb8288ab"
+    ],
+    "sections/df-ugc-slider.liquid": [
+      "44c64bb2869823812cad364170fe0d16"
     ],
     "sections/df-usage-steps.liquid": [
       "4718b4b75ad25b7af18f81569275221a",
@@ -1664,6 +1678,9 @@
       "9c8d4ff1c6a35cfcab90b6535dae1de0",
       "c531879e08a523c9cfb7f669d2826f14"
     ],
+    "snippets/df-community-photos-content.liquid": [
+      "4a36ffdc97a0e44bb399289ab8d04413"
+    ],
     "snippets/df-comparison-table-cell.liquid": [
       "f64f37234c571847833d8c8440af3e6c"
     ],
@@ -1742,6 +1759,7 @@
       "d18e9a06d5db031253526aa8d5758a9a"
     ],
     "snippets/df-event-ticker.liquid": [
+      "71494cfa381bf5f934d8b417f2ef254f",
       "940c93829ca5621ac6dcab379d2f78c0"
     ],
     "snippets/df-expert-endorsement-content.liquid": [
@@ -1761,6 +1779,7 @@
       "5bec29c7f5e559805d23d6412badffbd",
       "7165d7247105595b55e9e0f80a00200a",
       "7eb2abd89979cb5aecf90456a9dc464f",
+      "cfecbc61b4ddff84b8e4d02b7d51a9b5",
       "d54dd180148ed8e4b38ede5362e71d72",
       "fdcb584abe97b7d0c300bc0cdf8aa373"
     ],
@@ -1814,7 +1833,11 @@
     "snippets/df-landing-selector.liquid": [
       "16ffec7c749ee9562f205ee0649d820e",
       "5ad3c546bba31a5fb836a5b0e054b8f0",
-      "ec217a924676887a2f5ddffb0d85ef68"
+      "ec217a924676887a2f5ddffb0d85ef68",
+      "fce78fb752e3014d5ecfe1525a944c97"
+    ],
+    "snippets/df-listing-gallery.liquid": [
+      "e8abb438f5c6c073d4b685116230b819"
     ],
     "snippets/df-mechanism-content.liquid": [
       "153d5581d49c74662d0c2570377394bb"
@@ -1835,7 +1858,8 @@
       "9975ce59cdc2f56adb404398d20d6e22",
       "9b40fe50a1ca1ba9266490313d3d1d7e",
       "d01cc94e8b4693ccf69383b8dedff1ae",
-      "d515f2b3888aeb25694122aa0b54b51c"
+      "d515f2b3888aeb25694122aa0b54b51c",
+      "db5daea05a2630a24b1484674b0d82a8"
     ],
     "snippets/df-pdp-rating.liquid": [
       "0ea851bab9537a30f6d19d6bd32e1c1c"
@@ -1892,6 +1916,7 @@
       "5fb2299f7ebac44dbb29a7a376e389da",
       "67e83ff6a7fbd43319c50494228d7f5a",
       "84182bbf52d698c80c46e46fd6b1a067",
+      "bd156361c74aa6e13b90272ab3c4a8b7",
       "cc50588c291b0a049251a97726ced8d6",
       "ce2a96699fd49f1ef1e950369a28d8fa"
     ],
@@ -2121,7 +2146,8 @@
     "snippets/product-media-gallery-content.liquid": [
       "078b0673d5326f09ce655b07e1fdcf6e",
       "5695d3c8ecb87a8aaa50e8a055064a44",
-      "65b48a0b39f14a82bb1aa3c807b8b23b"
+      "65b48a0b39f14a82bb1aa3c807b8b23b",
+      "e0a9403deaa134f94263ac07a5113561"
     ],
     "snippets/product-media.liquid": [
       "e9ef07008a067cda7f8d410ad61b7c53"

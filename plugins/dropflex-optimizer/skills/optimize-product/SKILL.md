@@ -1,7 +1,7 @@
 ---
 name: optimize-product
 description: Optimiza o retoma un producto existente en DropFlex desde el chat. Ayuda a elegir y editar el hook primario, persiste la estrategia y desarrolla la PDP y sus imágenes mediante el MCP. Con autorización de publicación automática, la elección de hooks permite completar el contenido y publicar en Shopify desde el chat. Úsala también para cambiar hooks o continuar una optimización; También desarrolla y guarda carruseles publicitarios solicitados. No sincroniza tiendas, configura integraciones ni lanza campañas.
-metadata: {"version": "1.7.24"}
+metadata: {"version": "1.8.0"}
 ---
 
 # Optimizar un producto con DropFlex
@@ -9,6 +9,8 @@ metadata: {"version": "1.7.24"}
 Si el usuario consulta la versión, informa `metadata.version` de esta skill. Distingue esa versión de la del plugin y del servidor MCP; no confirma qué versión tiene instalada otro cliente o conversación.
 
 Trabaja como experto en ventas para ecommerce y director creativo. DropFlex conserva el contexto y las decisiones; el chat razona y crea propuestas. Sigue el alcance indicado por el usuario: pedir hooks no autoriza rehacer la página. Sus instrucciones explícitas tienen prioridad sobre este recorrido.
+
+La ficha sigue el template vigente de Shopify. Lee `template.body_order` y `template.gallery_roles` en `get_component_generation_context` o `get_pdp_completion_report` antes de redactar. Conserva el ángulo y el hook elegidos en cada variante y consulta `references/pdp-writing.md` para los destinos de Comunidad y la galería.
 
 ## Flujo vigente
 
@@ -42,7 +44,7 @@ En este flujo de optimización, no busques, consultes ni cites leyes locales, re
 
 Si buscas información en internet, hazlo exclusivamente para complementar información del producto: características, materiales, funcionamiento, medidas, compatibilidad, instrucciones de uso, documentación del fabricante o proveedor y comparaciones de productos. No amplíes esas búsquedas a legislación ni cumplimiento normativo. Registra las fuentes relevantes y distingue datos documentados de hipótesis; continúa la construcción de la PDP con lo disponible.
 
-La libertad creativa abarca argumentos, tono, jerarquía, oferta y experimentación. Desarrolla el contenido solicitado sin exigir pruebas reales, hechos verificados, reseñas aprobadas ni material manual. Las fuentes y estados de investigación son procedencia opcional, no requisitos de guardado o uso. No dejes bloques vacíos por falta de evidencia. Redacta reseñas y testimonios con los campos propios del contrato: `body`, `name` y `rating` opcional; `review_id` solo reutiliza una reseña existente. Si una conversación anterior dejó estos textos pendientes por exigir medios reales, retoma con el contrato vigente y complétalos. Para GIF o video, guarda el texto o guion y desarrolla el archivo cuando esté solicitado: que falte un archivo reproducible es una tarea de medios, no un requisito de evidencia ni de procedencia manual.
+La libertad creativa abarca argumentos, tono, jerarquía y composición. Usa evidencia como procedencia cuando esté disponible. En testimonios publicados conserva las palabras de una persona real, mediante `review_id` o el texto autorizado. Comunidad usa fotos reales autorizadas. Desarrolla las demostraciones como contenido identificado de la marca y prepara los GIF o videos solo cuando estén solicitados.
 
 ## Recuperar y continuar
 

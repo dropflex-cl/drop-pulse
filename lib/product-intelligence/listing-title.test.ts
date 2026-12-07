@@ -36,7 +36,7 @@ const clean = (path: string) =>
   );
 
 describe("listing: nombre, bajada y SEO independientes", () => {
-  it("comparte la jerarquía del template: título y precio juntos, beneficios bajo la compra", () => {
+  it("comparte la jerarquía del template: título, beneficios, precio y compra", () => {
     const template = JSON.parse(
       readFileSync(
         "lib/shopify/themes/DropPulse/templates/product.json",
@@ -47,9 +47,9 @@ describe("listing: nombre, bajada y SEO independientes", () => {
     const types = details.block_order.map(
       (id: string) => details.blocks[id].type,
     );
-    expect(types[types.indexOf("df-title") + 1]).toBe("df-price");
-    expect(types.indexOf("df-gallery-benefits")).toBeGreaterThan(
-      types.indexOf("buy-buttons"),
+    expect(types[types.indexOf("df-title") + 1]).toBe("df-google-rating");
+    expect(types.indexOf("df-gallery-benefits")).toBeLessThan(
+      types.indexOf("df-price"),
     );
     expect(types.indexOf("group")).toBeGreaterThan(
       types.indexOf("df-gallery-benefits"),
@@ -84,18 +84,13 @@ describe("listing: nombre, bajada y SEO independientes", () => {
         }),
       ),
     ).document;
-    expect(
-      doc
-        .querySelector("h1")
-        ?.nextElementSibling?.classList.contains("df-price"),
-    ).toBe(true);
     const body = doc.querySelector(".df-listing-preview__details")!;
     const children = Array.from(body.children);
     const benefits = children.findIndex((el) =>
       el.classList.contains("df-gallery-benefits-host"),
     );
-    expect(benefits).toBeGreaterThan(
-      children.findIndex((el) => el.id === "stock"),
+    expect(benefits).toBeLessThan(
+      children.findIndex((el) => el.classList.contains("df-price")),
     );
     expect(benefits).toBeLessThan(
       children.findIndex((el) => el.id === "shipping"),

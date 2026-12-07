@@ -6,8 +6,8 @@ const caption = z.string().min(3).max(40);
 export const ugcSlider = defineComponent({
   id: "ugc-slider",
   name: "DropFlex · Videos UGC",
-  kind: "block",
-  file: "blocks/df-ugc-slider.liquid",
+  kind: "section",
+  file: "sections/df-ugc-slider.liquid",
   metafield: { namespace: "dropflex", key: "ugc_slider", type: "json" },
   media: [
     {
@@ -16,7 +16,7 @@ export const ugcSlider = defineComponent({
       source: "Videos que el comerciante sube en DropFlex (Shopify Files), con permiso de uso confirmado; nunca de la IA ni del proveedor presentados como clientes.",
     },
   ],
-  placement: "Columna del producto, bajo el botón de compra: prueba visual para el que duda, en el mismo formato vertical de los anuncios de Meta y TikTok de donde viene el tráfico.",
+  placement: "Primera sección bajo la ficha y su oferta: prueba visual para el que duda, en el mismo formato vertical de los anuncios de Meta y TikTok de donde viene el tráfico.",
   objection: "¿Se ve igual en la vida real? ¿Funciona? ¿Me va a quedar? La duda de tangibilidad, máxima cuando las fotos son renders del proveedor.",
   levers: [
     "Demostración: ver a una persona común usándolo vale más que cualquier texto.",

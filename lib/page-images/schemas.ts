@@ -3,7 +3,7 @@
 
 import * as z from "zod/v4";
 import { TEXT_ROLES } from "@/lib/creatives/catalog";
-import { BENEFIT_SHOTS, GALLERY_SHOTS, SHOT_TYPES, VISUAL_WORLDS, type VisualWorld } from "./catalog";
+import { BENEFIT_SHOTS, GALLERY_MAX, GALLERY_SHOTS, SHOT_TYPES, VISUAL_WORLDS, type VisualWorld } from "./catalog";
 
 /**
  * Sube cuando cambia el prompt del director (queda en page_image_runs.prompt_version). 3: el prompt pide
@@ -61,7 +61,7 @@ export const pagePlanSchema = z.object({
       }),
     )
     .describe(`Exactamente ${BENEFIT_SHOTS} beneficios distintos del producto, uno por cada ángulo en su orden y, si sobra, el que más vende del diferenciador.`),
-  shots: z.array(shot),
+  shots: z.array(shot).describe("Plan completo: portada, 9 tomas de galería y 3 tomas de beneficios opcionales para otros usos. Los planes guardados con 5 tomas de galería siguen siendo compatibles."),
 });
 
 export type PagePlan = z.infer<typeof pagePlanSchema>;
@@ -116,7 +116,7 @@ export function planProblems(p: PagePlan, benefits: number = BENEFIT_SHOTS, angl
   });
   const by = (s: PlanShot["slot"]) => p.shots.filter((x) => x.slot === s);
   if (by("cover").length !== 1) out.push(`Debe haber 1 cover; hay ${by("cover").length}.`);
-  if (by("gallery").length !== GALLERY_SHOTS) out.push(`Debe haber ${GALLERY_SHOTS} gallery; hay ${by("gallery").length}.`);
+  if (![GALLERY_SHOTS, GALLERY_MAX].includes(by("gallery").length)) out.push(`Debe haber ${GALLERY_SHOTS} gallery; hay ${by("gallery").length}.`);
   const numbers = by("benefit").map((s) => s.benefit);
   for (let i = 1; i <= benefits; i++) {
     const n = numbers.filter((b) => b === i).length;

@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import type { ShopifyConnection } from "@/lib/integrations/shopify/connection";
@@ -59,7 +60,7 @@ describe("comprobación y escritura del tema comparten el plan", () => {
     expect(mocks.mutation).not.toHaveBeenCalled();
   });
   it("actualiza el orden anterior de reseñas de una plantilla personalizada sin reemplazar sus ajustes", async () => {
-    const data = JSON.parse(kit.files.find(f => f.path === "templates/product.json")!.data.toString());
+    const data = JSON.parse(readFileSync(new URL("./fixtures/product-before-template.json", import.meta.url), "utf8"));
     const details = data.sections.main.blocks["product-details"];
     details.blocks.merchant_note = { type: "text", settings: { text: "Texto del comerciante" } };
     details.blocks.review_slider.settings.anchor_id = "mis-resenas";

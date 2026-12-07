@@ -750,7 +750,7 @@
           "properties": {
             "component": {
               "type": "string",
-              "const": "review-wall"
+              "const": "community-photos"
             },
             "content": {
               "anyOf": [
@@ -785,7 +785,7 @@
           "properties": {
             "component": {
               "type": "string",
-              "const": "expert-endorsement"
+              "const": "review-wall"
             },
             "content": {
               "anyOf": [
@@ -820,7 +820,7 @@
           "properties": {
             "component": {
               "type": "string",
-              "const": "comparison-table"
+              "const": "expert-endorsement"
             },
             "content": {
               "anyOf": [
@@ -832,7 +832,7 @@
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema173"
+                    "$ref": "#/$defs/__schema160"
                   }
                 }
               ]
@@ -855,12 +855,12 @@
           "properties": {
             "component": {
               "type": "string",
-              "const": "guarantee"
+              "const": "comparison-table"
             },
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema174"
+                  "$ref": "#/$defs/__schema161"
                 },
                 {
                   "minItems": 1,
@@ -890,7 +890,7 @@
           "properties": {
             "component": {
               "type": "string",
-              "const": "faq-and-text"
+              "const": "guarantee"
             },
             "content": {
               "anyOf": [
@@ -902,7 +902,42 @@
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema193"
+                    "$ref": "#/$defs/__schema177"
+                  }
+                }
+              ]
+            },
+            "metadata": {
+              "$ref": "#/$defs/__schema14"
+            },
+            "enabled": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "component",
+            "content"
+          ],
+          "additionalProperties": false
+        },
+        {
+          "type": "object",
+          "properties": {
+            "component": {
+              "type": "string",
+              "const": "faq-and-text"
+            },
+            "content": {
+              "anyOf": [
+                {
+                  "$ref": "#/$defs/__schema178"
+                },
+                {
+                  "minItems": 1,
+                  "maxItems": 12,
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/$defs/__schema195"
                   }
                 }
               ]
@@ -930,14 +965,14 @@
             "content": {
               "anyOf": [
                 {
-                  "$ref": "#/$defs/__schema194"
+                  "$ref": "#/$defs/__schema196"
                 },
                 {
                   "minItems": 1,
                   "maxItems": 12,
                   "type": "array",
                   "items": {
-                    "$ref": "#/$defs/__schema195"
+                    "$ref": "#/$defs/__schema197"
                   }
                 }
               ]
@@ -3807,24 +3842,11 @@
           "type": "object",
           "properties": {
             "heading": {
-              "type": "string",
-              "minLength": 8,
-              "maxLength": 48,
-              "description": "Título sobre el muro, editable. Ej.: «Fotos de quienes ya lo recibieron» o «{count} compradores ya lo tienen»."
-            },
-            "items": {
-              "minItems": 1,
-              "maxItems": 12,
-              "type": "array",
-              "items": {
-                "$ref": "#/$defs/__schema123"
-              },
-              "description": "De 1 a 12 textos propios o reseñas reutilizadas, en el orden del muro."
+              "$ref": "#/$defs/__schema109"
             }
           },
           "required": [
-            "heading",
-            "items"
+            "heading"
           ]
         }
       ]
@@ -3883,35 +3905,24 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
-            },
-            "name": {
-              "type": "string",
-              "minLength": 3,
-              "maxLength": 70,
-              "pattern": "^[^<>]*$"
-            },
-            "credential": {
-              "type": "string",
-              "minLength": 3,
-              "maxLength": 100,
-              "pattern": "^[^<>]*$"
-            },
-            "quote": {
               "type": "string",
               "minLength": 8,
-              "maxLength": 280,
-              "pattern": "^[^<>]*$"
+              "maxLength": 48,
+              "description": "Título sobre el muro, editable. Ej.: «Fotos de quienes ya lo recibieron» o «{count} compradores ya lo tienen»."
             },
-            "fact_id": {
-              "$ref": "#/$defs/__schema112"
+            "items": {
+              "minItems": 1,
+              "maxItems": 12,
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/__schema123"
+              },
+              "description": "De 1 a 12 textos propios o reseñas reutilizadas, en el orden del muro."
             }
           },
           "required": [
             "heading",
-            "name",
-            "credential",
-            "quote"
+            "items"
           ]
         }
       ]
@@ -3970,141 +3981,40 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema160"
+              "$ref": "#/$defs/__schema109"
             },
-            "us_label": {
-              "$ref": "#/$defs/__schema162"
+            "name": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 70,
+              "pattern": "^[^<>]*$"
             },
-            "other_labels": {
-              "$ref": "#/$defs/__schema163"
+            "credential": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 100,
+              "pattern": "^[^<>]*$"
             },
-            "rows": {
-              "$ref": "#/$defs/__schema165"
+            "quote": {
+              "type": "string",
+              "minLength": 8,
+              "maxLength": 280,
+              "pattern": "^[^<>]*$"
             },
-            "footnote": {
-              "$ref": "#/$defs/__schema171"
+            "fact_id": {
+              "$ref": "#/$defs/__schema112"
             }
           },
           "required": [
             "heading",
-            "us_label",
-            "other_labels",
-            "rows"
+            "name",
+            "credential",
+            "quote"
           ]
         }
       ]
     },
     "__schema160": {
-      "description": "«[Producto o marca propia] vs. [categoría genérica]» o «¿Por qué elegir [producto]?». Nunca una marca o tienda de terceros.",
-      "$ref": "#/$defs/__schema161"
-    },
-    "__schema161": {
-      "type": "string"
-    },
-    "__schema162": {
-      "type": "string",
-      "minLength": 2,
-      "maxLength": 18,
-      "description": "Nombre corto de nuestra columna: el producto o la tienda («PosturaFit», «Nuestra tienda»)."
-    },
-    "__schema163": {
-      "minItems": 1,
-      "maxItems": 2,
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/__schema164"
-      },
-      "description": "1 o 2 columnas: lo que el cliente ya probó (alternatives_already_tried: «Crema más espesa», «Colágeno para tomar»); «Genéricos» solo si no hay una alternativa previa clara; canales («Tiendas internacionales», «Tienda física») solo en una tabla de dónde comprar. NUNCA una marca."
-    },
-    "__schema164": {
-      "type": "string"
-    },
-    "__schema165": {
-      "minItems": 4,
-      "maxItems": 6,
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/__schema166"
-      },
-      "description": "4 a 6 filas: al menos 3 de producto (basis spec: qué hace, dónde actúa, cómo entra en la rutina) y primero. Filas de compra (policy o service: pago al recibir, envío, cambios) solo si las otras columnas son canales o tiendas."
-    },
-    "__schema166": {
-      "type": "object",
-      "properties": {
-        "feature": {
-          "description": "Atributo en positivo, 2 a 5 palabras, sin negaciones dobles. Ej.: «Pago al recibir».",
-          "$ref": "#/$defs/__schema167"
-        },
-        "us": {
-          "$ref": "#/$defs/__schema168"
-        },
-        "others": {
-          "minItems": 1,
-          "maxItems": 2,
-          "type": "array",
-          "items": {
-            "$ref": "#/$defs/__schema168"
-          },
-          "description": "Un valor por cada other_labels, en el mismo orden."
-        },
-        "basis": {
-          "type": "string",
-          "enum": [
-            "spec",
-            "policy",
-            "service"
-          ],
-          "description": "Dato real que sostiene nuestro valor: spec (ficha), policy (políticas), service (atención)."
-        }
-      },
-      "required": [
-        "feature",
-        "us",
-        "others",
-        "basis"
-      ]
-    },
-    "__schema167": {
-      "type": "string"
-    },
-    "__schema168": {
-      "anyOf": [
-        {
-          "$ref": "#/$defs/__schema169"
-        },
-        {
-          "$ref": "#/$defs/__schema170"
-        }
-      ],
-      "description": "\"yes\" | \"no\" | \"partial\" | { text } (≤ 18 con tokens, solo valores cortos; plazos con {min}–{max})."
-    },
-    "__schema169": {
-      "type": "string",
-      "enum": [
-        "yes",
-        "no",
-        "partial"
-      ]
-    },
-    "__schema170": {
-      "type": "object",
-      "properties": {
-        "text": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "text"
-      ]
-    },
-    "__schema171": {
-      "description": "A qué se compara, en una frase: «Comparación referencial con correctores genéricos sin tallas».",
-      "$ref": "#/$defs/__schema172"
-    },
-    "__schema172": {
-      "type": "string"
-    },
-    "__schema173": {
       "type": "object",
       "properties": {
         "key": {
@@ -4149,7 +4059,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema174": {
+    "__schema161": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -4158,18 +4068,139 @@
           "type": "object",
           "properties": {
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema162"
             },
-            "body": {
-              "$ref": "#/$defs/__schema111"
+            "us_label": {
+              "$ref": "#/$defs/__schema164"
+            },
+            "other_labels": {
+              "$ref": "#/$defs/__schema165"
+            },
+            "rows": {
+              "$ref": "#/$defs/__schema167"
+            },
+            "footnote": {
+              "$ref": "#/$defs/__schema173"
             }
           },
           "required": [
             "heading",
-            "body"
+            "us_label",
+            "other_labels",
+            "rows"
           ]
         }
       ]
+    },
+    "__schema162": {
+      "description": "«[Producto o marca propia] vs. [categoría genérica]» o «¿Por qué elegir [producto]?». Nunca una marca o tienda de terceros.",
+      "$ref": "#/$defs/__schema163"
+    },
+    "__schema163": {
+      "type": "string"
+    },
+    "__schema164": {
+      "type": "string",
+      "minLength": 2,
+      "maxLength": 18,
+      "description": "Nombre corto de nuestra columna: el producto o la tienda («PosturaFit», «Nuestra tienda»)."
+    },
+    "__schema165": {
+      "minItems": 1,
+      "maxItems": 2,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema166"
+      },
+      "description": "1 o 2 columnas: lo que el cliente ya probó (alternatives_already_tried: «Crema más espesa», «Colágeno para tomar»); «Genéricos» solo si no hay una alternativa previa clara; canales («Tiendas internacionales», «Tienda física») solo en una tabla de dónde comprar. NUNCA una marca."
+    },
+    "__schema166": {
+      "type": "string"
+    },
+    "__schema167": {
+      "minItems": 4,
+      "maxItems": 6,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema168"
+      },
+      "description": "4 a 6 filas: al menos 3 de producto (basis spec: qué hace, dónde actúa, cómo entra en la rutina) y primero. Filas de compra (policy o service: pago al recibir, envío, cambios) solo si las otras columnas son canales o tiendas."
+    },
+    "__schema168": {
+      "type": "object",
+      "properties": {
+        "feature": {
+          "description": "Atributo en positivo, 2 a 5 palabras, sin negaciones dobles. Ej.: «Pago al recibir».",
+          "$ref": "#/$defs/__schema169"
+        },
+        "us": {
+          "$ref": "#/$defs/__schema170"
+        },
+        "others": {
+          "minItems": 1,
+          "maxItems": 2,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema170"
+          },
+          "description": "Un valor por cada other_labels, en el mismo orden."
+        },
+        "basis": {
+          "type": "string",
+          "enum": [
+            "spec",
+            "policy",
+            "service"
+          ],
+          "description": "Dato real que sostiene nuestro valor: spec (ficha), policy (políticas), service (atención)."
+        }
+      },
+      "required": [
+        "feature",
+        "us",
+        "others",
+        "basis"
+      ]
+    },
+    "__schema169": {
+      "type": "string"
+    },
+    "__schema170": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema171"
+        },
+        {
+          "$ref": "#/$defs/__schema172"
+        }
+      ],
+      "description": "\"yes\" | \"no\" | \"partial\" | { text } (≤ 18 con tokens, solo valores cortos; plazos con {min}–{max})."
+    },
+    "__schema171": {
+      "type": "string",
+      "enum": [
+        "yes",
+        "no",
+        "partial"
+      ]
+    },
+    "__schema172": {
+      "type": "object",
+      "properties": {
+        "text": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "text"
+      ]
+    },
+    "__schema173": {
+      "description": "A qué se compara, en una frase: «Comparación referencial con correctores genéricos sin tallas».",
+      "$ref": "#/$defs/__schema174"
+    },
+    "__schema174": {
+      "type": "string"
     },
     "__schema175": {
       "type": "object",
@@ -4198,7 +4229,7 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema174"
+          "$ref": "#/$defs/__schema161"
         },
         "images": {
           "maxItems": 30,
@@ -4224,133 +4255,21 @@
         {
           "type": "object",
           "properties": {
-            "eyebrow": {
-              "$ref": "#/$defs/__schema177"
-            },
             "heading": {
-              "$ref": "#/$defs/__schema179"
-            },
-            "heading_highlight": {
-              "$ref": "#/$defs/__schema181"
+              "$ref": "#/$defs/__schema109"
             },
             "body": {
-              "$ref": "#/$defs/__schema183"
-            },
-            "cta_label": {
-              "$ref": "#/$defs/__schema185"
-            },
-            "social_proof_text": {
-              "$ref": "#/$defs/__schema187"
-            },
-            "items": {
-              "$ref": "#/$defs/__schema189"
+              "$ref": "#/$defs/__schema111"
             }
           },
           "required": [
             "heading",
-            "items"
+            "body"
           ]
         }
       ]
     },
     "__schema177": {
-      "description": "Rótulo corto sobre el título: «Preguntas frecuentes».",
-      "$ref": "#/$defs/__schema178"
-    },
-    "__schema178": {
-      "type": "string",
-      "minLength": 3,
-      "maxLength": 28
-    },
-    "__schema179": {
-      "description": "Tranquilidad + «tus dudas/preguntas», 3 a 7 palabras. Ej.: «Resolvemos tus dudas antes de pedir».",
-      "$ref": "#/$defs/__schema180"
-    },
-    "__schema180": {
-      "type": "string"
-    },
-    "__schema181": {
-      "description": "1 o 2 palabras LITERALES del título que van en acento («tus dudas»).",
-      "$ref": "#/$defs/__schema182"
-    },
-    "__schema182": {
-      "type": "string",
-      "minLength": 3,
-      "maxLength": 20
-    },
-    "__schema183": {
-      "description": "Una frase de apoyo: dónde más resolver dudas (WhatsApp, soporte en español).",
-      "$ref": "#/$defs/__schema184"
-    },
-    "__schema184": {
-      "type": "string"
-    },
-    "__schema185": {
-      "description": "Verbo + beneficio sin riesgo: «Pedir y pagar al recibir».",
-      "$ref": "#/$defs/__schema186"
-    },
-    "__schema186": {
-      "type": "string",
-      "minLength": 4,
-      "maxLength": 24
-    },
-    "__schema187": {
-      "description": "Texto de apoyo editable; {rating} y {count} son tokens opcionales del resumen de reseñas.",
-      "$ref": "#/$defs/__schema188"
-    },
-    "__schema188": {
-      "type": "string"
-    },
-    "__schema189": {
-      "minItems": 3,
-      "maxItems": 8,
-      "type": "array",
-      "items": {
-        "$ref": "#/$defs/__schema190"
-      },
-      "description": "Orden COD: pago_cod, envio, uso, duracion, talla_compat, cuidado, diferencial, resultados, garantia al final."
-    },
-    "__schema190": {
-      "type": "object",
-      "properties": {
-        "question": {
-          "description": "Como la pensaría el comprador, 1ª persona y coloquial, una sola pregunta. Ej.: «¿Pago cuando me llegue?».",
-          "$ref": "#/$defs/__schema191"
-        },
-        "answer": {
-          "description": "1ª frase responde directo («Sí.», «Entre {min} y {max} días hábiles.»), 2ª el detalle, 3ª opcional la red de seguridad. Sin números, salvo en la de duración (el rendimiento que dio el comerciante).",
-          "$ref": "#/$defs/__schema192"
-        },
-        "topic": {
-          "type": "string",
-          "enum": [
-            "pago_cod",
-            "envio",
-            "uso",
-            "duracion",
-            "talla_compat",
-            "cuidado",
-            "diferencial",
-            "resultados",
-            "garantia",
-            "otro"
-          ],
-          "description": "Tema, para cobertura y orden. No se muestra. duracion = «¿Cuánto me dura?»."
-        }
-      },
-      "required": [
-        "question",
-        "answer",
-        "topic"
-      ]
-    },
-    "__schema191": {
-      "type": "string"
-    },
-    "__schema192": {
-      "type": "string"
-    },
-    "__schema193": {
       "type": "object",
       "properties": {
         "key": {
@@ -4395,7 +4314,7 @@
       ],
       "additionalProperties": false
     },
-    "__schema194": {
+    "__schema178": {
       "anyOf": [
         {
           "$ref": "#/$defs/__schema19"
@@ -4403,26 +4322,131 @@
         {
           "type": "object",
           "properties": {
+            "eyebrow": {
+              "$ref": "#/$defs/__schema179"
+            },
             "heading": {
-              "$ref": "#/$defs/__schema109"
+              "$ref": "#/$defs/__schema181"
+            },
+            "heading_highlight": {
+              "$ref": "#/$defs/__schema183"
             },
             "body": {
-              "$ref": "#/$defs/__schema111"
+              "$ref": "#/$defs/__schema185"
             },
             "cta_label": {
-              "type": "string",
-              "minLength": 3,
-              "maxLength": 35,
-              "pattern": "^[^<>]*$"
+              "$ref": "#/$defs/__schema187"
+            },
+            "social_proof_text": {
+              "$ref": "#/$defs/__schema189"
+            },
+            "items": {
+              "$ref": "#/$defs/__schema191"
             }
           },
           "required": [
             "heading",
-            "body",
-            "cta_label"
+            "items"
           ]
         }
       ]
+    },
+    "__schema179": {
+      "description": "Rótulo corto sobre el título: «Preguntas frecuentes».",
+      "$ref": "#/$defs/__schema180"
+    },
+    "__schema180": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 28
+    },
+    "__schema181": {
+      "description": "Tranquilidad + «tus dudas/preguntas», 3 a 7 palabras. Ej.: «Resolvemos tus dudas antes de pedir».",
+      "$ref": "#/$defs/__schema182"
+    },
+    "__schema182": {
+      "type": "string"
+    },
+    "__schema183": {
+      "description": "1 o 2 palabras LITERALES del título que van en acento («tus dudas»).",
+      "$ref": "#/$defs/__schema184"
+    },
+    "__schema184": {
+      "type": "string",
+      "minLength": 3,
+      "maxLength": 20
+    },
+    "__schema185": {
+      "description": "Una frase de apoyo: dónde más resolver dudas (WhatsApp, soporte en español).",
+      "$ref": "#/$defs/__schema186"
+    },
+    "__schema186": {
+      "type": "string"
+    },
+    "__schema187": {
+      "description": "Verbo + beneficio sin riesgo: «Pedir y pagar al recibir».",
+      "$ref": "#/$defs/__schema188"
+    },
+    "__schema188": {
+      "type": "string",
+      "minLength": 4,
+      "maxLength": 24
+    },
+    "__schema189": {
+      "description": "Texto de apoyo editable; {rating} y {count} son tokens opcionales del resumen de reseñas.",
+      "$ref": "#/$defs/__schema190"
+    },
+    "__schema190": {
+      "type": "string"
+    },
+    "__schema191": {
+      "minItems": 3,
+      "maxItems": 8,
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/__schema192"
+      },
+      "description": "Orden COD: pago_cod, envio, uso, duracion, talla_compat, cuidado, diferencial, resultados, garantia al final."
+    },
+    "__schema192": {
+      "type": "object",
+      "properties": {
+        "question": {
+          "description": "Como la pensaría el comprador, 1ª persona y coloquial, una sola pregunta. Ej.: «¿Pago cuando me llegue?».",
+          "$ref": "#/$defs/__schema193"
+        },
+        "answer": {
+          "description": "1ª frase responde directo («Sí.», «Entre {min} y {max} días hábiles.»), 2ª el detalle, 3ª opcional la red de seguridad. Sin números, salvo en la de duración (el rendimiento que dio el comerciante).",
+          "$ref": "#/$defs/__schema194"
+        },
+        "topic": {
+          "type": "string",
+          "enum": [
+            "pago_cod",
+            "envio",
+            "uso",
+            "duracion",
+            "talla_compat",
+            "cuidado",
+            "diferencial",
+            "resultados",
+            "garantia",
+            "otro"
+          ],
+          "description": "Tema, para cobertura y orden. No se muestra. duracion = «¿Cuánto me dura?»."
+        }
+      },
+      "required": [
+        "question",
+        "answer",
+        "topic"
+      ]
+    },
+    "__schema193": {
+      "type": "string"
+    },
+    "__schema194": {
+      "type": "string"
     },
     "__schema195": {
       "type": "object",
@@ -4451,7 +4475,81 @@
           ]
         },
         "content": {
-          "$ref": "#/$defs/__schema194"
+          "$ref": "#/$defs/__schema178"
+        },
+        "images": {
+          "maxItems": 30,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/__schema13"
+          }
+        }
+      },
+      "required": [
+        "key",
+        "angle_id",
+        "hook_id",
+        "content"
+      ],
+      "additionalProperties": false
+    },
+    "__schema196": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/__schema19"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "heading": {
+              "$ref": "#/$defs/__schema109"
+            },
+            "body": {
+              "$ref": "#/$defs/__schema111"
+            },
+            "cta_label": {
+              "type": "string",
+              "minLength": 3,
+              "maxLength": 35,
+              "pattern": "^[^<>]*$"
+            }
+          },
+          "required": [
+            "heading",
+            "body",
+            "cta_label"
+          ]
+        }
+      ]
+    },
+    "__schema197": {
+      "type": "object",
+      "properties": {
+        "key": {
+          "$ref": "#/$defs/__schema12"
+        },
+        "angle_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hook_id": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/__schema12"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "content": {
+          "$ref": "#/$defs/__schema196"
         },
         "images": {
           "maxItems": 30,
@@ -4513,7 +4611,7 @@
     },
     "entries": {
       "minItems": 1,
-      "maxItems": 27,
+      "maxItems": 28,
       "type": "array",
       "items": {
         "$ref": "#/$defs/__schema0"

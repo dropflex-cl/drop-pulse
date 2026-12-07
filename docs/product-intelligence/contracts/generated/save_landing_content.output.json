@@ -176,7 +176,7 @@
             },
             "components": {
               "minItems": 1,
-              "maxItems": 27,
+              "maxItems": 28,
               "type": "array",
               "items": {
                 "$ref": "#/$defs/__schema3"

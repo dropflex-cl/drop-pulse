@@ -74,7 +74,7 @@ function applyExperience(disabled: string[] = []) {
       }),
     }),
     querySelectorAll: () => roots,
-    querySelector: () => ({ closest: () => main }),
+    querySelector: (selector: string) => selector === "[data-df-pdp-offer]" ? null : { closest: () => main },
     createElement: () => node("stream"),
     createComment: () => ({ isConnected: true, replaceWith: () => {} }),
     addEventListener: () => {},

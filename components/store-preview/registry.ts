@@ -3,6 +3,7 @@ import { PdpEmptyPreview } from "./pdp-empty";
 import type { ComponentType } from "react";
 import { BenefitDoubleBoxPreview } from "./benefit-double-box";
 import { BenefitUspsPreview } from "./benefit-usps";
+import { CommunityPhotosPreview } from "./community-photos";
 import { ComparisonTablePreview } from "./comparison-table";
 import { FaqAndTextPreview } from "./faq-and-text";
 import { GifStripPreview } from "./gif-strip";
@@ -62,6 +63,7 @@ const NATIVE_PREVIEWS: Record<string, ComponentType<PreviewProps<any>>> = {
   "image-with-benefits": ImageWithBenefitsPreview,
   "insta-story": InstaStoryPreview,
   "review-wall": ReviewWallPreview,
+  "community-photos": CommunityPhotosPreview,
   "comparison-table": ComparisonTablePreview,
   "faq-and-text": FaqAndTextPreview,
 };

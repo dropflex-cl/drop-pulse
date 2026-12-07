@@ -1,6 +1,6 @@
 import { DEFAULT_CONVERSION_SUPPORTS } from "@/lib/shopify/conversion-supports";
 import { LISTING_RULES } from "@/lib/copy/listing";
-import { CATALOG } from "@/lib/shopify/components/catalog";
+import { CATALOG, componentImageSlots } from "@/lib/shopify/components/catalog";
 import type { PersuasionJob } from "./persuasion-schemas";
 
 export interface ComponentCapability {
@@ -270,6 +270,7 @@ const CAPABILITIES: readonly ComponentCapability[] = [
     3,
     "low",
   ),
+  cap("community-photos", ["social_proof", "similarity_proof"], "body", 2, 5, 4, "very_low", ["photos"], ["real_customer_media_only"]),
   cap("offer-summary", ["close", "value"], "body", 2, 4, 3, "low"),
 ];
 export const COMPONENT_CAPABILITIES = [
@@ -296,7 +297,7 @@ export function componentCapabilityCatalog() {
       name: native?.name ?? "Ficha del producto",
       min_reviews: 0,
       available: true,
-      image_slots: native?.imageSlots ?? [],
+      image_slots: componentImageSlots(capability.component),
       rules: native?.rules ?? LISTING_RULES,
       forbidden: native?.forbidden ?? [],
     };

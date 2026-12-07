@@ -15,7 +15,8 @@ describe("PDP siempre visible y honesta", () => {
           images={{}}
         />,
       );
-      expect(html).toContain(`data-df-empty="${c.id}"`);
+      if (c.id === "community-photos") expect(html).toBe("");
+      else expect(html).toContain(`data-df-empty="${c.id}"`);
       expect(html).not.toMatch(
         /DropFlex|AliExpress|\{[a-z_]+\}|reseñas aprobadas|generar|\$\d/,
       );

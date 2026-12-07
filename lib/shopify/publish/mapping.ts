@@ -40,6 +40,7 @@ export const SLOT_METAFIELD: Record<
   >
 > = {
   "ugc-slider": { videos: { key: "ugc_videos", type: "list.file_reference" } },
+  "community-photos": { photos: { key: "community_photos_media", type: "list.file_reference" } },
   "stats-with-image": {
     collage: { key: "stats_with_image_images", type: "list.file_reference" },
   },
@@ -116,6 +117,7 @@ export interface PublishInput {
   disabledConversionComponents?: string[];
   listing: Listing;
   listingVariants?: LandingVariant[];
+  listingGalleries?: Record<string, PublishImage[]>;
   /** Componentes aprobados y en uso («Usar en la página»). */
   components: PublishComponent[];
   reviews: PublishReview[];
@@ -281,7 +283,7 @@ export function landingAtomicKeys(input: PublishInput): string[] {
   return [
     SHARED_METAFIELDS.conversionSupports.key,
     SHARED_METAFIELDS.reviewSummary.key,
-    ...(input.listingVariants ? [SHARED_METAFIELDS.landingListing.key] : []),
+    ...(input.listingVariants ? [SHARED_METAFIELDS.landingListing.key, SHARED_METAFIELDS.landingGallery.key] : []),
     ...(input.experienceManifest
       ? [SHARED_METAFIELDS.landingExperiences.key]
       : []),
@@ -361,7 +363,10 @@ export function productMetafields(
       mf(SHARED_METAFIELDS.accent.key, "color", input.accent.toLowerCase()),
     );
 
-  if (input.listingVariants)
+  if (input.listingVariants) {
+    const gallery = SHARED_METAFIELDS.landingGallery;
+    const files = [...new Set(Object.values(input.listingGalleries ?? {}).flatMap(items => items.flatMap(image => gids.get(image.key) ?? [])))];
+    if (files.length) set.push(mf(gallery.key, gallery.type, files));
     set.push(
       mf(
         SHARED_METAFIELDS.landingListing.key,
@@ -371,9 +376,16 @@ export function productMetafields(
           angle_id: v.angle_id,
           hook_id: v.hook_id,
           content: v.content,
+          ...(input.listingGalleries?.[v.key] ? {
+            gallery_indices: input.listingGalleries[v.key].flatMap(image => {
+              const index = files.indexOf(gids.get(image.key) ?? "");
+              return index < 0 ? [] : [index];
+            }),
+          } : {}),
         })),
       ),
     );
+  }
   const reviews = input.reviews;
   if (reviews.length) {
     const photos: string[] = [];

@@ -5,6 +5,7 @@ import { DndContext, TouchSensor, MouseSensor, KeyboardSensor, closestCenter, us
 import { SortableContext, arrayMove, rectSortingStrategy, sortableKeyboardCoordinates, useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { imageSelectionDuration, interactionTolerance } from "@/lib/tokens";
+import { GALLERY_MAX } from "@/lib/page-images/catalog";
 import { VISUAL_LIMITS } from "@/lib/product-intelligence/visual-schemas";
 import { useRouter } from "next/navigation";
 import { Button, EmptyState, IconButton, ImageTile, Notice, notify } from "@/components/df";
@@ -107,10 +108,10 @@ export function PageImagesScreen({ data, visual }: { data: ProductPageImages; vi
     </div>;
     if(o.chosen && o.render === "succeeded") return <SelectedImage key={o.id} option={o} order={o.id === cover?.id ? 1 : (index ?? 0)+2} busy={busy} onSelect={() => void remove(o)}>{actions}</SelectedImage>;
     return <article key={o.id} className="flex min-w-0 flex-col gap-2 rounded-lg border bg-card p-3">
-      {o.src ? <ImageTile src={o.src} alt="Imagen guardada del producto" disabled={busy || Boolean(cover && gallery.length >= 5)} onSelect={() => void pick(o)} /> : <p className="grid aspect-square place-items-center text-caption text-muted-foreground">{o.render === "failed" ? o.error ?? "No se pudo crear la imagen" : "Creando imagen…"}</p>}
+      {o.src ? <ImageTile src={o.src} alt="Imagen guardada del producto" disabled={busy || Boolean(cover && gallery.length >= GALLERY_MAX)} onSelect={() => void pick(o)} /> : <p className="grid aspect-square place-items-center text-caption text-muted-foreground">{o.render === "failed" ? o.error ?? "No se pudo crear la imagen" : "Creando imagen…"}</p>}
       <p className="text-label tabular-nums">{o.id === cover?.id ? "1 · Portada" : index !== undefined ? `${index + 2} · Galería` : "Disponible"}</p>
       {o.render === "succeeded" ? <div className="flex flex-wrap gap-2">
-        {!o.chosen ? <Button size="sm" disabled={busy || Boolean(cover && gallery.length >= 5)} onClick={() => void pick(o)}>Elegir</Button> : <Button size="sm" disabled={busy} onClick={() => void remove(o)}>Quitar</Button>}
+        {!o.chosen ? <Button size="sm" disabled={busy || Boolean(cover && gallery.length >= GALLERY_MAX)} onClick={() => void pick(o)}>Elegir</Button> : <Button size="sm" disabled={busy} onClick={() => void remove(o)}>Quitar</Button>}
         {o.id !== cover?.id ? <Button size="sm" variant="ghost" disabled={busy} onClick={() => void setCover(o)}>Usar de portada</Button> : null}
         {index !== undefined ? <><IconButton icon="arrow-up" label="Mover imagen antes" disabled={busy || index === 0} onClick={() => void move(index,-1)} /><IconButton icon="arrow-down" label="Mover imagen después" disabled={busy || index === gallery.length-1} onClick={() => void move(index,1)} /></> : null}
       </div> : null}

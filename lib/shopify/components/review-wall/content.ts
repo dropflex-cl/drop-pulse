@@ -10,7 +10,7 @@ export const reviewWall = defineComponent({
   file: "sections/df-review-wall.liquid",
   metafield: { namespace: "dropflex", key: "review_wall", type: "json" },
   media: [],
-  placement: "Cuerpo de la landing, después de las historias: un muro de reseñas dibujadas como publicaciones de Facebook, dos por fila en el teléfono para que la prueba no se vuelva un scroll eterno.",
+  placement: "Última sección de la landing, después de la garantía: un muro de reseñas dibujadas como publicaciones de Facebook, dos por fila en el teléfono para que la prueba no se vuelva un scroll eterno.",
   objection: "¿A gente como yo le llegó y le sirvió? ¿Las fotos del anuncio son reales o el producto llega distinto?",
   levers: [
     "Formato de red social: un comprador lee el pantallazo de una publicación como la palabra de otro comprador; una tarjeta de reseña, como marketing de la tienda.",
@@ -41,7 +41,7 @@ export const reviewWall = defineComponent({
     "Nombre: name del contenido propio o el autor de la reseña reutilizada.",
   ],
   rules: [
-    "Desarrolla los textos solicitados con body; nombre y calificación son opcionales. No requiere evidencia ni fotos para mostrarse.",
+    "Usa testimonios reales autorizados. Conserva el texto del comprador en body; nombre y calificación son opcionales.",
     "Al reutilizar una reseña, review_id recupera su texto, autor, fecha y fotos.",
     "Si hay suficientes, no repetir las que elegiste para review-slider: son dos lugares de la misma página.",
   ],

@@ -860,6 +860,13 @@ df-landing-content > [data-df-active] { display: contents; }
   :is(.df-purchase-cta, #es-popup-button)[data-df-es-shine]::after { animation: none !important; }
 }
 
+/* La cinta de beneficios y la de oferta conservan el contenido en modo estático. */
+:root[data-df-motion='off'] .df-scrolling-benefits__viewport { mask-image: none; }
+:root[data-df-motion='off'] .df-scrolling-benefits__track { width: auto; animation: none; }
+:root[data-df-motion='off'] .df-scrolling-benefits__set { flex: 1; flex-wrap: wrap; justify-content: center; }
+:root[data-df-motion='off'] .df-scrolling-benefits__set[aria-hidden='true'],
+:root[data-df-motion='off'] .df-scrolling-benefits [data-df-pause] { display: none; }
+
 /* Estructura visual compartida. Medidas de la grilla de 4px y tokens del tema. */
 .df-rich { box-sizing: border-box; --df-rich-touch: 44px; --df-rich-pad: calc(var(--df-gap) * 1.5); --df-rich-space: calc(var(--df-title-gap) * 1.5); padding-block: var(--df-rich-space); }
 .df-rich__heading { font-size: var(--df-title-size); text-align: center; margin-bottom: var(--df-title-gap); text-wrap: balance; }
@@ -913,6 +920,14 @@ df-landing-content > [data-df-active] { display: contents; }
   .df-mechanism.df-section-tone > .df-rich__grid { grid-template-columns: minmax(0, 1fr); }
 }
 @container store (min-width: 750px) { .df-rich__expert { flex-direction: row; align-items: center; } .df-rich__case-body { grid-template-columns: auto 1fr; align-items: center; } }
+
+/* _event/sections/df-offer-ticker.liquid */
+.df-offer-ticker > .df-event-countdown {
+  display: flex;
+  justify-content: center;
+  margin-block: var(--df-gap);
+  margin-inline: auto;
+}
 
 /* _event/snippets/df-event-badge.liquid */
 .df-event-badge {
@@ -1949,8 +1964,7 @@ html:not(.df-event-on) .df-product-event-badges { display: none; }
 }
 
 /* _landing/snippets/df-gallery-benefits.liquid */
-/* Tres tarjetas bajo el botón de compra.
-   Medidas: space-1/2/3, type-caption/label/metric-lg de design-system/tokens.json. */
+/* Tres beneficios breves antes de la oferta. Medidas: space-1/2/5 y type-caption/label. */
 .df-gallery-benefits-host:not(:has(.df-gallery-benefits)) { display: none; }
 .df-gallery-benefits-host { display: block; width: 100%; }
 
@@ -1961,9 +1975,7 @@ html:not(.df-event-on) .df-product-event-badges { display: none; }
 
 .df-gallery-benefits {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  align-items: stretch;
-  gap: 8px;
+  gap: 4px;
   padding: 0;
   margin: 0;
   list-style: none;
@@ -1971,25 +1983,19 @@ html:not(.df-event-on) .df-product-event-badges { display: none; }
 
 .df-gallery-benefits__item {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: 8px;
-  padding: 12px 8px;
-  border-radius: var(--df-radius-media);
-  background: var(--df-accent-soft);
   color: var(--df-fg);
   font-size: 12px;
   line-height: 16px;
   font-weight: 500;
-  text-align: center;
   overflow-wrap: anywhere;
-  text-wrap: balance;
 }
 
 .df-gallery-benefits__item .df-icon {
-  width: 28px;
-  height: 28px;
+  width: 20px;
+  height: 20px;
+  flex: none;
   color: var(--df-accent-ink);
 }
 
@@ -2327,6 +2333,36 @@ html:not(.df-event-on) .df-product-event-badges { display: none; }
 
 .df-benefit-usps__text strong {
   font-weight: 700;
+}
+
+/* community-photos/sections/df-community-photos.liquid */
+.df-community-photos {
+  max-width: var(--df-container);
+  margin-inline: auto;
+  padding: var(--df-gutter);
+}
+
+.df-community-photos__grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--df-gutter);
+  margin-block: var(--df-gutter) 0;
+  padding: 0;
+  list-style: none;
+}
+
+.df-community-photos__grid img {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: var(--df-radius);
+}
+
+@container store (min-width: 750px) {
+  .df-community-photos__grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 /* comparison-table/sections/df-comparison-table.liquid */

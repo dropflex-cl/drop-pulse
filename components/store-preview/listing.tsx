@@ -94,28 +94,33 @@ export function PurchaseConfidencePreview({ facts }: { facts: StoreFacts }) {
   </p>;
 }
 
-export function ListingPreview({ content, facts, slots }: ListingPreviewProps) {
+export function ListingPreview({ content, facts, images, slots }: ListingPreviewProps) {
   const packs = facts.packs ?? [];
+  const productImages = [...new Set([
+    images.cover?.[0] ?? facts.productImages?.[0] ?? facts.productImage,
+    ...(images.gallery?.length ? images.gallery : facts.productImages?.slice(1) ?? []),
+  ].filter((image): image is string => Boolean(image)))];
   const title = settingsOf("title"), subtitle = settingsOf("subtitle");
   return (
     <div className="df df-listing-preview">
-      <GalleryPreview facts={facts} />
+      <GalleryPreview facts={{ ...facts, productImage: productImages[0], productImages }} />
       <div className="df-listing-preview__details">
-        <GoogleRatingPreview facts={facts} />
         <h1 className="df df-heading df-title" style={{ marginBlock: `${px(title.margin_top)} ${px(title.margin_bottom)}` }}>{content.title || facts.productName}</h1>
-        <PricePreview facts={facts} />
+        <GoogleRatingPreview facts={facts} />
+        {slots?.top}
         {content.short_description ? <p className="df df-subtitle" style={{ "--df-subtitle-size": px(subtitle.text_size), marginBlock: `${px(subtitle.margin_top)} ${px(subtitle.margin_bottom)}` } as React.CSSProperties}>{content.short_description}</p> : null}
+        <ProductBenefitsPreview benefits={content.gallery_benefits} />
+        <PricePreview facts={facts} />
         {packs.length > 1 ? (
           <PackOffersPreview heading={content.offer_line} packs={packs} facts={facts} />
         ) : null}
         {slots?.afterPrice}
-        <div className="df df-purchase-cta" data-df-purchase-cta="">Pídelo ahora y paga al recibir</div>
+        <div id="df-product-purchase" className="df df-purchase-cta" data-df-purchase-cta="">Pídelo ahora y paga al recibir</div>
         <PurchaseCtaRuntime />
         <PurchaseConfidencePreview facts={facts} />
         {slots?.afterTrust}
         {slots?.afterButton}
         <div className="df-listing-preview__divider"><hr /></div>
-        <ProductBenefitsPreview benefits={content.gallery_benefits} />
         {slots?.afterBenefits}
       </div>
     </div>

@@ -160,6 +160,28 @@
             "dependency_stamp": {
               "$ref": "#/$defs/__schema3"
             },
+            "template": {
+              "type": "object",
+              "properties": {
+                "body_order": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "gallery_roles": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "body_order",
+                "gallery_roles"
+              ],
+              "additionalProperties": false
+            },
             "primary_direction": {},
             "canonical_reference": {
               "anyOf": [
@@ -273,6 +295,7 @@
           "required": [
             "etag",
             "dependency_stamp",
+            "template",
             "primary_direction",
             "canonical_reference",
             "components",
