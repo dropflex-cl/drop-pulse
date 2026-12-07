@@ -1,0 +1,8 @@
+{% assign df_html = block.settings.html %}
+{% if df_html == blank and block.settings.native_fallback %}{% assign df_html = product.description %}{% endif %}
+{% if df_html != blank %}
+  <div class="product__description rte quick-add-hidden">
+    {% if block.settings.heading != blank %}<h2>{{ block.settings.heading | escape }}</h2>{% endif %}
+    {{ df_html }}
+  </div>
+{% endif %}

@@ -1,0 +1,63 @@
+{%- liquid
+  assign data = block.settings
+  assign imagen = nil
+  assign show_pay = 'no'
+  assign show_stock = 'no'
+  assign show_alert = 'no'
+  assign codes = shop.enabled_payment_types
+  assign files = product.metafields.dropflex.shrine_files.value
+  if data.payment_methods.size > 0
+    assign codes = data.payment_methods
+  endif
+  if data.payment_image != nil
+    assign image = files[data.payment_image].preview_image
+    if image != blank
+      assign imagen = image | image_url: width: 1086
+    endif
+  elsif data.payment_asset != blank
+    assign imagen = data.payment_asset | asset_url
+  endif
+  if data.show_payment
+    assign show_pay = 'si'
+  endif
+  assign stock = data.stock_quantity
+  assign variant = product.selected_or_first_available_variant
+  if data.stock_type == 'live_variant' and variant.inventory_management == 'shopify'
+    assign stock = variant.inventory_quantity
+  endif
+  if stock != nil and stock > 0 and data.stock_message != blank
+    if data.stock_threshold == nil or stock <= data.stock_threshold
+      assign show_stock = 'si'
+    endif
+  endif
+  if data.show_alert
+    assign show_alert = 'si'
+  endif
+-%}
+{%- if show_pay == 'si' or show_stock == 'si' or show_alert == 'si' -%}
+  {% render 'df-shrine-payment-original',
+    id: block.id, product: product, imagen_pagos: imagen, texto_pagos: data.payment_intro,
+    mostrar_pagos: show_pay, mostrar_stock: show_stock, texto_stock: data.stock_message, stock: stock,
+    mostrar_alerta: show_alert, texto_alerta: data.alert, df_native_codes: codes,
+    color_stock: data.color_stock, fondo_stock: data.fondo_stock, color_alerta: data.color_alerta,
+    fondo_alerta: data.fondo_alerta, color_texto: data.color_texto, ancho_pagos: data.ancho_pagos
+  %}
+{%- endif -%}
+{%- if data.shipping_summary != blank or data.shipping_url != blank -%}
+  <div class="rte product__description">{{ data.shipping_summary }}{% if data.shipping_url != blank %} <a href="{{ data.shipping_url | escape }}">Envíos</a>{% endif %}</div>
+{%- endif -%}
+{%- if data.guarantee_summary != blank or data.guarantee_url != blank -%}
+  <div class="rte product__description">{{ data.guarantee_summary }}{% if data.guarantee_url != blank %} <a href="{{ data.guarantee_url | escape }}">Garantía</a>{% endif %}</div>
+{%- endif -%}
+{%- if data.size_guide_label != blank -%}
+  <details class="accordion__details">
+    <summary class="accordion__summary">{{ data.size_guide_label | escape }}</summary>
+    <div class="accordion__content rte">{{ data.size_guide_html }}
+      {% if data.size_guide_url != blank %}<a href="{{ data.size_guide_url | escape }}">{{ data.size_guide_label | escape }}</a>{% endif %}
+      {% if data.size_guide_image != nil %}
+        {% assign image = files[data.size_guide_image].preview_image %}
+        {% if image != blank %}{{ image | image_url: width: 900 | image_tag: loading: 'lazy' }}{% endif %}
+      {% endif %}
+    </div>
+  </details>
+{%- endif -%}
