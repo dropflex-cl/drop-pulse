@@ -1,0 +1,933 @@
+<!doctype html>
+<html lang="es-CL">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="description" content="Ficha de referencia de Gluco Tone con una simulación de pago contraentrega en Chile.">
+  <title>Gluco Tone · Ficha COD de ejemplo | DropFlex</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --background: #faf8f4;
+      --foreground: #221c18;
+      --muted-foreground: #665448;
+      --primary: #2f2019;
+      --primary-foreground: #fff;
+      --card: #fff;
+      --border: #e3d9cf;
+      --accent: #955333;
+      --accent-background: #f4ebe1;
+      --radius: .5rem;
+      --font-body: system-ui, sans-serif;
+      --font-heading: Georgia, serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--background); color: var(--foreground); font: 1rem/1.6 var(--font-body); }
+    a { color: inherit; }
+    a:focus-visible, button:focus-visible, summary:focus-visible, input:focus-visible, [tabindex="-1"]:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 4px;
+    }
+    button, summary { cursor: pointer; }
+    figure, h1, h2, h3, p, ul, ol, dl, dd { margin: 0; }
+    h1, h2 { font: 400 clamp(2.15rem, 4.6vw, 3.5rem)/1.06 var(--font-heading); letter-spacing: -.045em; text-wrap: balance; }
+    h1 { font-size: clamp(2.8rem, 6.8vw, 5rem); }
+    h3 { font-size: 1.02rem; line-height: 1.35; }
+    small { font-size: .85rem; }
+    [hidden] { display: none !important; }
+    [id] { scroll-margin-top: 1.5rem; }
+    .wrap { width: min(69rem, calc(100% - 2 * clamp(1rem, 4vw, 2.5rem))); margin-inline: auto; }
+    .card { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+    .button {
+      display: inline-flex;
+      min-height: 3rem;
+      align-items: center;
+      justify-content: center;
+      padding: .7rem 1.15rem;
+      border: 1px solid var(--primary);
+      border-radius: var(--radius);
+      background: var(--primary);
+      color: var(--primary-foreground);
+      font: inherit;
+      font-weight: 650;
+      text-align: center;
+      text-decoration: none;
+    }
+    .button:hover { background: #4b342a; }
+    .muted { color: var(--muted-foreground); }
+    .skip { position: absolute; left: 1rem; top: 1rem; z-index: 2; transform: translateY(-200%); }
+    .skip:focus { transform: translateY(0); }
+    .notice { padding: .55rem 1rem; background: var(--primary); color: var(--primary-foreground); text-align: center; font-size: .82rem; }
+    .header-inner, .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; flex-wrap: wrap; padding-block: 1.1rem; }
+    header { border-block-end: 1px solid var(--border); }
+    footer { border-block-start: 1px solid var(--border); }
+    .brand { font-size: 1.06rem; font-weight: 750; letter-spacing: -.025em; text-decoration: none; }
+    nav ul { display: flex; flex-wrap: wrap; gap: .5rem clamp(.75rem, 3vw, 1.6rem); padding: 0; list-style: none; font-size: .88rem; }
+    nav a { text-decoration: none; }
+    nav a:hover, .evidence-links a:hover { text-decoration: underline; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.7rem, 5vw, 4.4rem); align-items: center; padding-block: clamp(1.8rem, 6vw, 4.5rem); }
+    .photo {
+      display: grid;
+      place-items: center;
+      aspect-ratio: 1 / 1;
+      overflow: hidden;
+      background: #fff;
+    }
+    .photo img { display: block; width: 100%; height: 100%; object-fit: contain; }
+    figcaption { margin-top: .55rem; font-size: .8rem; }
+    .hero-copy, .intro { display: grid; gap: .95rem; align-content: start; }
+    .hero-copy .button { justify-self: start; }
+    .eyebrow { color: var(--accent); font-weight: 700; font-size: .8rem; letter-spacing: .045em; }
+    .lead { max-width: 39ch; font-size: 1.12rem; }
+    .facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); margin-block: .3rem; padding-block: 1rem; border-block: 1px solid var(--border); gap: .7rem; }
+    .fact dt { font-size: .76rem; color: var(--muted-foreground); }
+    .fact dd { font-size: .88rem; line-height: 1.45; font-weight: 650; margin-top: .2rem; }
+    .band { border-block: 1px solid var(--border); background: var(--accent-background); }
+    .split { display: grid; grid-template-columns: minmax(0, .88fr) minmax(0, 1fr); align-items: start; gap: clamp(1.6rem, 6vw, 5rem); padding-block: clamp(2.2rem, 6vw, 4.5rem); }
+    .rich > * + *, .stack > * + * { margin-top: .65rem; }
+    .offer { padding: clamp(1rem, 3vw, 1.65rem); }
+    .offer fieldset { margin: 0; padding: 0; border: 0; }
+    .offer legend { padding: 0; margin-bottom: .75rem; font-size: 1.05rem; font-weight: 700; }
+    .pack {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      align-items: center;
+      gap: .65rem;
+      padding: .75rem;
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      cursor: pointer;
+    }
+    .pack + .pack { margin-top: .55rem; }
+    .pack:has(input:checked) { border-color: var(--accent); background: var(--accent-background); }
+    .pack input { margin: 0; width: 1.1rem; height: 1.1rem; accent-color: var(--primary); }
+    .pack strong, .pack small { display: block; line-height: 1.45; }
+    .pack-price, .amount { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .totals { display: grid; gap: .3rem; margin-block: 1rem; }
+    .totals div { display: flex; justify-content: space-between; gap: .5rem; }
+    .totals .total { margin-top: .3rem; padding-top: .6rem; border-top: 1px solid var(--border); font-weight: 750; }
+    .offer .button { width: 100%; }
+    .offer .microcopy { margin-top: .6rem; font-size: .85rem; }
+    .section { padding-block: clamp(2rem, 5.6vw, 4.2rem); border-block-end: 1px solid var(--border); }
+    .section h2 + .grid, .section h2 + .faq { margin-top: 1.2rem; }
+    .section h2 + .lead, .simulation-note[hidden] + .lead { margin-top: .8rem; }
+    .grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .8rem; }
+    .grid > .card { padding: clamp(.9rem, 2vw, 1.3rem); }
+    .timeline { list-style-position: inside; padding: 0; margin-top: 1.25rem; }
+    .timeline li::marker { color: var(--accent); font-weight: 750; }
+    .timeline h3 { display: inline; }
+    .timeline p { margin-top: .35rem; }
+    .simulation-note { padding-block: .75rem; font-weight: 650; }
+    .faq { max-width: 50rem; }
+    details { border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
+    details + details { margin-top: .55rem; }
+    summary { padding: .8rem 1rem; font-weight: 650; line-height: 1.4; }
+    details > .answer { padding: 0 1rem .9rem; color: var(--muted-foreground); }
+    .analysis { padding-block: clamp(2rem, 5.6vw, 4.2rem); }
+    .analysis-body { display: grid; gap: 1.75rem; padding: .4rem clamp(1rem, 4vw, 1.6rem) 1.5rem; }
+    .analysis-body :is(ol, ul) { padding-left: 1.25rem; }
+    .analysis-body li + li { margin-top: .4rem; }
+    .analysis-body blockquote { margin: .55rem 0; padding: .6rem .85rem; border-inline-start: 2px solid var(--accent); }
+    .analysis-body code { overflow-wrap: anywhere; font-size: .86em; }
+    .aida { margin-top: .6rem; }
+    .aida div { padding-block: .45rem; border-bottom: 1px solid var(--border); }
+    .aida dt { font-weight: 700; }
+    .evidence-links { display: flex; flex-wrap: wrap; gap: .25rem 1.15rem; }
+    @media (max-width: 46rem) {
+      .hero, .split { grid-template-columns: minmax(0, 1fr); }
+      .hero figure { width: min(100%, 35rem); margin-inline: auto; }
+    }
+    @media (max-width: 31rem) {
+      .header-inner, .footer-inner { gap: .35rem; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      html { scroll-behavior: smooth; }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip button" href="#principal">Ir al contenido</a>
+  <header id="encabezado">
+    <p class="notice" id="aviso">Ejemplo de contraentrega · Sin pedidos habilitados</p>
+    <div class="wrap header-inner">
+      <a class="brand" href="#principal">DropFlex</a>
+      <nav aria-label="Ficha de producto">
+        <ul>
+          <li><a href="#producto">Producto</a></li>
+          <li><a href="#pedido">Simular pago</a></li>
+          <li><a href="#preguntas">Preguntas</a></li>
+        </ul>
+      </nav>
+    </div>
+  </header>
+
+  <main id="principal">
+    <section class="wrap hero" aria-labelledby="titulo">
+      <figure id="galeria">
+        <div class="photo card">
+          <img id="foto" width="1024" height="1024" alt="Frasco ámbar de Gluco Tone con gotero negro y rótulo frontal de 30 mL" fetchpriority="high">
+          <p id="foto-alternativa" class="muted" hidden>Foto del producto disponible en la ficha de Datazo.</p>
+        </div>
+        <figcaption class="muted" id="foto-pie">Foto de referencia publicada por Datazo.</figcaption>
+      </figure>
+      <div class="hero-copy" id="producto">
+        <p class="eyebrow">Gluco Tone · Suplemento en gotas</p>
+        <h1 id="titulo">Gotas líquidas de berberina</h1>
+        <p class="lead" id="benefit-line">Revisa el formato y los ingredientes declarados de Gluco Tone.</p>
+        <dl class="facts" id="atributos">
+          <div class="fact"><dt>Presentación</dt><dd>Frasco con gotero</dd></div>
+          <div class="fact"><dt>Contenido neto</dt><dd>30 mL según la foto</dd></div>
+          <div class="fact"><dt>Marca declarada</dt><dd>Clean Nutraceuticals</dd></div>
+        </dl>
+        <a class="button" href="#pedido">Ver packs y total</a>
+      </div>
+    </section>
+
+    <div class="band">
+      <div class="wrap split">
+        <section class="intro" id="ingredientes" aria-labelledby="ingredientes-titulo">
+          <h2 id="ingredientes-titulo">Ingredientes declarados</h2>
+          <div class="rich" id="ingredientes-texto">
+            <p>Berberina, canela de Ceilán, cromo, melón amargo y cúrcuma.</p>
+            <p class="muted">La fórmula completa y las cantidades por porción están pendientes de confirmar con el rotulado del lote.</p>
+          </div>
+        </section>
+        <section class="card offer" id="pedido" aria-labelledby="packs">
+          <fieldset>
+            <legend id="packs">Elige un pack</legend>
+            <div id="opciones-pack"></div>
+          </fieldset>
+          <noscript><p>Activa JavaScript para simular el pago contraentrega.</p></noscript>
+          <dl class="totals" id="totales" aria-live="polite" hidden>
+            <div><dt>Subtotal</dt><dd class="amount" id="subtotal"></dd></div>
+            <div><dt>Despacho simulado</dt><dd class="amount" id="tarifa"></dd></div>
+            <div class="total"><dt>Total simulado al recibir</dt><dd class="amount" id="total"></dd></div>
+          </dl>
+          <a class="button" id="simular" href="#despacho" hidden>Simular pago al recibir</a>
+          <div class="microcopy muted" id="aviso-compra"><p>Datazo mostraba esta variante sin disponibilidad. Los precios, los packs y el despacho son ilustrativos.</p></div>
+        </section>
+      </div>
+    </div>
+
+    <section class="wrap section" aria-labelledby="despacho">
+      <h2 id="despacho" tabindex="-1">Cómo funciona la contraentrega</h2>
+      <p id="resultado" class="simulation-note" role="status" hidden></p>
+      <p class="lead muted" id="despacho-resumen">La cobertura y los plazos reales quedan por confirmar.</p>
+      <ol class="grid timeline" id="pasos"></ol>
+    </section>
+
+    <section class="wrap section" id="preguntas" aria-labelledby="preguntas-titulo">
+      <h2 id="preguntas-titulo">Preguntas frecuentes</h2>
+      <div class="faq" id="acordeon"></div>
+    </section>
+
+    <section class="wrap section" aria-labelledby="posventa-titulo" id="posventa">
+      <h2 id="posventa-titulo">Cambios y devoluciones</h2>
+      <div id="posventa-texto" class="lead muted">
+        <p>Las condiciones de posventa y el canal de atención de esta tienda están por definir.</p>
+      </div>
+    </section>
+
+    <aside class="wrap analysis" aria-label="Notas de análisis">
+      <details id="analisis">
+        <summary>Revisar análisis comercial y fuentes</summary>
+        <div class="analysis-body">
+          <section class="stack" aria-labelledby="jtbd">
+            <h3 id="jtbd">Jobs to Be Done</h3>
+            <blockquote>Cuando comparo un suplemento en gotas por internet, quiero ver qué trae el frasco, saber cuánto terminaré pagando y cuándo se cobra, para decidir si me conviene hacer un pedido.</blockquote>
+            <p>Hipótesis para personas adultas en Chile que ya están comparando este formato. La duda funcional es el contenido del frasco. La duda de confianza es cuánto se cobrará al recibir y quién responderá ante un problema.</p>
+            <p>El disparador es encontrar el producto en una búsqueda. Las alternativas son seguir comparando, revisar la etiqueta en una tienda física o aplazar la decisión. Las dudas sobre el rotulado, la cobertura y el costo final pueden frenar el pedido.</p>
+          </section>
+
+          <section aria-labelledby="aida">
+            <h3 id="aida">AIDA aplicado a la ficha</h3>
+            <dl class="aida">
+              <div><dt>Atención</dt><dd>El encabezado identifica el producto y la foto muestra el frasco con gotero.</dd></div>
+              <div><dt>Interés</dt><dd>Los atributos y la lista de ingredientes responden qué contiene la presentación.</dd></div>
+              <div><dt>Deseo</dt><dd>El comprador puede comparar los packs y anticipar el cobro con el despacho desglosado.</dd></div>
+              <div><dt>Acción</dt><dd>«Simular pago al recibir» muestra el total y explica la confirmación y la entrega.</dd></div>
+            </dl>
+          </section>
+
+          <section class="stack" aria-labelledby="decision">
+            <h3 id="decision">Viabilidad contraentrega</h3>
+            <p>El producto queda en evaluación. El 7 de diciembre de 2026, Datazo mostraba <strong>$1 CLP y la variante sin disponibilidad</strong>. El precio coincide con el valor <code>100</code> de la respuesta Ajax de Shopify, que aplica una escala de 100. Ese valor publicado y el stock observado impiden usarlos para estimar una oferta operativa.</p>
+            <p>Datazo describe efectos sobre glucosa, antojos y energía. Esas afirmaciones se mantienen fuera de la propuesta comercial. La ficha de referencia tampoco acredita la composición completa del lote o el respaldo de una alegación de salud en Chile.</p>
+            <ul>
+              <li><strong>Producto y proveedor.</strong> Confirmar costo puesto en bodega, inventario, rotulado completo, responsable en Chile y documentación aplicable.</li>
+              <li><strong>Despacho y posventa.</strong> Confirmar comunas cubiertas, plazos, costo de ida y devolución, medios que acepta el transportista al entregar y política de la tienda.</li>
+              <li><strong>Economía del pedido.</strong> Para cada entrega cobrada, calcular ingreso neto menos producto, despacho, comisión contraentrega y adquisición. Para medir el resultado de la operación, incorporar también los costos de pedidos despachados y no cobrados.</li>
+              <li><strong>Validación.</strong> Si la operación se habilita, medir pedidos confirmados entre los ingresados, entregas cobradas entre las despachadas y margen después de devoluciones.</li>
+            </ul>
+            <p>Los precios de esta maqueta son hipotéticos. El ahorro del pack de dos compara su subtotal con dos packs de un frasco. El despacho se suma una vez por pedido.</p>
+          </section>
+
+          <section class="stack" aria-labelledby="datos">
+            <h3 id="datos">Datos DropFlex y fuentes</h3>
+            <p>El elemento <code>dropflex-product</code> contiene la fila JSON de borrador. Incluye variante, packs, activo de galería, evidencia, despacho, políticas y secciones ordenadas. Los IDs de Shopify de Datazo se conservan como evidencia del origen.</p>
+            <div class="evidence-links">
+              <a href="https://datazo.cl/products/gotas-liquidas-suplemento-berberina">Ficha pública de Datazo</a>
+              <a href="https://datazo.cl/products/gotas-liquidas-suplemento-berberina.js">Datos Ajax de Shopify</a>
+              <a href="https://www.bcn.cl/leychile/navegar?idNorma=71271">Reglamento Sanitario de los Alimentos</a>
+              <a href="https://www.sernac.cl/portal/618/w3-propertyvalue-20982.html">SERNAC · Comercio electrónico</a>
+            </div>
+          </section>
+        </div>
+      </details>
+    </aside>
+  </main>
+
+  <footer id="pie">
+    <div class="wrap footer-inner">
+      <small class="muted">DropFlex · Ficha de ejemplo</small>
+      <nav aria-label="Ayuda">
+        <ul>
+          <li><a href="#despacho">Despacho</a></li>
+          <li><a href="#posventa">Cambios y devoluciones</a></li>
+          <li><a href="#analisis">Análisis y fuentes</a></li>
+        </ul>
+      </nav>
+    </div>
+  </footer>
+
+  <script type="application/json" id="dropflex-product">
+{
+  "id": "71bc42c6-7b35-4542-8def-02f7e38c528c",
+  "title": "Gotas líquidas de berberina",
+  "handle": "gotas-liquidas-berberina",
+  "vendor": "Clean Nutraceuticals",
+  "product_type": "Suplemento en gotas líquidas",
+  "category": "Suplementos",
+  "tags": [
+    "berberina",
+    "gotas líquidas",
+    "contraentrega",
+    "demo"
+  ],
+  "description": "Gluco Tone es un suplemento en gotas líquidas de Clean Nutraceuticals. La foto de referencia muestra 30 mL y declara berberina, canela de Ceilán, cromo, melón amargo y cúrcuma.",
+  "description_html": "<p>Gluco Tone es un suplemento en gotas líquidas de Clean Nutraceuticals. La foto de referencia muestra 30 mL y declara berberina, canela de Ceilán, cromo, melón amargo y cúrcuma.<\/p><p>La fórmula completa y las cantidades por porción están pendientes de confirmar con el rotulado del lote.<\/p>",
+  "base_info": "Referencia: Gluco Tone de Clean Nutraceuticals, comercializado en la ficha de Datazo. Maqueta de oferta para personas adultas en Chile.",
+  "locale": "es-CL",
+  "market": "CL",
+  "currency": "CLP",
+  "price": 24990,
+  "compare_at_price": null,
+  "cost": null,
+  "pdp_status": "draft",
+  "options": [
+    {
+      "name": "Presentación",
+      "values": [
+        "Frasco de 30 mL"
+      ]
+    }
+  ],
+  "seo": {
+    "title": "Gluco Tone · Gotas líquidas de berberina",
+    "description": "Ficha de referencia de Gluco Tone. Revisa el formato, los ingredientes declarados y una simulación de pago contraentrega.",
+    "share_media_id": "bottle"
+  },
+  "pdp": {
+    "schema_version": 1,
+    "profile": "custom",
+    "default_variant_id": "frasco-30",
+    "variants": [
+      {
+        "id": "frasco-30",
+        "title": "Frasco de 30 mL",
+        "selected_options": {
+          "Presentación": "Frasco de 30 mL"
+        },
+        "price": 24990,
+        "compare_at_price": null,
+        "currency": "CLP",
+        "available": false,
+        "inventory_source": "untracked",
+        "requires_shipping": true,
+        "media_ids": [
+          "bottle"
+        ]
+      }
+    ],
+    "packs": {
+      "uno": {
+        "id": "uno",
+        "title": "1 frasco",
+        "subtitle": "30 mL por frasco",
+        "paid_units": 1,
+        "received_units": 1,
+        "variant_ids": [
+          "frasco-30"
+        ],
+        "price": 24990,
+        "unit_price": 24990,
+        "currency": "CLP",
+        "available": false,
+        "free_shipping": false
+      },
+      "dos": {
+        "id": "dos",
+        "title": "2 frascos",
+        "subtitle": "30 mL por frasco",
+        "paid_units": 2,
+        "received_units": 2,
+        "variant_ids": [
+          "frasco-30"
+        ],
+        "price": 42990,
+        "unit_price": 21495,
+        "savings_amount": 6990,
+        "comparison_basis": "single_unit_price",
+        "currency": "CLP",
+        "available": false,
+        "free_shipping": false
+      }
+    },
+    "campaigns": {},
+    "media": {
+      "bottle": {
+        "type": "image",
+        "source": "url",
+        "url": "https://cdn.shopify.com/s/files/1/0803/0057/2899/files/c4366a83-74b1-465c-8211-469da1459e6d.jpg?v=1796629092",
+        "width": 1024,
+        "height": 1024,
+        "mime_type": "image/jpeg",
+        "alt": "Frasco ámbar de Gluco Tone con gotero negro y rótulo frontal de 30 mL",
+        "evidence_id": "datazo-image"
+      }
+    },
+    "evidence": {
+      "datazo-page": {
+        "status": "verified",
+        "kind": "merchant_record",
+        "source_url": "https://datazo.cl/products/gotas-liquidas-suplemento-berberina",
+        "source_reference": "Ficha pública de Datazo, consultada el 7 de diciembre de 2026",
+        "notes": "Nombre comercial Gluco Tone. La descripción enumera berberina, canela de Ceilán, cromo, melón amargo y cúrcuma. Datazo muestra $1 CLP; el dato describe la publicación, no un precio operativo."
+      },
+      "datazo-ajax": {
+        "status": "verified",
+        "kind": "merchant_record",
+        "source_url": "https://datazo.cl/products/gotas-liquidas-suplemento-berberina.js",
+        "source_reference": "Respuesta Ajax de Shopify, consultada el 7 de diciembre de 2026",
+        "notes": "Producto Datazo 15557908725987, variante 69118566039779, SKU publicado Gotas Líquidas Suplemento Berberina Canela, código 159080. available=false, price=100 en escala Ajax; equivale a $1 CLP. Sin cantidad de inventario publicada."
+      },
+      "datazo-image": {
+        "status": "verified",
+        "kind": "merchant_record",
+        "source_url": "https://cdn.shopify.com/s/files/1/0803/0057/2899/files/c4366a83-74b1-465c-8211-469da1459e6d.jpg?v=1796629092",
+        "source_reference": "Foto del envase publicada por Datazo",
+        "release_status": "pending",
+        "notes": "Se ve la presentación en gotero y el volumen frontal de 30 mL. Verificación de la imagen publicada, no del rotulado del lote."
+      },
+      "label-pending": {
+        "status": "pending",
+        "kind": "merchant_record",
+        "source_reference": "Ficha técnica y rotulado del lote",
+        "notes": "Pendientes la fórmula completa, cantidades por porción, información del responsable en Chile y respaldo de comercialización aplicable."
+      },
+      "cod-pending": {
+        "status": "pending",
+        "kind": "policy",
+        "source_reference": "Condiciones operativas de la tienda de ejemplo",
+        "notes": "Confirmar cobertura, tarifas, medios aceptados al entregar, plazos y canal de posventa con el comercio y el transportista."
+      },
+      "demo": {
+        "status": "placeholder",
+        "kind": "other",
+        "source_reference": "Simulación de dos packs y tarifa plana de despacho",
+        "notes": "Precios y despacho hipotéticos. La página no recibe pedidos. Todas las opciones se mantienen no disponibles para venta."
+      },
+      "sernac": {
+        "status": "verified",
+        "kind": "policy",
+        "source_url": "https://www.sernac.cl/portal/618/w3-propertyvalue-20982.html",
+        "source_reference": "SERNAC · Derechos en el comercio electrónico"
+      },
+      "rsa": {
+        "status": "verified",
+        "kind": "policy",
+        "source_url": "https://www.bcn.cl/leychile/navegar?idNorma=71271",
+        "source_reference": "Reglamento Sanitario de los Alimentos, arts. 110 y 534–538"
+      }
+    },
+    "reviews": {},
+    "delivery": {
+      "summary": {
+        "text": "El despacho de esta simulación tiene una tarifa plana. La cobertura y los plazos reales quedan por confirmar."
+      },
+      "policy_id": "shipping",
+      "shipping_cost": 3990,
+      "currency": "CLP",
+      "free_shipping": false,
+      "eligible_pack_ids": [
+        "uno",
+        "dos"
+      ],
+      "milestones": [
+        {
+          "id": "confirmacion",
+          "title": "Confirmación",
+          "detail": {
+            "text": "El comercio verifica stock, cobertura y total."
+          }
+        },
+        {
+          "id": "entrega",
+          "title": "Entrega y pago",
+          "detail": {
+            "text": "El cliente paga el monto confirmado al momento de recibir."
+          }
+        }
+      ]
+    },
+    "guarantee": {
+      "policy_id": "refund",
+      "label": "Cambios y devoluciones",
+      "body_html": "<p>Las condiciones de posventa y el canal de atención de esta tienda están por definir.<\/p>",
+      "evidence_id": "cod-pending"
+    },
+    "storefront": {
+      "store_id": "dropflex-demo",
+      "name": "DropFlex",
+      "brand_summary": {
+        "text": "Vista de ejemplo de venta contraentrega en Chile."
+      },
+      "payment_methods": [
+        {
+          "code": "cod",
+          "label": "Pago al recibir",
+          "enabled": false
+        }
+      ],
+      "policies": {
+        "shipping": {
+          "type": "shipping",
+          "label": "Despacho",
+          "url": "#despacho",
+          "market": "CL"
+        },
+        "refund": {
+          "type": "refund",
+          "label": "Cambios y devoluciones",
+          "url": "#posventa",
+          "market": "CL"
+        }
+      },
+      "navigation": [
+        {
+          "label": "Producto",
+          "url": "#producto"
+        },
+        {
+          "label": "Simular pago",
+          "url": "#pedido"
+        },
+        {
+          "label": "Preguntas",
+          "url": "#preguntas"
+        }
+      ],
+      "footer_navigation": [
+        {
+          "label": "Despacho",
+          "policy_id": "shipping"
+        },
+        {
+          "label": "Cambios y devoluciones",
+          "policy_id": "refund"
+        }
+      ]
+    },
+    "appearance": {
+      "color_tokens": {
+        "background": "#faf8f4",
+        "foreground": "#221c18",
+        "primary": "#2f2019",
+        "card": "#ffffff",
+        "border": "#e3d9cf"
+      },
+      "font_body": "system-ui",
+      "font_heading": "Georgia",
+      "button_radius_px": 8,
+      "respect_reduced_motion": true,
+      "scroll_to_top": {
+        "enabled": false
+      }
+    },
+    "sections": [
+      {
+        "id": "aviso",
+        "type": "announcement_bar",
+        "region": "header",
+        "enabled": true,
+        "content": {
+          "phrase": {
+            "text": "Ejemplo de contraentrega · Sin pedidos habilitados"
+          },
+          "show_phrase": true
+        }
+      },
+      {
+        "id": "encabezado",
+        "type": "site_header",
+        "region": "header",
+        "enabled": true,
+        "content": {
+          "store_ref": "dropflex-demo"
+        }
+      },
+      {
+        "id": "galeria",
+        "type": "gallery",
+        "region": "product_main",
+        "enabled": true,
+        "content": {
+          "featured_item_id": "portada",
+          "items": [
+            {
+              "id": "portada",
+              "role": "other",
+              "media_id": "bottle",
+              "caption": "Foto de referencia publicada por Datazo.",
+              "evidence_id": "datazo-image"
+            }
+          ]
+        }
+      },
+      {
+        "id": "producto",
+        "type": "identity",
+        "region": "product_main",
+        "enabled": true,
+        "content": {
+          "title_override": "Gotas líquidas de berberina",
+          "benefit_line": "Revisa el formato y los ingredientes declarados de Gluco Tone."
+        }
+      },
+      {
+        "id": "atributos",
+        "type": "benefits",
+        "region": "product_main",
+        "enabled": true,
+        "content": {
+          "items": [
+            {
+              "id": "formato",
+              "label": "Presentación",
+              "text": "Frasco con gotero",
+              "evidence_id": "datazo-image"
+            },
+            {
+              "id": "volumen",
+              "label": "Contenido neto",
+              "text": "30 mL según la foto",
+              "evidence_id": "datazo-image"
+            },
+            {
+              "id": "marca",
+              "label": "Marca declarada",
+              "text": "Clean Nutraceuticals",
+              "evidence_id": "datazo-page"
+            }
+          ]
+        }
+      },
+      {
+        "id": "ingredientes",
+        "type": "description",
+        "region": "product_main",
+        "enabled": true,
+        "content": {
+          "heading": "Ingredientes declarados",
+          "body_html_override": "<p>Berberina, canela de Ceilán, cromo, melón amargo y cúrcuma.<\/p><p>La fórmula completa y las cantidades por porción están pendientes de confirmar con el rotulado del lote.<\/p>"
+        }
+      },
+      {
+        "id": "packs",
+        "type": "pricing_packs",
+        "region": "product_main",
+        "enabled": true,
+        "content": {
+          "heading": "Elige un pack",
+          "default_pack_id": "uno",
+          "pack_ids": [
+            "uno",
+            "dos"
+          ],
+          "provider": "internal",
+          "show_price": true,
+          "show_compare_at_price": false,
+          "show_per_unit": true,
+          "show_savings": true,
+          "update_native_price": false
+        }
+      },
+      {
+        "id": "pedido",
+        "type": "purchase_trust",
+        "region": "product_main",
+        "enabled": true,
+        "content": {
+          "cta": {
+            "label": "Simular pago al recibir",
+            "action": "scroll_to_section",
+            "target_section_id": "despacho"
+          },
+          "payment_intro": "Pago al recibir · Modalidad simulada",
+          "payment_method_codes": [
+            "cod"
+          ],
+          "show_payment": true,
+          "inventory_notice": {
+            "enabled": false,
+            "source": "hidden",
+            "evidence_id": "datazo-ajax"
+          },
+          "alert": {
+            "enabled": true,
+            "body_html": "<p>Datazo mostraba esta variante sin disponibilidad. Los precios, los packs y el despacho son ilustrativos.<\/p>",
+            "evidence_id": "demo"
+          },
+          "shipping_summary": {
+            "text": "Tarifa de despacho ilustrativa para ambos packs."
+          },
+          "shipping_policy_id": "shipping",
+          "guarantee_policy_id": "refund"
+        }
+      },
+      {
+        "id": "despacho",
+        "type": "shipping_timeline",
+        "region": "body",
+        "enabled": true,
+        "content": {
+          "heading": "Cómo funciona la contraentrega",
+          "show_estimates": false
+        }
+      },
+      {
+        "id": "preguntas",
+        "type": "faq",
+        "region": "body",
+        "enabled": true,
+        "content": {
+          "title_top": "Preguntas frecuentes",
+          "first_open": true,
+          "one_at_a_time": true,
+          "items": [
+            {
+              "id": "contenido",
+              "question": "¿Qué muestra la ficha del producto?",
+              "answer_html": "<p>Un frasco con gotero. La foto de referencia indica 30 mL y el nombre Gluco Tone.<\/p>",
+              "evidence_id": "datazo-image"
+            },
+            {
+              "id": "rotulado",
+              "question": "¿Dónde veo la fórmula completa?",
+              "answer_html": "<p>La ficha de referencia enumera cinco ingredientes. Para confirmar la fórmula y las cantidades por porción hace falta el rotulado completo del lote.<\/p>",
+              "evidence_id": "label-pending"
+            },
+            {
+              "id": "cod",
+              "question": "¿Cómo funciona el pago contraentrega?",
+              "answer_html": "<p>En este ejemplo, el total a pagar al recibir es el subtotal del pack más el despacho simulado. Los medios que aceptaría el transportista se confirmarían antes de habilitar los pedidos.<\/p>",
+              "evidence_id": "demo"
+            },
+            {
+              "id": "stock",
+              "question": "¿Hay stock para hacer un pedido?",
+              "answer_html": "<p>Datazo marcaba la variante como no disponible el 7 de diciembre de 2026. Los packs de esta vista son simulados.<\/p>",
+              "evidence_id": "datazo-ajax"
+            },
+            {
+              "id": "devoluciones",
+              "question": "¿Dónde se consultarían cambios y devoluciones?",
+              "answer_html": "<p>En la política del comercio que gestione el pedido. La política y su canal de atención están pendientes de definir para esta propuesta.<\/p>",
+              "evidence_id": "cod-pending"
+            }
+          ]
+        }
+      },
+      {
+        "id": "posventa",
+        "type": "guarantee",
+        "region": "body",
+        "enabled": true,
+        "content": {
+          "label": "Cambios y devoluciones",
+          "policy_id": "refund",
+          "show_link": false
+        }
+      },
+      {
+        "id": "resenas",
+        "type": "written_reviews",
+        "region": "body",
+        "enabled": false,
+        "content": {
+          "review_ids": []
+        }
+      },
+      {
+        "id": "testimonios",
+        "type": "testimonials_video",
+        "region": "body",
+        "enabled": false,
+        "content": {
+          "items": []
+        }
+      },
+      {
+        "id": "comunidad",
+        "type": "community",
+        "region": "body",
+        "enabled": false,
+        "content": {
+          "photos": []
+        }
+      },
+      {
+        "id": "pie",
+        "type": "site_footer",
+        "region": "footer",
+        "enabled": true,
+        "content": {
+          "store_ref": "dropflex-demo",
+          "policy_ids": [
+            "shipping",
+            "refund"
+          ],
+          "payment_method_codes": [
+            "cod"
+          ]
+        }
+      }
+    ]
+  }
+}
+  </script>
+  <script>
+    const byId = (id) => document.getElementById(id);
+    const product = JSON.parse(byId('dropflex-product').textContent);
+    const { pdp } = product;
+    const content = (id) => pdp.sections.find((section) => section.id === id).content;
+    const priceFormat = new Intl.NumberFormat(product.locale, { style: 'currency', currency: product.currency });
+    const formatPrice = (price) => priceFormat.format(price);
+
+    function element(tag, value, className) {
+      const node = document.createElement(tag);
+      if (value !== undefined) node.textContent = value;
+      if (className) node.className = className;
+      return node;
+    }
+
+    // Demo HTML fields are authored in this file. Merchant HTML requires sanitization before rendering.
+    function renderCopy(id, html) {
+      const template = document.createElement('template');
+      template.innerHTML = html;
+      byId(id).replaceChildren(template.content);
+    }
+
+    const gallery = content('galeria');
+    const cover = gallery.items.find((item) => item.id === gallery.featured_item_id);
+    const photo = pdp.media[cover.media_id];
+    byId('foto').addEventListener('error', () => {
+      byId('foto').hidden = true;
+      byId('foto-alternativa').hidden = false;
+    });
+    byId('foto').src = photo.url;
+    byId('foto').alt = photo.alt;
+    byId('foto-pie').textContent = cover.caption;
+
+    byId('aviso').textContent = content('aviso').phrase.text;
+    byId('titulo').textContent = content('producto').title_override;
+    byId('benefit-line').textContent = content('producto').benefit_line;
+    byId('atributos').replaceChildren(...content('atributos').items.map(({ label, text }) => {
+      const item = element('div', undefined, 'fact');
+      item.append(element('dt', label), element('dd', text));
+      return item;
+    }));
+    byId('ingredientes-titulo').textContent = content('ingredientes').heading;
+    renderCopy('ingredientes-texto', content('ingredientes').body_html_override);
+
+    const packSection = content('packs');
+    const purchase = content('pedido');
+    const cta = byId('simular');
+    const result = byId('resultado');
+    let selectedPack = pdp.packs[packSection.default_pack_id];
+    byId('packs').textContent = packSection.heading;
+    renderCopy('aviso-compra', purchase.alert.body_html);
+    cta.textContent = purchase.cta.label;
+    cta.href = '#' + purchase.cta.target_section_id;
+
+    function updateTotal(pack) {
+      selectedPack = pack;
+      byId('subtotal').textContent = formatPrice(pack.price);
+      byId('tarifa').textContent = formatPrice(pdp.delivery.shipping_cost);
+      byId('total').textContent = formatPrice(pack.price + pdp.delivery.shipping_cost);
+      result.textContent = '';
+      result.hidden = true;
+    }
+
+    function renderPack(pack) {
+      const label = element('label', undefined, 'pack');
+      const input = element('input');
+      input.type = 'radio';
+      input.name = 'pack-simulado';
+      input.value = pack.id;
+      input.checked = pack.id === packSection.default_pack_id;
+      input.addEventListener('change', () => updateTotal(pack));
+
+      const identity = element('span');
+      identity.append(element('strong', pack.title), element('small', pack.subtitle, 'muted'));
+      if (packSection.show_savings && pack.savings_amount > 0) {
+        identity.append(element('small', 'Ahorro de ' + formatPrice(pack.savings_amount) + ' frente a dos packs de 1', 'muted'));
+      }
+      const price = element('span', undefined, 'pack-price');
+      price.append(element('strong', formatPrice(pack.price)));
+      if (packSection.show_per_unit && pack.received_units > 1) {
+        price.append(element('small', formatPrice(pack.unit_price) + ' c/u', 'muted'));
+      }
+      label.append(input, identity, price);
+      return label;
+    }
+
+    // Both packs are available for illustration. The draft offers no live checkout.
+    byId('opciones-pack').append(...packSection.pack_ids.map((id) => renderPack(pdp.packs[id])));
+    updateTotal(selectedPack);
+    byId('totales').hidden = false;
+    cta.hidden = false;
+    cta.addEventListener('click', () => {
+      const total = formatPrice(selectedPack.price + pdp.delivery.shipping_cost);
+      result.textContent = selectedPack.title + ' · Total simulado de ' + total + ' al recibir.';
+      result.hidden = false;
+      byId(purchase.cta.target_section_id).focus({ preventScroll: true });
+    });
+
+    byId('despacho').textContent = content('despacho').heading;
+    byId('despacho-resumen').textContent = pdp.delivery.summary.text;
+    for (const { title, detail } of pdp.delivery.milestones) {
+      const item = element('li', undefined, 'card');
+      item.append(element('h3', title), element('p', detail.text, 'muted'));
+      byId('pasos').append(item);
+    }
+
+    const faq = content('preguntas');
+    byId('preguntas-titulo').textContent = faq.title_top;
+    faq.items.forEach(({ id, question, answer_html }, index) => {
+      const accordion = element('details');
+      if (faq.one_at_a_time) accordion.name = 'preguntas-producto';
+      accordion.open = faq.first_open && index === 0;
+      const answer = element('div', undefined, 'answer');
+      answer.id = 'respuesta-' + id;
+      accordion.append(element('summary', question), answer);
+      byId('acordeon').append(accordion);
+      renderCopy(answer.id, answer_html);
+    });
+    byId('posventa-titulo').textContent = pdp.guarantee.label;
+    renderCopy('posventa-texto', pdp.guarantee.body_html);
+  </script>
+</body>
+</html>
