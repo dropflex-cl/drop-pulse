@@ -44,12 +44,12 @@ La comparación se hizo con las páginas de producto públicas a 390 px y 1280 p
 | Valoración y beneficios | PetsPup muestra valoración y beneficios junto al título. | Los beneficios pertenecen a la primera pantalla. La valoración requiere su fuente y sus datos. |
 | Precio, packs y compra | PetsPup muestra varias ofertas. Datazo mostraba el precio de un kit y el estado «Agotado». | Conserva el precio nativo, el botón amplio y las opciones que reconoce el motor de compra. El kit usa EasySell con sus componentes configurados. |
 | Videos | PetsPup sitúa videos inmediatamente después de la compra. La ficha pública de Datazo carecía del bloque. | Muestra tarjetas si hay videos referenciados. Los controles configurados son visibles y las estrellas requieren una nota. |
-| Separadores | PetsPup utiliza transiciones antes de la tabla y del recorrido. | Usa separadores más bajos, con colores coherentes y sin iconografía de mascotas por defecto. |
+| Separadores | PetsPup utiliza transiciones antes de la tabla y del recorrido. | Conserva las capas, medidas y animaciones de ShrineEnry. Cada ficha puede ajustar el separador. |
 | Comparativa | PetsPup compara características con una alternativa. El bloque estaba guardado en el borrador del kit. | Conserva la columna principal y las alternativas de la ficha. Los nombres largos admiten saltos de línea en móvil. |
 | Descripción y «Así funciona» | Datazo mostraba la descripción y cuatro escenas. PetsPup conecta cuatro tarjetas a lo largo de la página. | Limita el ancho del texto y usa una superficie suave para diferenciar el recorrido. Cada tarjeta mantiene su imagen y rótulo. |
 | FAQ | PetsPup usa escena central y acordeón. Datazo mostraba preguntas en una composición de dos columnas sin escena. | Con imagen principal se mantiene la escena interactiva. El acordeón se centra y ocupa una columna cuando falta la imagen. |
-| Comunidad | PetsPup usa fotos en movimiento. En Datazo, las fotos del kit estaban en el borrador. | Usa navegación manual por defecto y conserva las leyendas de las fotos. |
-| Cinta informativa | La referencia ubica la cinta cerca del cierre. | Una cinta sin campaña se lee de un vistazo y se apila en móvil. La variante animada sigue disponible. |
+| Comunidad | PetsPup usa fotos en movimiento. En Datazo, las fotos del kit estaban en el borrador. | Conserva la galería animada de ShrineEnry y las leyendas de las fotos. La navegación manual sigue disponible en la configuración del bloque. |
+| Cinta informativa | La referencia ubica la cinta cerca del cierre. | Conserva las dos cintas animadas de ShrineEnry. La lista estática apilada sigue disponible al desactivar la cinta posterior y dejar el contador apagado. |
 | Despacho | La referencia enlaza a sus políticas. Datazo deriva la consulta a su formulario. | El resumen aparece junto a la compra y el acordeón respeta el ancho de lectura. El cronograma requiere etapas y plazos. |
 | Garantía y cambios | PetsPup destaca una garantía de 45 días. Datazo tiene un canal de consulta. | Una garantía con plazo puede mostrar la cifra. El bloque informativo presenta su título y enlace sin dejar un espacio reservado para la cifra. |
 | Reseñas | La referencia muestra tarjetas. La ficha del kit aún carece de reseñas verificadas. | Las reseñas publicadas usan tarjetas. Si hay un mensaje de estado vacío, ocupa un espacio breve. |
@@ -61,7 +61,7 @@ El preparador genera archivos y realiza lecturas de Supabase cuando se seleccion
 
 Guarda el acento en `pdp.appearance.color_tokens.brand`, por ejemplo `"#2367b4"`, al editar la ficha o enviarla por el MCP. Sin un hex válido, la ficha usa verde salvia `#355c50`. El publicador deriva fondos claros, bordes, tinta, cintas y botones para cada bloque. Admite hex de tres o seis dígitos con o sin `#`.
 
-Los colores de `presentation` de cada sección tienen prioridad. Los tonos calculados se envían en el documento del producto, así que un cambio de color se ve en la tienda al volver a publicar la ficha.
+Los colores de `presentation` de cada sección tienen prioridad. La paleta solo completa campos de color y conserva las variantes de diseño, tamaños y animaciones de ShrineEnry y de la ficha. Los tonos calculados se envían en el documento del producto, así que un cambio de color se ve en la tienda al volver a publicar la ficha.
 
 ## Enviar el template desde DropFlex
 
