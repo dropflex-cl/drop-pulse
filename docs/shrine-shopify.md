@@ -57,6 +57,12 @@ La comparación se hizo con las páginas de producto públicas a 390 px y 1280 p
 
 El preparador genera archivos y realiza lecturas de Supabase cuando se selecciona esa fuente.
 
+### Color de acento por producto
+
+Guarda el acento en `pdp.appearance.color_tokens.brand`, por ejemplo `"#2367b4"`, al editar la ficha o enviarla por el MCP. Sin un hex válido, la ficha usa verde salvia `#355c50`. El publicador deriva fondos claros, bordes, tinta, cintas y botones para cada bloque. Admite hex de tres o seis dígitos con o sin `#`.
+
+Los colores de `presentation` de cada sección tienen prioridad. Los tonos calculados se envían en el documento del producto, así que un cambio de color se ve en la tienda al volver a publicar la ficha.
+
 ## Enviar el template desde DropFlex
 
 En el catálogo y las fichas de producto, DropFlex comprueba los temas de la tienda al abrir la app, al volver a ella y cada minuto mientras está visible. Busca ShrineEnry PRO en el tema activo y en la biblioteca.

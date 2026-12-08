@@ -58,7 +58,8 @@
 .df-shrine-entry--guarantee .egt-text a { color: inherit; text-underline-offset: .2em; }
 
 .df-shrine-offer {
-  background: rgba(var(--color-foreground), .055);
+  background: var(--df-shrine-offer-bg, rgba(var(--color-foreground), .055));
+  color: var(--df-shrine-offer-text, rgb(var(--color-foreground)));
   border-block: .1rem solid rgba(var(--color-foreground), .12);
 }
 .df-shrine-offer ul {
@@ -121,6 +122,10 @@ html[data-df-shrine-cod-active] #es-sticky,
 }
 
 [data-df-shrine-easysell]:empty { display: none; }
+[data-df-shrine-colored] :is(#es-popup-button, .es-popup-button):not(:disabled, [aria-disabled="true"]) {
+  background-color: var(--df-shrine-cod-bg) !important;
+  color: var(--df-shrine-cod-text) !important;
+}
 
 [data-df-shrine-bundle-native],
 .shopify-section:not([data-df-shrine-bundle-ready]):has(df-shrine-purchase[data-checkout="easysell_bundle"]) sticky-atc {

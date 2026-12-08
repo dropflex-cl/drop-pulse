@@ -2477,6 +2477,9 @@
           "properties": {
             "color_tokens": {
               "type": "object",
+              "properties": {
+                "brand": {"type": "string", "description": "Acento de la landing Shopify. Acepta hex de 3 o 6 dígitos con o sin #. Si falta o es inválido, se usa #355c50. Shopify deriva los tonos de cada sección."}
+              },
               "additionalProperties": {"type": "string", "description": "Texto con [n] donde se inserta la cantidad, si la fuente está disponible."}
             },
             "font_body": {"type": "string", "description": "Texto con [n] donde se inserta la cantidad, si la fuente está disponible."},
