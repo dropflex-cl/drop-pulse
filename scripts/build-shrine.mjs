@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { buildShrineFiles, shrineReleasePath, shrineSourceBucket, shrineSourceObject, shrineSourcePath } from "../lib/shopify/shrine/release.mjs";
 import { readTheme, readThemeArchive, writeThemeArchive } from "../lib/shopify/shrine/source.mjs";
+import { checkShrineArchive } from "./check-shrine.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const envPath = join(root, ".env.local");
@@ -31,7 +32,8 @@ async function run() {
     : await downloadSource();
 
   const files = await buildShrineFiles(theme);
-  const zip = await writeThemeArchive(theme, files, join(root, shrineReleasePath));
+  const zip = await writeThemeArchive(theme, files, join(root, shrineReleasePath),
+    (bytes) => checkShrineArchive(theme, bytes, Object.keys(files)));
   const version = createHash("sha256").update(zip).digest("hex").slice(0, 12);
   console.log(`Tema de Shopify preparado · ${version} · ${zip.byteLength} bytes`);
 }

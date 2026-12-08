@@ -12,3 +12,8 @@
 ## Precio y packs
 
 - Antes de calcular el precio o los packs de un producto, pregunta cuánto paga el comerciante al proveedor por unidad. Usa el importe que indique como base del cálculo, aunque el catálogo ya tenga un costo registrado.
+
+## Validación obligatoria del template de Shopify
+
+- Después de terminar cada funcionalidad o corrección del template, ejecuta `npm run check:shopify` y `npm run test:shopify`. Ambas deben pasar antes de cerrar el cambio, hacer commit o hacer push. Para las pruebas que requieren el ZIP de ShrineEnry, una ejecución que las omite queda pendiente.
+- `check:shopify` prueba el ZIP completo generado con Shopify Theme Check y las reglas de importación de los archivos modificados. El build y la preparación del template deben fallar si la validación encuentra una regresión. Corrige los errores nuevos en las fuentes del template y vuelve a ejecutar ambos comandos.

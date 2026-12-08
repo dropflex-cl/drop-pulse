@@ -2,10 +2,11 @@
   "private": true,
   "scripts": {
     "dev": "next dev",
-    "build": "node scripts/build-shrine.mjs && next build",
+    "build": "npm run check:shopify && next build",
     "start": "next start",
     "lint": "eslint .",
     "shopify:prepare": "node scripts/prepare-shrine.mjs",
+    "check:shopify": "node scripts/build-shrine.mjs",
     "test:shopify": "node --test lib/shopify/shrine/shrine.test.mjs"
   },
   "dependencies": {
@@ -35,6 +36,7 @@
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@shopify/liquid-html-parser": "^2.12.3",
+    "@shopify/theme-check-node": "4.1.0",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",

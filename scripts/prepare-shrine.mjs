@@ -7,6 +7,7 @@ import { readTheme, writeThemeArchive } from "../lib/shopify/shrine/source.mjs";
 import { buildShrineFiles, shrineReleaseName, shrineSourcePath } from "../lib/shopify/shrine/release.mjs";
 import { buildProductPayload, validator } from "../lib/shopify/shrine/payload.mjs";
 import { keys, namespace } from "../lib/shopify/shrine/values.mjs";
+import { checkShrineArchive } from "./check-shrine.mjs";
 
 const root = resolve(import.meta.dirname, "..");
 const readJson = async (path) => JSON.parse(await readFile(path, "utf8"));
@@ -72,7 +73,7 @@ async function run() {
   }
   await mkdir(out, { recursive: true, mode: 0o700 });
   const zipPath = join(out, shrineReleaseName);
-  await writeThemeArchive(theme, output, zipPath);
+  await writeThemeArchive(theme, output, zipPath, (bytes) => checkShrineArchive(theme, bytes, Object.keys(output)));
   await writeFile(join(out, "metafield-definitions.json"), JSON.stringify(definitions(), null, 2) + "\n");
   if (plan) {
     const path = join(out, values.sample ? "product-example.plan.json" : "product.plan.json");
