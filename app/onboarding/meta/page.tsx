@@ -43,14 +43,17 @@ async function MetaStep({ searchParams }: Pick<PageProps<"/onboarding/meta">, "s
           <div>
             <dt className="text-muted-foreground">Cuenta publicitaria</dt>
             <dd className="break-words font-medium">{meta.ad_account_name}</dd>
+            <dd className="break-all text-muted-foreground">ID {meta.ad_account_id}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Página de Facebook</dt>
             <dd className="break-words font-medium">{meta.page_name}</dd>
+            <dd className="break-all text-muted-foreground">ID {meta.page_id}</dd>
           </div>
           <div>
             <dt className="text-muted-foreground">Píxel</dt>
             <dd className="break-words font-medium">{meta.pixel_name}</dd>
+            <dd className="break-all text-muted-foreground">ID {meta.pixel_id}</dd>
           </div>
         </dl>
         <Button asChild className="h-10 w-full">

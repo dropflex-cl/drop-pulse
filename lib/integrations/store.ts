@@ -26,7 +26,7 @@ export async function shopifyConnection(userId: string) {
 export async function metaConnection(userId: string) {
   const db = await createClient();
   const { data, error } = await db.from("meta_connections")
-    .select("authorization_id, status, token_expires_at, data_access_expires_at, ad_account_name, page_name, pixel_name")
+    .select("authorization_id, status, token_expires_at, data_access_expires_at, ad_account_id, ad_account_name, page_id, page_name, pixel_id, pixel_name")
     .eq("user_id", userId).maybeSingle();
   if (error) databaseError("Leer conexión Meta", error);
   return data;

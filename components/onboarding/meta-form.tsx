@@ -82,7 +82,9 @@ export function MetaAssetsForm({ authorization, accounts, pages, defaultAccount 
           }}
         >
           <option value="" disabled>Elige una cuenta</option>
-          {accounts.map((asset) => <option key={asset.id} value={asset.id}>{asset.name} · {asset.currency}</option>)}
+          {accounts.map((asset) => (
+            <option key={asset.id} value={asset.id}>ID {asset.id} · {asset.name} · {asset.currency}</option>
+          ))}
         </Select>
       </div>
       <div className="space-y-2">
@@ -91,7 +93,9 @@ export function MetaAssetsForm({ authorization, accounts, pages, defaultAccount 
           aria-invalid={state?.field === "page" || undefined}
         >
           <option value="" disabled>Elige una página</option>
-          {pages.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}
+          {pages.map((asset) => (
+            <option key={asset.id} value={asset.id}>ID {asset.id} · {asset.name}</option>
+          ))}
         </Select>
       </div>
       <div className="space-y-2">
@@ -100,7 +104,9 @@ export function MetaAssetsForm({ authorization, accounts, pages, defaultAccount 
           disabled={!pixels.length} aria-busy={loadingPixels} aria-invalid={state?.field === "pixel" || undefined}
         >
           <option value="" disabled>{pixelPlaceholder}</option>
-          {pixels.map((asset) => <option key={asset.id} value={asset.id}>{asset.name}</option>)}
+          {pixels.map((asset) => (
+            <option key={asset.id} value={asset.id}>ID {asset.id} · {asset.name}</option>
+          ))}
         </Select>
         <span role="status" className="sr-only">{loadingPixels ? pixelPlaceholder : null}</span>
         {pixelResult?.error && (
