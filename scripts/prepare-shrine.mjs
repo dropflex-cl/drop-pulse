@@ -4,7 +4,7 @@ import { resolve, join } from "node:path";
 import { parseArgs } from "node:util";
 import { createClient } from "@supabase/supabase-js";
 import { readTheme, writeThemeArchive } from "../lib/shopify/shrine/source.mjs";
-import { adaptTheme } from "../lib/shopify/shrine/theme.mjs";
+import { buildShrineFiles, shrineReleaseName, shrineSourcePath } from "../lib/shopify/shrine/release.mjs";
 import { buildProductPayload, validator } from "../lib/shopify/shrine/payload.mjs";
 import { keys, namespace } from "../lib/shopify/shrine/values.mjs";
 
@@ -54,12 +54,10 @@ async function run() {
     throw new Error("Elige una fuente con --sample, --document o --product-id acompañado de --owner-id.");
   }
   if (values["file-refs"] && sources.length === 0) throw new Error("--file-refs requiere una ficha de producto.");
-  const archive = values.theme ?? join(root, "../documentation/ShrineEnry/ShrineEnry-PRO.zip");
+  const archive = values.theme ?? join(root, shrineSourcePath);
   const out = resolve(values.out ?? join(root, ".shopify-build"));
   const theme = readTheme(archive);
-  const output = adaptTheme(theme);
-  for (const name of ["description", "support"]) output["snippets/df-shrine-" + name + ".liquid"] =
-    await readFile(join(root, "lib/shopify/shrine/liquid", name + ".liquid"), "utf8");
+  const output = await buildShrineFiles(theme);
   let plan;
   if (sources.length) {
     const contract = await readJson(join(root, "docs/product.json"));
@@ -73,7 +71,7 @@ async function run() {
     plan = buildProductPayload(product, theme, { fileGids, ownerId: values["owner-id"] });
   }
   await mkdir(out, { recursive: true, mode: 0o700 });
-  const zipPath = join(out, "ShrineEnry-DropFlex.zip");
+  const zipPath = join(out, shrineReleaseName);
   await writeThemeArchive(theme, output, zipPath);
   await writeFile(join(out, "metafield-definitions.json"), JSON.stringify(definitions(), null, 2) + "\n");
   if (plan) {

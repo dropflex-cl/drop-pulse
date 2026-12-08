@@ -8,7 +8,7 @@ import { oauthCookieOptions } from "@/lib/integrations/oauth-state";
 import { sessionUserId } from "@/lib/integrations/session";
 import { isShopifyDomain, shopifyAuthorizeUrl } from "@/lib/integrations/shopify";
 import {
-  installShopifyTheme, MAX_THEME_ZIP_BYTES, publishShopifyTheme, pushShopifyTemplate, shopifyTemplateStatus,
+  installShopifyTheme, publishShopifyTheme, pushShopifyTemplate, shopifyTemplateStatus,
   TemplateSyncError, ThemePublicationStopped, type ThemePublication,
 } from "@/lib/integrations/shopify-template";
 import { shopifyConnection, shopifyIsConnected } from "@/lib/integrations/store";
@@ -25,6 +25,7 @@ const publication = z.object({ shop, themeId, activeThemeId: themeId.nullable() 
 const requestBody = z.discriminatedUnion("action", [
   z.object({ action: z.literal("authorize") }),
   z.object({ action: z.literal("finish") }),
+  publication.omit({ themeId: true }).extend({ action: z.literal("install"), version }),
   publication.extend({ action: z.literal("publish"), version }),
   z.object({
     action: z.literal("push"),
@@ -109,21 +110,6 @@ export async function POST(request: NextRequest) {
     if (request.headers.get("origin") !== appOrigin()) return json({ error: "Solicitud no válida." }, 403);
     const userId = await sessionUserId();
     if (!userId) return json({ error: "Vuelve a iniciar sesión en DropFlex." }, 401);
-    if (request.headers.get("content-type")?.startsWith("multipart/form-data")) {
-      if (await readPublication(request, userId)) return json({ kind: "publishing" }, 202);
-      if (Number(request.headers.get("content-length")) > MAX_THEME_ZIP_BYTES + 100_000) {
-        return json({ error: "Selecciona un ZIP de hasta 4 MB." }, 413);
-      }
-      const form = await request.formData().catch(() => null);
-      const archive = form?.get("archive");
-      const target = publication.omit({ themeId: true }).safeParse({
-        shop: form?.get("shop"), activeThemeId: form?.get("activeThemeId") || null,
-      });
-      if (!(archive instanceof File) || !target.success) return json({ error: "Selecciona el ZIP de ShrineEnry." }, 400);
-      const intent = await installShopifyTheme(userId, target.data.shop, target.data.activeThemeId, archive);
-      return await schedulePublication(userId, intent, startedAt);
-    }
-
     const parsed = requestBody.safeParse(await request.json().catch(() => null));
     if (!parsed.success) return json({ error: "Solicitud no válida." }, 400);
 
@@ -132,6 +118,13 @@ export async function POST(request: NextRequest) {
       if (!shop || !shopifyIsConnected(shop)) throw new ConnectionError("expired");
       const url = await shopifyAuthorizeUrl(userId, shop.shop_domain, "/protected");
       return json({ url });
+    }
+
+    if (parsed.data.action === "install") {
+      if (await readPublication(request, userId)) return json({ kind: "publishing" }, 202);
+      const { shop, activeThemeId, version } = parsed.data;
+      const intent = await installShopifyTheme(userId, shop, activeThemeId, version);
+      return await schedulePublication(userId, intent, startedAt);
     }
 
     if (parsed.data.action === "publish") {

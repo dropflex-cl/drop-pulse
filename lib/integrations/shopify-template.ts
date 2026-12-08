@@ -8,7 +8,8 @@ import { ConnectionError } from "./errors";
 import { hasShopifyThemePermissions, refreshShopifyConnection, shopifyQuery, withShopifyLease } from "./shopify";
 import { integrationToken, isExpired, shopifyConnection, shopifyIsConnected } from "./store";
 import { themeFromFiles } from "@/lib/shopify/shrine/source.mjs";
-import { adaptTheme, optionalThemeSourceFiles, themeSourceFiles } from "@/lib/shopify/shrine/theme.mjs";
+import { buildShrineFiles, shrineReleasePath } from "@/lib/shopify/shrine/release.mjs";
+import { optionalThemeSourceFiles, themeSourceFiles } from "@/lib/shopify/shrine/theme.mjs";
 import { templateRevision, themeFileMatches } from "@/lib/shopify/shrine/revision.mjs";
 
 const FILE_BODY = /* GraphQL */ `
@@ -74,7 +75,6 @@ const LAYOUT = "layout/theme.liquid";
 const TEMPLATE = "templates/product.dropflex.json";
 const SHRINE_MARKER = "sections/enri-barra-urgencia.liquid";
 const THEME_NAME_PREFIX = "DropFlex ShrineEnry";
-export const MAX_THEME_ZIP_BYTES = 4_000_000;
 
 type Shop = NonNullable<Awaited<ReturnType<typeof shopifyConnection>>>;
 type ThemeFile = {
@@ -100,13 +100,31 @@ type CurrentTemplate = { kind: "current" } & VisibleTheme;
 export type TemplateStatus =
   | { kind: "none" }
   | CurrentTemplate
-  | ({ kind: "setup"; shop: string; processing: boolean } & ActiveTheme)
+  | ({ kind: "setup"; shop: string; processing: boolean; version: string } & ActiveTheme)
   | { kind: "publishing" }
   | { kind: "permissions"; shop: string }
   | ({ kind: "available"; installed: boolean } & VisibleTheme);
 
 export class TemplateSyncError extends Error {}
 export class ThemePublicationStopped extends TemplateSyncError {}
+
+async function readRelease() {
+  try {
+    const bytes = await readFile(join(/*turbopackIgnore: true*/ process.cwd(), shrineReleasePath));
+    return { bytes, version: createHash("sha256").update(bytes).digest("hex") };
+  } catch {
+    throw new TemplateSyncError("El ZIP de ShrineEnry todavía no está disponible en el servidor.");
+  }
+}
+
+let cachedRelease: ReturnType<typeof readRelease> | undefined;
+function themeRelease() {
+  if (process.env.NODE_ENV !== "production") return readRelease();
+  return cachedRelease ??= readRelease().catch((error: unknown) => {
+    cachedRelease = undefined;
+    throw error;
+  });
+}
 
 async function fileContent(file: ThemeFile, signal: AbortSignal) {
   if (typeof file.body?.content === "string") return file.body.content;
@@ -158,14 +176,9 @@ async function templatePlan(query: ThemeQuery, theme: StoreTheme, signal: AbortS
 
   let files: Record<string, string>;
   try {
-    files = adaptTheme(themeFromFiles((filename: string) => bodies.get(filename)!), { preserveTracking: true });
+    files = await buildShrineFiles(themeFromFiles((filename: string) => bodies.get(filename)!), { preserveTracking: true });
   } catch {
     throw new TemplateSyncError(`El tema ${theme.name} tiene cambios incompatibles con el template de DropFlex.`);
-  }
-  for (const name of ["description", "support"]) {
-    files[`snippets/df-shrine-${name}.liquid`] = await readFile(
-      join(process.cwd(), "lib", "shopify", "shrine", "liquid", `${name}.liquid`), "utf8",
-    );
   }
   return { theme, files, sourceLayout: bodies.get(LAYOUT)!, version: templateRevision(files) };
 }
@@ -243,8 +256,9 @@ export async function shopifyTemplateStatus(userId: string): Promise<TemplateSta
   const query = themeQuery(shop, token, signal);
   const { plan, themes } = await selectTemplate(query, signal);
   if (!plan) {
+    const { version } = await themeRelease();
     return {
-      kind: "setup", shop: shop.shop_domain,
+      kind: "setup", shop: shop.shop_domain, version,
       ...activeTheme(themes),
       processing: themes.some(({ name, processing, processingFailed }) =>
         processing && !processingFailed && /shrine|dropflex/i.test(name)),
@@ -377,18 +391,14 @@ async function stageThemeArchive(query: ThemeQuery, name: string, zip: Blob, sig
 }
 
 export async function installShopifyTheme(
-  userId: string, shop: string, activeThemeId: string | null, archive: File,
+  userId: string, shop: string, activeThemeId: string | null, expectedVersion: string,
 ): Promise<ThemePublication> {
-  if (!/\.zip$/i.test(archive.name) || archive.size > MAX_THEME_ZIP_BYTES) {
-    throw new TemplateSyncError("Selecciona un ZIP de ShrineEnry de hasta 4 MB.");
-  }
-  const bytes = Buffer.from(await archive.arrayBuffer());
-  if (bytes.length < 4 || bytes.readUInt32LE() !== 0x04034b50) {
-    throw new TemplateSyncError("El archivo seleccionado no es un ZIP válido.");
-  }
-  const revision = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
-  const name = `${THEME_NAME_PREFIX} ${revision}`;
   return withTemplateShop(userId, shop, async (query, signal) => {
+    const { bytes, version } = await themeRelease();
+    if (version !== expectedVersion) {
+      throw new TemplateSyncError("Hay una versión nueva de ShrineEnry. Comprueba el aviso antes de instalar.");
+    }
+    const name = `${THEME_NAME_PREFIX} ${version.slice(0, 16)}`;
     const { plan, themes } = await selectTemplate(query, signal);
     assertActiveTheme(themes, activeThemeId);
     const existing = themes.find((theme) => theme.name === name && !theme.processingFailed);

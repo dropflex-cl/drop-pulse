@@ -33,8 +33,14 @@ El preparador genera archivos y realiza lecturas de Supabase cuando se seleccion
 
 En el catálogo y las fichas de producto, DropFlex comprueba los temas de la tienda al abrir la app, al volver a ella y cada minuto mientras está visible. Busca ShrineEnry PRO en el tema activo y en la biblioteca.
 
-Si falta ShrineEnry, selecciona el ZIP preparado con `npm run shopify:prepare` en el aviso y pulsa **Instalar y publicar**. DropFlex carga el ZIP a un destino temporal de Shopify, crea el tema y espera a que Shopify termine de procesarlo. Luego aplica y verifica la versión desplegada de `product.dropflex` y activa el tema para los compradores. El aviso muestra qué tema quedará activo antes de iniciar el envío. El ZIP admitido por el formulario tiene un máximo de 4 MB.
+Si falta ShrineEnry, pulsa **Instalar y publicar**. DropFlex toma el ZIP de su despliegue, lo carga a un destino temporal de Shopify y espera a que Shopify termine de procesar el tema. Luego verifica `product.dropflex` y activa el tema para los compradores. El aviso muestra la versión y qué tema quedará activo antes de iniciar el envío.
 
 Si ShrineEnry ya está en la biblioteca, el aviso ofrece publicar ese tema y aplica la versión actual del template en el mismo paso cuando hay cambios. Si el tema activo cambia durante la instalación, el aviso pide comprobar nuevamente el destino.
 
 **Enviar template a Shopify** actualiza los archivos gestionados por DropFlex cuando ShrineEnry ya es el tema activo. La carga de medios y la asignación de `product.dropflex` a cada producto se hacen por separado. La app necesita permisos de temas y la exención de Shopify para crear, actualizar y publicar. [Crear tema](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/themeCreate) · [Publicar tema](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/themePublish)
+
+## ZIP del despliegue
+
+La fuente de producción es `shrine/ShrineEnry-PRO.zip` en el bucket privado `theme-artifacts` de Supabase. La migración crea el bucket. El acceso del build usa `NEXT_PUBLIC_SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY`.
+
+`npm run build` recompone el tema con los Liquid, las secciones y los templates del código que se está desplegando. El ZIP resultante va incluido en la función de instalación. Cada despliegue publica su propia versión del ZIP, identificada por su huella SHA-256. Un cambio del tema base requiere reemplazar el objeto privado y desplegar de nuevo. En desarrollo, el build usa el ZIP original del workspace si está disponible.

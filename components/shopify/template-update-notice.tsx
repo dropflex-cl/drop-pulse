@@ -1,12 +1,10 @@
 "use client";
 
 import { Layers3, LoaderCircle } from "lucide-react";
-import { useCallback, useEffect, useId, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { Card, CardDescription, CardTitle } from "@/components/ui/card";
 import { FormAlert } from "@/components/ui/form-alert";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
 import type { TemplateStatus } from "@/lib/integrations/shopify-template";
 
 const ENDPOINT = "/api/shopify/template";
@@ -28,7 +26,6 @@ export function TemplateUpdateNotice() {
   const [error, setError] = useState<string>();
   const [busy, setBusy] = useState(false);
   const [confirmed, setConfirmed] = useState<"updated" | "published">();
-  const archiveId = useId();
   const updating = useRef(false);
   const check = useRef<AbortController | null>(null);
 
@@ -69,7 +66,7 @@ export function TemplateUpdateNotice() {
 
   const act = useCallback(async (
     operation: "authorize" | "push" | "install" | "publish" | "finish",
-    payload?: Record<string, string | null> | FormData,
+    payload?: Record<string, string | null>,
   ) => {
     if (updating.current) return;
     updating.current = true;
@@ -82,9 +79,8 @@ export function TemplateUpdateNotice() {
     try {
       const response = await fetch(ENDPOINT, {
         method: "POST",
-        ...(payload instanceof FormData
-          ? { body: payload }
-          : { headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: operation, ...payload }) }),
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: operation, ...payload }),
       });
       if (operation === "authorize") {
         const { url } = await readResponse<{ url: string }>(response);
@@ -114,15 +110,6 @@ export function TemplateUpdateNotice() {
     return () => window.clearInterval(timer);
   }, [act, error, publishing]);
 
-  function install(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (status?.kind !== "setup") return;
-    const form = new FormData(event.currentTarget);
-    form.set("shop", status.shop);
-    form.set("activeThemeId", status.activeThemeId ?? "");
-    void act("install", form);
-  }
-
   function publishDraft() {
     if ((status?.kind !== "available" && status?.kind !== "current") || status.role !== "UNPUBLISHED") return;
     void act("publish", {
@@ -141,20 +128,14 @@ export function TemplateUpdateNotice() {
   let action: React.ReactNode;
   if (status?.kind === "setup") {
     title = status.processing ? "Shopify está importando ShrineEnry" : "Instala y publica ShrineEnry";
-    description = status.activeTheme
-      ? <>Al publicar, ShrineEnry reemplazará a <strong className="font-medium text-foreground">{status.activeTheme}</strong> como tema visible de la tienda.</>
-      : "ShrineEnry quedará visible para los compradores cuando Shopify termine de procesarlo.";
+    description = <>La versión <span className="font-mono">{status.version.slice(0, 10)}</span> de ShrineEnry quedará activa en tu tienda{status.activeTheme && <> en lugar de <strong className="font-medium text-foreground">{status.activeTheme}</strong></>}.</>;
     action = !status.processing && (
-      <form className="space-y-3" onSubmit={install}>
-        <div className="space-y-1.5">
-          <Label htmlFor={archiveId}>ZIP de ShrineEnry</Label>
-          <Input id={archiveId} name="archive" type="file" accept=".zip,application/zip" required disabled={busy} className="h-auto py-2" />
-        </div>
-        <Button type="submit" disabled={busy} className="h-10 w-full">
-          {busy && <LoaderCircle aria-hidden="true" className="animate-spin" />}
-          {busy ? "Cargando ZIP en Shopify…" : "Instalar y publicar"}
-        </Button>
-      </form>
+      <Button type="button" onClick={() => void act("install", {
+        shop: status.shop, activeThemeId: status.activeThemeId, version: status.version,
+      })} disabled={busy} className="h-10 w-full">
+        {busy && <LoaderCircle aria-hidden="true" className="animate-spin" />}
+        {busy ? "Cargando tema en Shopify…" : "Instalar y publicar"}
+      </Button>
     );
   } else if (status?.kind === "available" && status.role === "MAIN") {
     title = status.installed ? "Hay una nueva versión del template" : "Template de DropFlex disponible";

@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import { mcpConfiguration } from "./lib/mcp/oauth";
+import { shrineReleasePath } from "./lib/shopify/shrine/release.mjs";
 
 const nextConfig: NextConfig = {
   cacheComponents: true,
@@ -18,7 +19,7 @@ const nextConfig: NextConfig = {
     }];
   },
   outputFileTracingIncludes: {
-    "/api/shopify/template": ["./lib/shopify/shrine/liquid/*.liquid"],
+    "/api/shopify/template": ["./lib/shopify/shrine/liquid/*.liquid", `./${shrineReleasePath}`],
   },
 };
 
