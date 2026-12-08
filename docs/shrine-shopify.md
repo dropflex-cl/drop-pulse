@@ -31,8 +31,10 @@ El preparador genera archivos y realiza lecturas de Supabase cuando se seleccion
 
 ## Enviar el template desde DropFlex
 
-En el catálogo y las fichas de producto, DropFlex comprueba los temas de la tienda al abrir la app, al volver a ella y cada minuto mientras está visible. Busca ShrineEnry PRO en el tema activo y en la biblioteca. Si falta, el aviso lleva a **Temas** en Shopify, donde se puede importar el ZIP original de ShrineEnry o el ZIP preparado por DropFlex como tema sin publicar.
+En el catálogo y las fichas de producto, DropFlex comprueba los temas de la tienda al abrir la app, al volver a ella y cada minuto mientras está visible. Busca ShrineEnry PRO en el tema activo y en la biblioteca.
 
-Cuando encuentra un tema compatible, DropFlex genera `product.dropflex` con el código de la versión desplegada y compara los archivos con Shopify. Da prioridad al tema activo compatible y luego a un borrador que ya incluya el template. El aviso muestra el destino antes del envío.
+Si falta ShrineEnry, selecciona el ZIP preparado con `npm run shopify:prepare` en el aviso y pulsa **Instalar y publicar**. DropFlex carga el ZIP a un destino temporal de Shopify, crea el tema y espera a que Shopify termine de procesarlo. Luego aplica y verifica la versión desplegada de `product.dropflex` y activa el tema para los compradores. El aviso muestra qué tema quedará activo antes de iniciar el envío. El ZIP admitido por el formulario tiene un máximo de 4 MB.
 
-**Enviar template a Shopify** actualiza los archivos gestionados por DropFlex y agrega al layout existente los bloques que usa el template. La carga de medios y la asignación de `product.dropflex` a cada producto se hacen por separado. Para habilitar el envío, registra los permisos de temas en la app de Shopify y obtén la exención de Shopify para modificar archivos del tema. [Mutación `themeFilesUpsert`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/themeFilesUpsert)
+Si ShrineEnry ya está en la biblioteca, el aviso ofrece publicar ese tema y aplica la versión actual del template en el mismo paso cuando hay cambios. Si el tema activo cambia durante la instalación, el aviso pide comprobar nuevamente el destino.
+
+**Enviar template a Shopify** actualiza los archivos gestionados por DropFlex cuando ShrineEnry ya es el tema activo. La carga de medios y la asignación de `product.dropflex` a cada producto se hacen por separado. La app necesita permisos de temas y la exención de Shopify para crear, actualizar y publicar. [Crear tema](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/themeCreate) · [Publicar tema](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/themePublish)

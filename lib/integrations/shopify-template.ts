@@ -1,5 +1,6 @@
 import "server-only";
 
+import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { setTimeout as delay } from "node:timers/promises";
@@ -44,10 +45,36 @@ const WRITE_FILES = /* GraphQL */ `
   }
 `;
 const JOB = /* GraphQL */ `query DropFlexTemplateJob($id: ID!) { job(id: $id) { done } }`;
+const STAGE_THEME = /* GraphQL */ `
+  mutation DropFlexStageTheme($input: [StagedUploadInput!]!) {
+    stagedUploadsCreate(input: $input) {
+      stagedTargets { url resourceUrl parameters { name value } }
+      userErrors { message }
+    }
+  }
+`;
+const CREATE_THEME = /* GraphQL */ `
+  mutation DropFlexInstallTheme($name: String!, $source: URL!) {
+    themeCreate(name: $name, source: $source, role: UNPUBLISHED) {
+      theme { id }
+      userErrors { message }
+    }
+  }
+`;
+const PUBLISH_THEME = /* GraphQL */ `
+  mutation DropFlexPublishTheme($id: ID!) {
+    themePublish(id: $id) {
+      theme { id role }
+      userErrors { message }
+    }
+  }
+`;
 const MAX_FILES = 50;
 const LAYOUT = "layout/theme.liquid";
 const TEMPLATE = "templates/product.dropflex.json";
 const SHRINE_MARKER = "sections/enri-barra-urgencia.liquid";
+const THEME_NAME_PREFIX = "DropFlex ShrineEnry";
+export const MAX_THEME_ZIP_BYTES = 4_000_000;
 
 type Shop = NonNullable<Awaited<ReturnType<typeof shopifyConnection>>>;
 type ThemeFile = {
@@ -57,6 +84,9 @@ type ThemeFile = {
 };
 type ThemeRole = "MAIN" | "UNPUBLISHED";
 type ThemeTarget = { shop: string; themeId: string; role: ThemeRole; version: string };
+type ActiveTheme = { activeTheme: string | null; activeThemeId: string | null };
+type VisibleTheme = { themeName: string } & ThemeTarget & ActiveTheme;
+export type ThemePublication = Pick<ThemeTarget, "shop" | "themeId"> & Pick<ActiveTheme, "activeThemeId">;
 type StoreTheme = {
   id: string;
   name: string;
@@ -66,15 +96,17 @@ type StoreTheme = {
   files: { nodes: { filename: string }[] };
 };
 type ThemeFiles = { theme: { role: string; processing: boolean; files: { nodes: ThemeFile[] } } | null };
-type CurrentTemplate = { kind: "current"; themeName: string; role: ThemeRole; shop: string };
+type CurrentTemplate = { kind: "current" } & VisibleTheme;
 export type TemplateStatus =
   | { kind: "none" }
   | CurrentTemplate
-  | { kind: "setup"; activeTheme: string | null; shop: string; processing: boolean }
+  | ({ kind: "setup"; shop: string; processing: boolean } & ActiveTheme)
+  | { kind: "publishing" }
   | { kind: "permissions"; shop: string }
-  | ({ kind: "available"; themeName: string; installed: boolean } & ThemeTarget);
+  | ({ kind: "available"; installed: boolean } & VisibleTheme);
 
 export class TemplateSyncError extends Error {}
+export class ThemePublicationStopped extends TemplateSyncError {}
 
 async function fileContent(file: ThemeFile, signal: AbortSignal) {
   if (typeof file.body?.content === "string") return file.body.content;
@@ -92,8 +124,8 @@ async function fileContent(file: ThemeFile, signal: AbortSignal) {
 }
 
 function themeQuery(shop: Shop, token: string, signal: AbortSignal) {
-  return <T>(query: string, variables: Record<string, unknown>) =>
-    shopifyQuery<T>(shop.shop_domain, token, query, variables, signal);
+  return <T>(query: string, variables: Record<string, unknown>, options?: { retryServerErrors?: boolean }) =>
+    shopifyQuery<T>(shop.shop_domain, token, query, variables, signal, options);
 }
 
 type ThemeQuery = ReturnType<typeof themeQuery>;
@@ -101,6 +133,17 @@ type ThemeQuery = ReturnType<typeof themeQuery>;
 async function storeThemes(query: ThemeQuery) {
   const { themes } = await query<{ themes: { nodes: StoreTheme[] } }>(THEMES, { markers: [SHRINE_MARKER, TEMPLATE] });
   return themes.nodes;
+}
+
+function activeTheme(themes: StoreTheme[]): ActiveTheme {
+  const active = themes.find(({ role }) => role === "MAIN");
+  return { activeTheme: active?.name ?? null, activeThemeId: active?.id ?? null };
+}
+
+function assertActiveTheme(themes: StoreTheme[], expected: string | null) {
+  if (activeTheme(themes).activeThemeId !== expected) {
+    throw new ThemePublicationStopped("El tema activo cambió en Shopify. Revisa el aviso y vuelve a confirmar la publicación.");
+  }
 }
 
 async function templatePlan(query: ThemeQuery, theme: StoreTheme, signal: AbortSignal) {
@@ -125,6 +168,12 @@ async function templatePlan(query: ThemeQuery, theme: StoreTheme, signal: AbortS
     );
   }
   return { theme, files, sourceLayout: bodies.get(LAYOUT)!, version: templateRevision(files) };
+}
+
+type TemplatePlan = NonNullable<Awaited<ReturnType<typeof templatePlan>>>;
+
+function visibleTheme(shop: string, { theme, version }: TemplatePlan, active: ActiveTheme): VisibleTheme {
+  return { shop, themeName: theme.name, role: theme.role, themeId: theme.id, version, ...active };
 }
 
 function themePriority(theme: StoreTheme) {
@@ -196,17 +245,17 @@ export async function shopifyTemplateStatus(userId: string): Promise<TemplateSta
   if (!plan) {
     return {
       kind: "setup", shop: shop.shop_domain,
-      activeTheme: themes.find(({ role }) => role === "MAIN")?.name ?? null,
+      ...activeTheme(themes),
       processing: themes.some(({ name, processing, processingFailed }) =>
         processing && !processingFailed && /shrine|dropflex/i.test(name)),
     };
   }
-  const { theme, files, version } = plan;
+  const { theme, files } = plan;
   const { installed, missingOrChanged } = await compareTheme(query, theme, files, signal);
-  const target = { shop: shop.shop_domain, themeName: theme.name, role: theme.role };
+  const target = visibleTheme(shop.shop_domain, plan, activeTheme(themes));
   if (!missingOrChanged.length) return { kind: "current", ...target };
   return {
-    kind: "available", installed, themeId: theme.id, version, ...target,
+    kind: "available", installed, ...target,
   };
 }
 
@@ -233,14 +282,18 @@ async function writeThemeFiles(query: ThemeQuery, id: string, files: Record<stri
   }
 }
 
-export async function pushShopifyTemplate(userId: string, expected: ThemeTarget): Promise<CurrentTemplate> {
+async function withTemplateShop<T>(
+  userId: string,
+  domain: string,
+  run: (query: ThemeQuery, signal: AbortSignal) => Promise<T>,
+) {
   const connection = await shopToken(userId);
-  if (!connection || connection.shop.shop_domain !== expected.shop) throw new ConnectionError("expired");
+  if (!connection || connection.shop.shop_domain !== domain) throw new ConnectionError("expired");
 
-  return withShopifyLease(userId, expected.shop, async () => {
+  return withShopifyLease(userId, domain, async () => {
     const signal = AbortSignal.timeout(55_000);
     const shop = await shopifyConnection(userId);
-    if (!shop || !shopifyIsConnected(shop) || shop.shop_domain !== expected.shop ||
+    if (!shop || !shopifyIsConnected(shop) || shop.shop_domain !== domain ||
       shop.connected_at !== connection.shop.connected_at || shop.shop_gid !== connection.shop.shop_gid) {
       throw new ConnectionError("expired");
     }
@@ -248,37 +301,145 @@ export async function pushShopifyTemplate(userId: string, expected: ThemeTarget)
     const token = await integrationToken("shopify", userId);
     if (!token) throw new ConnectionError("expired");
 
-    const query = themeQuery(shop, token, signal);
-    const { plan } = await selectTemplate(query, signal);
+    return run(themeQuery(shop, token, signal), signal);
+  });
+}
+
+async function syncTemplate(query: ThemeQuery, plan: TemplatePlan, signal: AbortSignal) {
+  const { theme: target, files } = plan;
+  const { missingOrChanged } = await compareTheme(query, target, files, signal);
+  if (!missingOrChanged.length) return;
+
+  // Shopify validates templates against their sections. Send their dependencies first.
+  const dependencies = missingOrChanged.filter((filename) => filename !== LAYOUT && !filename.endsWith(".json"));
+  const templates = missingOrChanged.filter((filename) => filename.endsWith(".json"));
+  await writeThemeFiles(query, target.id, files, dependencies, signal);
+  await writeThemeFiles(query, target.id, files, templates, signal);
+  if (missingOrChanged.includes(LAYOUT)) {
+    // Preserve a concurrent change from the Shopify theme editor.
+    const { theme } = await query<ThemeFiles>(
+      THEME_FILES, { id: target.id, names: [LAYOUT], count: 1 },
+    );
+    const layout = theme?.files.nodes[0];
+    if (theme?.role !== target.role || theme.processing || !layout || await fileContent(layout, signal) !== plan.sourceLayout) {
+      throw new TemplateSyncError("El diseño cambió en Shopify durante el envío. Comprueba el aviso y vuelve a intentar.");
+    }
+    await writeThemeFiles(query, target.id, files, [LAYOUT], signal);
+  }
+  const confirmed = await compareTheme(query, target, files, signal);
+  if (confirmed.missingOrChanged.length) {
+    throw new TemplateSyncError("Shopify aún no confirma todos los archivos. Comprueba el estado antes de reintentar.");
+  }
+}
+
+export async function pushShopifyTemplate(userId: string, expected: ThemeTarget): Promise<CurrentTemplate> {
+  return withTemplateShop(userId, expected.shop, async (query, signal) => {
+    const { plan, themes } = await selectTemplate(query, signal);
     if (!plan || plan.theme.id !== expected.themeId || plan.theme.role !== expected.role || plan.version !== expected.version) {
       throw new TemplateSyncError("Cambió el tema o hay otra versión. Comprueba el aviso antes de volver a enviar.");
     }
+    await syncTemplate(query, plan, signal);
+    return { kind: "current", ...visibleTheme(expected.shop, plan, activeTheme(themes)) };
+  });
+}
 
-    const { theme: target, files } = plan;
-    const current = { kind: "current" as const, themeName: target.name, role: target.role, shop: shop.shop_domain };
-    const { missingOrChanged } = await compareTheme(query, target, files, signal);
-    if (!missingOrChanged.length) return current;
+type MutationErrors = { userErrors: { message: string }[] };
 
-    // Shopify validates templates against their sections. Send their dependencies first.
-    const dependencies = missingOrChanged.filter((filename) => filename !== LAYOUT && !filename.endsWith(".json"));
-    const templates = missingOrChanged.filter((filename) => filename.endsWith(".json"));
-    await writeThemeFiles(query, target.id, files, dependencies, signal);
-    await writeThemeFiles(query, target.id, files, templates, signal);
-    if (missingOrChanged.includes(LAYOUT)) {
-      // Preserve a concurrent change from the Shopify theme editor.
-      const { theme } = await query<ThemeFiles>(
-        THEME_FILES, { id: target.id, names: [LAYOUT], count: 1 },
-      );
-      const layout = theme?.files.nodes[0];
-      if (theme?.role !== target.role || theme.processing || !layout || await fileContent(layout, signal) !== plan.sourceLayout) {
-        throw new TemplateSyncError("El diseño cambió en Shopify durante el envío. Comprueba el aviso y vuelve a intentar.");
-      }
-      await writeThemeFiles(query, target.id, files, [LAYOUT], signal);
+function shopifyError(payload: MutationErrors) {
+  return payload.userErrors[0]?.message;
+}
+
+async function stageThemeArchive(query: ThemeQuery, name: string, zip: Blob, signal: AbortSignal) {
+  const filename = name.replaceAll(" ", "-") + ".zip";
+  const { stagedUploadsCreate: staged } = await query<{
+    stagedUploadsCreate: MutationErrors & {
+      stagedTargets: { url: string; resourceUrl: string; parameters: { name: string; value: string }[] }[];
+    };
+  }>(STAGE_THEME, {
+    input: [{ resource: "FILE", filename, mimeType: "application/zip", httpMethod: "POST", fileSize: String(zip.size) }],
+  });
+  const upload = staged.stagedTargets[0];
+  if (!upload?.url || !upload.resourceUrl || shopifyError(staged)) {
+    throw new TemplateSyncError(shopifyError(staged) ?? "Shopify no pudo preparar la carga del tema.");
+  }
+  const url = new URL(upload.url);
+  if (url.protocol !== "https:" || url.username || url.password || url.port ||
+    !(url.hostname === "storage.googleapis.com" || url.hostname.endsWith(".storage.googleapis.com") ||
+      url.hostname === "shopify-staged-uploads.s3.amazonaws.com")) {
+    throw new TemplateSyncError("Shopify devolvió un destino de carga que DropFlex no reconoce.");
+  }
+  const form = new FormData();
+  for (const parameter of upload.parameters) form.append(parameter.name, parameter.value);
+  form.append("file", zip, filename);
+  const response = await fetch(url, { method: "POST", body: form, signal, redirect: "error" });
+  if (!response.ok) throw new TemplateSyncError("Shopify rechazó la carga del ZIP.");
+  return upload.resourceUrl;
+}
+
+export async function installShopifyTheme(
+  userId: string, shop: string, activeThemeId: string | null, archive: File,
+): Promise<ThemePublication> {
+  if (!/\.zip$/i.test(archive.name) || archive.size > MAX_THEME_ZIP_BYTES) {
+    throw new TemplateSyncError("Selecciona un ZIP de ShrineEnry de hasta 4 MB.");
+  }
+  const bytes = Buffer.from(await archive.arrayBuffer());
+  if (bytes.length < 4 || bytes.readUInt32LE() !== 0x04034b50) {
+    throw new TemplateSyncError("El archivo seleccionado no es un ZIP válido.");
+  }
+  const revision = createHash("sha256").update(bytes).digest("hex").slice(0, 16);
+  const name = `${THEME_NAME_PREFIX} ${revision}`;
+  return withTemplateShop(userId, shop, async (query, signal) => {
+    const { plan, themes } = await selectTemplate(query, signal);
+    assertActiveTheme(themes, activeThemeId);
+    const existing = themes.find((theme) => theme.name === name && !theme.processingFailed);
+    if (existing) return { shop, themeId: existing.id, activeThemeId };
+    if (plan || themes.some((theme) => theme.processing && theme.name.startsWith(THEME_NAME_PREFIX))) {
+      throw new TemplateSyncError("Ya hay un tema compatible en Shopify o una instalación en curso. Comprueba el aviso.");
     }
-    const confirmed = await compareTheme(query, target, files, signal);
-    if (confirmed.missingOrChanged.length) {
-      throw new TemplateSyncError("Shopify aún no confirma todos los archivos. Comprueba el estado antes de reintentar.");
+
+    const source = await stageThemeArchive(query, name, new Blob([bytes], { type: "application/zip" }), signal);
+    const { themeCreate: created } = await query<{ themeCreate: MutationErrors & { theme: { id: string } | null } }>(
+      CREATE_THEME, { name, source }, { retryServerErrors: false },
+    );
+    if (!created.theme || shopifyError(created)) {
+      throw new TemplateSyncError(shopifyError(created) ?? "Shopify no confirmó la creación del tema.");
     }
-    return current;
+    return { shop, themeId: created.theme.id, activeThemeId };
+  });
+}
+
+export async function publishShopifyTheme(
+  userId: string, expected: ThemePublication, approvedVersion?: string,
+): Promise<CurrentTemplate | { kind: "publishing" }> {
+  return withTemplateShop(userId, expected.shop, async (query, signal) => {
+    const themes = await storeThemes(query);
+    const target = themes.find((theme) => theme.id === expected.themeId);
+    if (target?.processingFailed || !target) {
+      throw new ThemePublicationStopped("Shopify no pudo procesar el tema. Revisa el ZIP e intenta instalarlo de nuevo.");
+    }
+    if (target.role !== "MAIN") assertActiveTheme(themes, expected.activeThemeId);
+    if (target.processing) return { kind: "publishing" };
+
+    const plan = await templatePlan(query, target, signal);
+    if (!plan) throw new ThemePublicationStopped("El tema instalado no es compatible con ShrineEnry PRO.");
+    if (approvedVersion && plan.version !== approvedVersion) {
+      throw new ThemePublicationStopped("La versión del template cambió. Comprueba el aviso y vuelve a confirmar.");
+    }
+    const published = {
+      kind: "current" as const,
+      ...visibleTheme(expected.shop, plan, { activeTheme: target.name, activeThemeId: target.id }),
+      role: "MAIN" as const,
+    };
+    if (target.role === "MAIN") return published;
+
+    await syncTemplate(query, plan, signal);
+    assertActiveTheme(await storeThemes(query), expected.activeThemeId);
+    const { themePublish: result } = await query<{
+      themePublish: MutationErrors & { theme: { id: string; role: string } | null };
+    }>(PUBLISH_THEME, { id: target.id }, { retryServerErrors: false });
+    if (shopifyError(result) || result.theme?.id !== target.id || result.theme.role !== "MAIN") {
+      throw new TemplateSyncError(shopifyError(result) ?? "Shopify aún no confirma que el tema esté publicado.");
+    }
+    return published;
   });
 }

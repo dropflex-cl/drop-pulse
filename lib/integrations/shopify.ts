@@ -115,7 +115,10 @@ type ShopifyResponse<T> = {
   } };
 };
 
-export async function shopifyQuery<T>(shop: string, token: string, query: string, variables: Record<string, unknown> = {}, deadline?: AbortSignal) {
+export async function shopifyQuery<T>(
+  shop: string, token: string, query: string, variables: Record<string, unknown> = {}, deadline?: AbortSignal,
+  { retryServerErrors = true }: { retryServerErrors?: boolean } = {},
+) {
   if (!isShopifyDomain(shop)) throw new ConnectionError("unavailable");
   const url = `https://${shop}/admin/api/${shopifyEnv().version}/graphql.json`;
   for (let attempt = 0; ; attempt++) {
@@ -130,7 +133,7 @@ export async function shopifyQuery<T>(shop: string, token: string, query: string
     });
     const body: ShopifyResponse<T> | null = response.ok ? await response.json() : null;
     const throttled = response.status === 429 || body?.errors?.some(({ extensions }) => extensions?.code === "THROTTLED");
-    if ((throttled || response.status >= 500) && attempt < 2) {
+    if ((throttled || (retryServerErrors && response.status >= 500)) && attempt < 2) {
       const { requestedQueryCost = 0, throttleStatus } = body?.extensions?.cost ?? {};
       const bucketDelay = throttleStatus?.restoreRate
         ? (requestedQueryCost - throttleStatus.currentlyAvailable) / throttleStatus.restoreRate
