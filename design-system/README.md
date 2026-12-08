@@ -14,7 +14,7 @@ Usa los tokens semánticos de [app/globals.css](../app/globals.css) y los compon
 | [ProductPricingForm](../components/products/product-pricing-form.tsx) | Editor de precios contra entrega. Pide el costo del proveedor, despliega los supuestos y compara el margen al mover el descuento de los packs. | `<ProductPricingForm productId={id} currency="CLP" updatedAt={revision} savedPlan={plan} />` |
 | [PricingBreakdown](../components/products/pricing-breakdown.tsx) | Desglose de producto, envío, anuncios y ganancia para el pack seleccionado. Usa los resultados de la calculadora de precios. | `<PricingBreakdown plan={plan} pack={pack} money={formatMoney} percent={formatPercent} />` |
 | [ReviewImporter](../components/products/review-importer.tsx) | Formulario de importación de reseñas desde AliExpress con filtros, avance y resultado. | `<ReviewImporter productId={id} initialJob={job} />` |
-| [TemplateUpdateNotice](../components/shopify/template-update-notice.tsx) | Aviso persistente al pie de la zona de productos. Ofrece enviar el template de Shopify o autorizar los permisos necesarios. | `<TemplateUpdateNotice />` al final del layout de productos |
+| [TemplateUpdateNotice](../components/shopify/template-update-notice.tsx) | Aviso persistente al pie de la zona de productos. Muestra cómo importar ShrineEnry, autorizar los temas o enviar una actualización a Shopify. | `<TemplateUpdateNotice />` al final del layout de productos |
 
 Los formularios compuestos de conexión viven en [`ShopifyForm`](../components/onboarding/shopify-form.tsx) y [`MetaAuthorizeForm` y `MetaAssetsForm`](../components/onboarding/meta-form.tsx). Úsalos en las vistas que inician OAuth o necesitan que el usuario elija activos de Meta.
 

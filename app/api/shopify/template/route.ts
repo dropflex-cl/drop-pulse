@@ -15,6 +15,7 @@ const requestBody = z.discriminatedUnion("action", [
     action: z.literal("push"),
     shop: z.string().refine(isShopifyDomain),
     themeId: z.string().regex(/^gid:\/\/shopify\/OnlineStoreTheme\/\d+$/),
+    role: z.enum(["MAIN", "UNPUBLISHED"]),
     version: z.string().regex(/^[a-f0-9]{64}$/),
   }),
 ]);
@@ -54,8 +55,7 @@ export async function POST(request: Request) {
       return json({ url });
     }
 
-    await pushShopifyTemplate(userId, parsed.data);
-    return json({ kind: "current" });
+    return json(await pushShopifyTemplate(userId, parsed.data));
   } catch (error) {
     return failed(error, "No pudimos confirmar el envío a Shopify. Comprueba el estado antes de reintentar.");
   }
