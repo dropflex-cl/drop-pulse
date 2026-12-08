@@ -9,7 +9,7 @@ import type { PostgrestError, PostgrestSingleResponse } from "@supabase/supabase
 import { z } from "zod";
 import schema from "@/docs/product.json";
 import { reviewImportMessages, reviewImportSchema, ReviewImportError, type ReviewImportInput, type ReviewImportJob } from "@/lib/reviews/contract";
-import { galleryImageMaxBytes, galleryImageTypes, type prepareProductImageUpload } from "./media";
+import { GalleryImageError, galleryImageMaxBytes, galleryImageTypes, type prepareProductImageUpload, type ProductGalleryDocument } from "./media";
 import { evaluatePricing, pricingDefaults, pricingSettingsSchema, readSavedPricing, type PricingSettings, type ProductPricingContext } from "./pricing";
 
 const productSchema = Object.fromEntries(
@@ -92,7 +92,7 @@ const tools: Tool[] = [
   },
   {
     name: "prepare_product_image_upload",
-    description: "Prepara la carga privada de un PNG, JPEG o WebP de un producto existente. Sube los bytes originales mediante PUT a upload_url con el Content-Type indicado. Después de un PUT exitoso, añade media a pdp.media con la clave media_id y referencia ese ID en la galería al llamar a save_product. La URL es temporal y privada.",
+    description: "Prepara la carga privada de un PNG, JPEG o WebP de hasta 8 MiB para un producto existente. Envía el archivo mediante PUT a upload_url con los headers devueltos. Después de un PUT exitoso, añade media a pdp.media con la clave media_id y referencia ese ID en la galería al llamar a save_product. DropFlex comprime la imagen a WebP al guardar y establece sus dimensiones finales. La URL temporal recibe el archivo original y media identifica el WebP final.",
     inputSchema: z.toJSONSchema(imageUploadSchema) as Tool["inputSchema"],
     annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
   },
@@ -102,7 +102,7 @@ const securitySchemes = [{ type: "oauth2", scopes: ["email", "offline_access"] }
 const advertisedTools = tools.map((tool) => ({ ...tool, securitySchemes, _meta: { securitySchemes } }));
 
 const [validateSave, validateGet] = tools.slice(0, 2).map((tool) =>
-  ajv.compile<{ product?: unknown; product_id?: string; expected_updated_at?: string }>(tool.inputSchema),
+  ajv.compile<{ product?: ProductGalleryDocument; product_id?: string; expected_updated_at?: string }>(tool.inputSchema),
 );
 
 function success(result: Record<string, unknown>): CallToolResult {
@@ -142,7 +142,7 @@ function databaseError(error: PostgrestError): CallToolResult {
 interface ProductOperations {
   canWrite: boolean;
   get(id: string): PromiseLike<PostgrestSingleResponse<unknown>>;
-  save(product: unknown, updatedAt: string | null): PromiseLike<PostgrestSingleResponse<{ id: string; updated_at: string }>>;
+  save(product: ProductGalleryDocument, updatedAt: string | null): PromiseLike<PostgrestSingleResponse<{ id: string; updated_at: string }>>;
   getPricing(id: string): PromiseLike<PostgrestSingleResponse<ProductPricingContext>>;
   savePricing(id: string, updatedAt: string, currency: string, pricing: PricingSettings): PromiseLike<PostgrestSingleResponse<{ updated_at: string }>>;
   startReviewImport(input: ReviewImportInput): Promise<{ job: ReviewImportJob; created: boolean }>;
@@ -200,7 +200,7 @@ async function productPricingTool(operations: ProductOperations, name: string, a
 
 export function createProductMcp(operations?: ProductOperations) {
   const server = new Server(
-    { name: "dropflex-products", version: "1.3.0" },
+    { name: "dropflex-products", version: "1.4.0" },
     { capabilities: { tools: {}, resources: {} } },
   );
   server.setRequestHandler(ListResourcesRequestSchema, () => ({
@@ -242,15 +242,21 @@ export function createProductMcp(operations?: ProductOperations) {
     if (params.name !== "save_product") throw new McpError(ErrorCode.InvalidParams, "Herramienta no encontrada.");
     if (!operations.canWrite) return failure("Esta conexión solo tiene permiso de lectura.", { code: "forbidden" });
     if (!validateSave(args)) return failure("Indica un documento product y, para reemplazos, expected_updated_at.");
-    if (!validateProduct(args.product)) {
+    if (!args.product || !validateProduct(args.product)) {
       const issues = validateProduct.errors?.slice(0, 25).map(({ instancePath, keyword, message, params }) => ({
         path: instancePath || "/", keyword, message, params,
       }));
       return failure("El documento no coincide con product.json.", { code: "invalid_schema", issues });
     }
-    const { data, error } = await operations.save(args.product, args.expected_updated_at ?? null);
-    if (error) return databaseError(error);
-    return success({ product_id: data.id, updated_at: data.updated_at });
+    try {
+      const { data, error } = await operations.save(args.product, args.expected_updated_at ?? null);
+      if (error) return databaseError(error);
+      return success({ product_id: data.id, updated_at: data.updated_at });
+    } catch (error) {
+      if (error instanceof GalleryImageError) return failure(error.message, { code: "invalid_image" });
+      console.error("Product MCP save error", error);
+      return failure("No pudimos guardar el producto. Reintenta en unos momentos.", { code: "save_unavailable" });
+    }
   });
   return server;
 }

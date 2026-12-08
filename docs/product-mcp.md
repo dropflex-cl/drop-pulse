@@ -34,7 +34,7 @@ En ChatGPT, la instalación del plugin y el permiso que ves en Conexiones MCP so
 | `save_product_pricing` | `product_id`, `pricing` y `expected_updated_at` de la última lectura. | Nuevo `updated_at` y plan calculado y guardado. |
 | `import_aliexpress_reviews` | `product_id` y `url` del artículo de AliExpress. Admite `min_rating`, `photos_only` y `translate`. | Importación en segundo plano con su identificador y estado. Requiere permiso de escritura. |
 | `get_product_review_import` | `product_id`. | Avance, resultado y cantidades de la última importación del producto. |
-| `prepare_product_image_upload` | `product_id` existente, `mime_type` y `size_bytes`. | URL temporal de carga y referencia para `pdp.media`. Requiere permiso de escritura. |
+| `prepare_product_image_upload` | `product_id` existente, `mime_type` y `size_bytes`. | URL temporal para el original y referencia WebP para `pdp.media`. Requiere permiso de escritura. |
 
 Para crear, envía un UUID nuevo y omite `expected_updated_at`. Si el producto ya existe, lee su documento antes de editar. Para un producto importado del catálogo con una PDP todavía vacía, conserva sus identificadores y completa las secciones requeridas antes de guardar. `save_product` reemplaza el documento completo, incluidas sus colecciones. Para conservar contenido existente, inclúyelo en el documento enviado.
 
@@ -45,11 +45,11 @@ El documento puede incluir los campos de solo lectura `pricing` y `dropi_product
 ## Imágenes de galería
 
 1. Por cada archivo PNG, JPEG o WebP de hasta 8 MiB, llama `prepare_product_image_upload` para obtener `upload_url`, `method`, `headers`, `media_id` y `media`.
-2. Envía los bytes originales con `PUT` y el `Content-Type` devuelto. Usa la URL únicamente para esa carga. Storage conserva el objeto en el bucket privado `product-gallery`.
-3. Después de una carga exitosa, incorpora `media` en `pdp.media[media_id]`. Agrega `alt` y las dimensiones reales que conozcas. Usa ese ID como `media_id` en los elementos ordenados de una sección `gallery` y selecciona la portada con `featured_item_id`.
-4. Guarda con la revisión vigente. Si falta un objeto o pertenece a otro producto, el guardado se revierte. La galería queda en el documento de DropFlex. El publicador de Shopify sigue resolviendo sus propios IDs de Shopify Files al preparar el tema.
+2. Envía los bytes originales con `PUT` y el `Content-Type` devuelto. El original llega a un bucket privado de carga temporal.
+3. Incorpora `media` en `pdp.media[media_id]` y agrega `alt`. Usa el mismo ID en la sección `gallery` y selecciona la portada con `featured_item_id`.
+4. Guarda con `save_product` y la revisión vigente. DropFlex convierte cada carga nueva a WebP, limita el lado más largo a 2400 px sin ampliar la imagen y guarda sus dimensiones finales. El WebP se guarda en el bucket privado `product-gallery` y se retira el original de la carga temporal. Si el archivo falta, es inválido o pertenece a otro producto, no se guarda la ficha. El publicador de Shopify sigue resolviendo sus propios IDs de Shopify Files al preparar el tema.
 
-La carga requiere la migración `20261208160000_product_gallery_uploads.sql`.
+La carga requiere las migraciones `20261208160000_product_gallery_uploads.sql` y `20261208170500_compress_product_gallery_uploads.sql`.
 
 ## Precio y packs
 

@@ -4,7 +4,7 @@ import { mcpConfigurationOr404, mcpCors, mcpHttpError, noStore, readPublicMcpDis
 import { assertMcpRequestOrigin, authenticateMcp } from "@/lib/mcp/oauth";
 import { checkLiveMcpGrant } from "@/lib/mcp/oauth-store";
 import { createProductMcp } from "@/lib/products/mcp";
-import { prepareProductImageUpload } from "@/lib/products/media";
+import { optimizeProductGallery, prepareProductImageUpload } from "@/lib/products/media";
 import { getReviewImport, startReviewImport } from "@/lib/reviews/import";
 
 export const maxDuration = 300;
@@ -56,9 +56,12 @@ function authorizedServer({ identity, scopes }: Awaited<ReturnType<typeof authen
   return createProductMcp({
     canWrite: scopes.includes("products:write"),
     get: (id) => db.rpc("mcp_product_operation", { ...identity, p_product_id: id }),
-    save: (product, updatedAt) => db.rpc("mcp_product_operation", {
-      ...identity, p_document: product, p_expected_updated_at: updatedAt,
-    }),
+    save: async (product, updatedAt) => {
+      await optimizeProductGallery(db, identity.p_user_id, product);
+      return db.rpc("mcp_product_operation", {
+        ...identity, p_document: product, p_expected_updated_at: updatedAt,
+      });
+    },
     getPricing: (id) => db.rpc("mcp_product_pricing", { ...identity, p_product_id: id }),
     savePricing: (id, updatedAt, currency, pricing) => db.rpc("mcp_product_pricing", {
       ...identity, p_product_id: id, p_expected_updated_at: updatedAt, p_currency: currency, p_pricing: pricing,
