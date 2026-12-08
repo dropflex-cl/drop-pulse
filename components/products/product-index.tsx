@@ -52,7 +52,13 @@ export function ProductIndex({ shopName }: { shopName: string }) {
                       <Image unoptimized src={product.imageUrl} alt="" width={36} height={36} className="size-full object-cover" />
                     ) : <Package aria-hidden="true" className="size-4 text-muted-foreground" />}
                   </span>
-                  <span className="min-w-0 flex-1 basis-28 break-words text-sm font-medium">{product.title}</span>
+                  <div className="min-w-0 flex-1 basis-28 break-words text-sm font-medium">
+                    {product.localId ? (
+                      <Link href={`/protected/products/${product.localId}/pricing`} className="rounded-sm underline-offset-4 hover:underline">
+                        {product.title}
+                      </Link>
+                    ) : product.title}
+                  </div>
                   {product.localId && (
                     <div className="ml-auto flex flex-wrap items-center justify-end">
                       <DropiProductLink url={product.dropiUrl} title={product.title} />

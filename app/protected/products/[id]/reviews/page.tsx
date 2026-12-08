@@ -1,20 +1,15 @@
-import { ArrowLeft } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
-import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
-import { z } from "zod";
-import { DropiProductLink } from "@/components/products/dropi-product-link";
 import { ReviewImporter } from "@/components/products/review-importer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormAlert } from "@/components/ui/form-alert";
-import { sessionUserId } from "@/lib/integrations/session";
 import { integrationAdmin } from "@/lib/integrations/store";
+import { readWorkspaceProduct } from "@/lib/products/workspace";
 import { ALIEXPRESS_REVIEW_PREFIX, REVIEW_PHOTOS_BUCKET } from "@/lib/reviews/contract";
 import { getReviewImport, reviewBodyHtml } from "@/lib/reviews/import";
 import { cleanHtml } from "@/lib/shopify/shrine/values.mjs";
-import { createClient } from "@/lib/supabase/server";
 
 export const metadata = { title: "Reseñas · DropFlex" };
 const PAGE_SIZE = 24;
@@ -46,14 +41,9 @@ export default function Page(props: PageProps) {
 }
 
 async function ProductReviews({ params, searchParams }: PageProps) {
-  const [{ id }, userId, query] = await Promise.all([params, sessionUserId(), searchParams]);
-  if (!userId) redirect("/auth/login");
-  if (!z.uuid().safeParse(id).success) notFound();
-  const db = await createClient();
-  const { data: product, error: productError } = await db.from("products").select("title,dropi_product_url")
-    .eq("id", id).eq("user_id", userId).maybeSingle();
-  if (productError) return <FormAlert>No se pudo cargar el producto. Recarga la página.</FormAlert>;
-  if (!product) notFound();
+  const [{ id }, query] = await Promise.all([params, searchParams]);
+  const { db, product, userId } = await readWorkspaceProduct(id);
+  if (!product) return <FormAlert>No se pudo cargar el producto. Recarga la página.</FormAlert>;
 
   const pageNumber = Number(query.page);
   const page = Number.isSafeInteger(pageNumber) && pageNumber >= 1 && pageNumber <= 100_000 ? pageNumber : 1;
@@ -83,17 +73,8 @@ async function ProductReviews({ params, searchParams }: PageProps) {
   const sourceDetails = new Map(details?.data?.map((detail) => [detail.review_id, detail]));
 
   return (
-    <section className="mx-auto max-w-3xl space-y-5" aria-labelledby="reviews-title">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <Button asChild variant="ghost" size="sm">
-          <Link href="/protected"><ArrowLeft aria-hidden="true" /> Productos</Link>
-        </Button>
-        <DropiProductLink url={product.dropi_product_url} title={product.title} />
-      </div>
-      <div>
-        <h1 id="reviews-title" className="text-2xl font-semibold tracking-tight">Reseñas</h1>
-        <p className="mt-1 break-words text-sm text-muted-foreground">{product.title}</p>
-      </div>
+    <section className="space-y-5" aria-labelledby="reviews-title">
+      <h1 id="reviews-title" className="text-2xl font-semibold tracking-tight">Reseñas</h1>
       <ReviewImporter productId={id} initialJob={initialJob} />
       <section aria-labelledby="imported-reviews-title" className="space-y-3">
         <h2 id="imported-reviews-title" className="font-semibold">Reseñas importadas{reviews.count ? ` (${reviews.count})` : ""}</h2>
