@@ -4,6 +4,42 @@ import { assertMcpRequestOrigin, McpAuthError, mcpConfiguration, protectedResour
 
 const metadataPath = "/.well-known/oauth-protected-resource/api/mcp";
 export const noStore = { "Cache-Control": "no-store" };
+const publicDiscoveryMethods = new Set(["initialize", "notifications/initialized", "tools/list"]);
+
+export async function readPublicMcpDiscovery(request: Request): Promise<object> {
+  const contentType = request.headers.get("content-type")?.split(";")[0].trim().toLowerCase();
+  if (request.method !== "POST" || contentType !== "application/json" || !request.body) throw new McpAuthError(401);
+
+  const reader = request.body.getReader();
+  const decoder = new TextDecoder();
+  let size = 0;
+  let text = "";
+  try {
+    while (true) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.byteLength;
+      if (size > 8192) {
+        await reader.cancel();
+        throw new McpAuthError(413, "La solicitud de descubrimiento MCP supera el tamaño permitido.");
+      }
+      text += decoder.decode(value, { stream: true });
+    }
+  } finally {
+    reader.releaseLock();
+  }
+
+  let body: unknown;
+  try {
+    body = JSON.parse(text + decoder.decode());
+  } catch {
+    throw new McpAuthError(401);
+  }
+  // Only a single discovery message can reach the unauthenticated transport.
+  if (!body || typeof body !== "object" || Array.isArray(body) || !("method" in body) ||
+    typeof body.method !== "string" || !publicDiscoveryMethods.has(body.method)) throw new McpAuthError(401);
+  return body;
+}
 
 export function mcpConfigurationOr404() {
   const config = mcpConfiguration();

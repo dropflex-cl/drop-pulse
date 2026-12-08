@@ -9,6 +9,7 @@ import type { PostgrestError, PostgrestSingleResponse } from "@supabase/supabase
 import { z } from "zod";
 import schema from "@/docs/product.json";
 import { reviewImportMessages, reviewImportSchema, ReviewImportError, type ReviewImportInput, type ReviewImportJob } from "@/lib/reviews/contract";
+import { galleryImageMaxBytes, galleryImageTypes, type prepareProductImageUpload } from "./media";
 import { evaluatePricing, pricingDefaults, pricingSettingsSchema, readSavedPricing, type PricingSettings, type ProductPricingContext } from "./pricing";
 
 const productSchema = Object.fromEntries(
@@ -20,6 +21,11 @@ addFormats(ajv);
 const validateProduct = ajv.compile(productSchema);
 const productIdSchema = z.uuid().describe("UUID del producto en DropFlex.");
 const getReviewImportSchema = z.strictObject({ product_id: productIdSchema });
+const imageUploadSchema = z.strictObject({
+  product_id: productIdSchema,
+  mime_type: z.enum(galleryImageTypes),
+  size_bytes: z.number().int().min(1).max(galleryImageMaxBytes).describe("Tamaño real del archivo en bytes."),
+});
 const pricingInputSchema = pricingSettingsSchema.partial().required({ unit_cost: true });
 const getPricingSchema = z.strictObject({
   product_id: productIdSchema,
@@ -34,7 +40,7 @@ const savePricingSchema = z.strictObject({
 const tools: Tool[] = [
   {
     name: "save_product",
-    description: "Crea un producto con su documento completo o reemplaza uno existente. Consulta dropflex://products/schema. Para reemplazar, usa el updated_at de get_product como expected_updated_at. Los campos y secciones omitidos se eliminan del documento existente. La escritura es atómica en DropFlex.",
+    description: "Crea un producto con su documento completo o reemplaza uno existente. Consulta dropflex://products/schema. Para reemplazar, usa el updated_at de get_product como expected_updated_at. Conserva los campos y secciones editables que quieras mantener. Para modificar el plan de precios usa save_product_pricing. La escritura es atómica en DropFlex.",
     inputSchema: {
       type: "object",
       properties: {
@@ -84,7 +90,16 @@ const tools: Tool[] = [
     inputSchema: z.toJSONSchema(getReviewImportSchema) as Tool["inputSchema"],
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
+  {
+    name: "prepare_product_image_upload",
+    description: "Prepara la carga privada de un PNG, JPEG o WebP de un producto existente. Sube los bytes originales mediante PUT a upload_url con el Content-Type indicado. Después de un PUT exitoso, añade media a pdp.media con la clave media_id y referencia ese ID en la galería al llamar a save_product. La URL es temporal y privada.",
+    inputSchema: z.toJSONSchema(imageUploadSchema) as Tool["inputSchema"],
+    annotations: { readOnlyHint: false, destructiveHint: false, idempotentHint: false, openWorldHint: false },
+  },
 ];
+
+const securitySchemes = [{ type: "oauth2", scopes: ["email", "offline_access"] }];
+const advertisedTools = tools.map((tool) => ({ ...tool, securitySchemes, _meta: { securitySchemes } }));
 
 const [validateSave, validateGet] = tools.slice(0, 2).map((tool) =>
   ajv.compile<{ product?: unknown; product_id?: string; expected_updated_at?: string }>(tool.inputSchema),
@@ -132,6 +147,7 @@ interface ProductOperations {
   savePricing(id: string, updatedAt: string, currency: string, pricing: PricingSettings): PromiseLike<PostgrestSingleResponse<{ updated_at: string }>>;
   startReviewImport(input: ReviewImportInput): Promise<{ job: ReviewImportJob; created: boolean }>;
   getReviewImport(id: string): Promise<ReviewImportJob | null>;
+  prepareImageUpload(input: z.infer<typeof imageUploadSchema>): ReturnType<typeof prepareProductImageUpload>;
 }
 
 async function productReviewTool(operations: ProductOperations, name: string, args: unknown): Promise<CallToolResult> {
@@ -182,9 +198,9 @@ async function productPricingTool(operations: ProductOperations, name: string, a
   return success({ ...result, updated_at: saved.data.updated_at, plan });
 }
 
-export function createProductMcp(operations: ProductOperations) {
+export function createProductMcp(operations?: ProductOperations) {
   const server = new Server(
-    { name: "dropflex-products", version: "1.2.0" },
+    { name: "dropflex-products", version: "1.3.0" },
     { capabilities: { tools: {}, resources: {} } },
   );
   server.setRequestHandler(ListResourcesRequestSchema, () => ({
@@ -194,9 +210,23 @@ export function createProductMcp(operations: ProductOperations) {
     if (params.uri !== schemaUri) throw new McpError(ErrorCode.InvalidParams, "Recurso no encontrado.");
     return { contents: [{ uri: schemaUri, mimeType: "application/schema+json", text: JSON.stringify(productSchema) }] };
   });
-  server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: operations.canWrite ? tools : tools.filter((tool) => tool.annotations?.readOnlyHint) }));
+  server.setRequestHandler(ListToolsRequestSchema, () => ({
+    tools: !operations || operations.canWrite ? advertisedTools : advertisedTools.filter((tool) => tool.annotations?.readOnlyHint),
+  }));
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
+    if (!operations) throw new McpError(ErrorCode.InvalidRequest, "Se requiere autorización MCP.");
     const args = params.arguments;
+    if (params.name === "prepare_product_image_upload") {
+      if (!operations.canWrite) return failure("Esta conexión solo tiene permiso de lectura.", { code: "forbidden" });
+      const parsed = imageUploadSchema.safeParse(args);
+      if (!parsed.success) return failure("Indica un producto y una imagen PNG, JPEG o WebP de hasta 8 MiB.", { code: "invalid_schema" });
+      try {
+        const upload = await operations.prepareImageUpload(parsed.data);
+        return upload ? success(upload) : failure("Producto no encontrado.", { code: "not_found" });
+      } catch {
+        return failure("No pudimos preparar la subida de la imagen. Reintenta en unos momentos.", { code: "upload_unavailable" });
+      }
+    }
     if (params.name === "import_aliexpress_reviews" || params.name === "get_product_review_import") {
       return productReviewTool(operations, params.name, args);
     }

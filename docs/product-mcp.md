@@ -1,6 +1,6 @@
 # MCP de productos de DropFlex
 
-El servidor Streamable HTTP está en `/api/mcp`. Guarda el documento definido en [product.json](product.json) en las tablas de Supabase. Los archivos de medios se representan por sus referencias del documento.
+El servidor Streamable HTTP está en `/api/mcp`. Guarda el documento definido en [product.json](product.json) en las tablas de Supabase. Los archivos de medios se cargan a Storage y se guardan como referencias en el documento.
 
 ## Conexión
 
@@ -13,13 +13,15 @@ DropFlex usa OAuth 2.1 de Supabase con código de autorización, PKCE S256 y ren
 3. Define `MCP_RESOURCE_URL=http://127.0.0.1:3000/api/mcp` y `MCP_ENABLED=true`, luego inicia DropFlex con `npm run dev`. El cliente debe enviar esa misma URL en el parámetro OAuth `resource`.
 4. Registra el cliente OAuth público en Supabase con sus URI de redirección exactas, códigos de autorización y refresh tokens. Usa el ID registrado en el cliente MCP. El registro dinámico queda deshabilitado, como en Drop Pulse. [OAuth en Supabase](https://supabase.com/docs/guides/auth/oauth-server/getting-started).
 
-El flujo reemplaza la configuración manual con `DROPFLEX_ACCESS_TOKEN`. Los tokens de sesión normales de DropFlex se rechazan en `/api/mcp`. El JWT delegado tiene audiencia exclusiva del recurso y un rol sin acceso directo a las API de Supabase. Cada operación de producto valida el permiso vigente y aplica las políticas RLS del dueño.
+El flujo reemplaza la configuración manual con `DROPFLEX_ACCESS_TOKEN`. Los tokens de sesión normales de DropFlex se rechazan en `/api/mcp`. El JWT delegado tiene audiencia exclusiva del recurso y un rol sin acceso directo a las API de Supabase. Cada operación de producto valida el permiso vigente y aplica las políticas RLS del dueño. Los clientes pueden inicializar el protocolo y descubrir los nombres, esquemas y metadatos OAuth de las herramientas sin token. Leer recursos o ejecutar herramientas requiere un token delegado válido. Una conexión de solo lectura recibe las herramientas habilitadas para ese permiso al listar con su token.
 
 ### Activación en un despliegue
 
 Aplica primero la migración en la instancia de DropFlex. Configura la Site URL con el origen HTTPS de la aplicación, habilita el hook de access token y verifica que el proyecto firme JWT asimétricos ES256 o RS256. Luego habilita el servidor OAuth con ruta de autorización `/oauth/consent`, registra el cliente y configura las variables del paso 2 y 3 con las URLs del despliegue. `MCP_ALLOWED_ORIGINS` admite orígenes adicionales separados por comas para clientes web. Verifica discovery, consentimiento, renovación, aislamiento y revocación en ese entorno antes de conectar cuentas reales.
 
 Cuando un cliente aparece con acceso inactivo, revoca la conexión desde `/oauth/connections` y vuelve a conectarlo. Esto elimina el consentimiento anterior para que el cliente vuelva a pedir permiso. Para desactivar la integración, apaga `MCP_ENABLED`. Mantén el hook instalado mientras el servidor OAuth siga activo.
+
+En ChatGPT, la instalación del plugin y el permiso que ves en Conexiones MCP son estados distintos. Si la conexión OAuth sigue activa pero ChatGPT informa que el plugin no está instalado, abre **Plugins → Personal** con la misma cuenta para instalarlo. Tras desplegar cambios de herramientas, abre su ficha, selecciona **Refresh** si está disponible y prueba en un chat nuevo. Si un cliente web envía `Origin: https://chatgpt.com`, agrega ese origen exacto a `MCP_ALLOWED_ORIGINS` en el despliegue. El permiso OAuth se sigue validando para todas las operaciones.
 
 ## Operaciones
 
@@ -32,10 +34,22 @@ Cuando un cliente aparece con acceso inactivo, revoca la conexión desde `/oauth
 | `save_product_pricing` | `product_id`, `pricing` y `expected_updated_at` de la última lectura. | Nuevo `updated_at` y plan calculado y guardado. |
 | `import_aliexpress_reviews` | `product_id` y `url` del artículo de AliExpress. Admite `min_rating`, `photos_only` y `translate`. | Importación en segundo plano con su identificador y estado. Requiere permiso de escritura. |
 | `get_product_review_import` | `product_id`. | Avance, resultado y cantidades de la última importación del producto. |
+| `prepare_product_image_upload` | `product_id` existente, `mime_type` y `size_bytes`. | URL temporal de carga y referencia para `pdp.media`. Requiere permiso de escritura. |
 
 Para crear, envía un UUID nuevo y omite `expected_updated_at`. Si el producto ya existe, lee su documento antes de editar. Para un producto importado del catálogo con una PDP todavía vacía, conserva sus identificadores y completa las secciones requeridas antes de guardar. `save_product` reemplaza el documento completo, incluidas sus colecciones. Para conservar contenido existente, inclúyelo en el documento enviado.
 
 El guardado valida el JSON, conserva el orden de las colecciones y usa una transacción bajo las políticas de propiedad de Supabase. Un conflicto o una referencia inválida revierte el cambio. El usuario y las marcas de tiempo del registro los administra Supabase. La lectura usa la representación canónica de las tablas: omite valores nulos y puede omitir colecciones opcionales vacías, devuelve las fechas en formato de Postgres y presenta los precios de la variante predeterminada cuando existe.
+
+El documento puede incluir los campos de solo lectura `pricing` y `dropi_product_url` devueltos por `get_product`. `save_product` conserva los valores registrados. Cambia el plan con `save_product_pricing` y sincroniza el enlace mediante el catálogo de Shopify.
+
+## Imágenes de galería
+
+1. Por cada archivo PNG, JPEG o WebP de hasta 8 MiB, llama `prepare_product_image_upload` para obtener `upload_url`, `method`, `headers`, `media_id` y `media`.
+2. Envía los bytes originales con `PUT` y el `Content-Type` devuelto. Usa la URL únicamente para esa carga. Storage conserva el objeto en el bucket privado `product-gallery`.
+3. Después de una carga exitosa, incorpora `media` en `pdp.media[media_id]`. Agrega `alt` y las dimensiones reales que conozcas. Usa ese ID como `media_id` en los elementos ordenados de una sección `gallery` y selecciona la portada con `featured_item_id`.
+4. Guarda con la revisión vigente. Si falta un objeto o pertenece a otro producto, el guardado se revierte. La galería queda en el documento de DropFlex. El publicador de Shopify sigue resolviendo sus propios IDs de Shopify Files al preparar el tema.
+
+La carga requiere la migración `20261208160000_product_gallery_uploads.sql`.
 
 ## Precio y packs
 

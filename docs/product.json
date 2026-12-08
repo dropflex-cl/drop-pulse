@@ -9,6 +9,7 @@
     "user_id": {"type": "string", "format": "uuid"},
     "shopify_product_id": {"type": "string", "pattern": "^[0-9]+$"},
     "shopify_gid": {"type": "string", "minLength": 1},
+    "dropi_product_url": {"type": "string", "format": "uri", "readOnly": true, "description": "Enlace sincronizado desde Shopify."},
     "title": {"type": "string", "minLength": 1},
     "handle": {"type": "string", "minLength": 1},
     "vendor": {"type": "string", "description": "Texto con [n] donde se inserta la cantidad, si la fuente está disponible."},
@@ -25,6 +26,7 @@
     "locale": {"type": "string", "description": "Texto con [n] donde se inserta la cantidad, si la fuente está disponible."},
     "market": {"type": "string", "pattern": "^[A-Z]{2}$"},
     "currency": {"type": "string", "pattern": "^[A-Z]{3}$"},
+    "pricing": {"type": "object", "readOnly": true, "description": "Plan de precios guardado por save_product_pricing."},
     "price": {"type": "number", "minimum": 0, "multipleOf": 0.01, "description": "Importe en la unidad base de la moneda. 32990 representa CLP $32.990."},
     "compare_at_price": {
       "anyOf": [
