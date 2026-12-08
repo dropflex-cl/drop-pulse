@@ -1,18 +1,56 @@
 {%- assign contact = pages.contacto | default: pages.contact -%}
+{%- liquid
+  assign has_authored_links = false
+  for block in footer.blocks
+    if block.type == 'link_list' and block.settings.df_links.size > 0
+      assign has_authored_links = true
+      break
+    endif
+  endfor
+-%}
 <footer class="df-shrine-footer">
   <div class="page-width">
-    <small>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</small>
-    {%- if shop.policies.size > 0 or contact.url != blank -%}
-      <nav aria-label="Información de la tienda">
-        {%- for policy in shop.policies -%}
-          {%- if policy.title != blank and policy.url != blank -%}
-            <a href="{{ policy.url | escape }}">{{ policy.title | escape }}</a>
+    <div class="df-shrine-footer__brand">
+      <strong>{{ shop.name | escape }}</strong>
+      {%- for block in footer.blocks -%}
+        {%- if block.type == 'text' and block.settings.subtext != blank -%}
+          <div class="rte">{{ block.settings.subtext }}</div>
+        {%- endif -%}
+      {%- endfor -%}
+    </div>
+    <div class="df-shrine-footer__links">
+      {%- if has_authored_links -%}
+        {%- for block in footer.blocks -%}
+          {%- if block.type == 'link_list' and block.settings.df_links.size > 0 -%}
+            {%- assign heading = block.settings.heading | default: 'Ayuda y políticas' -%}
+            <nav aria-labelledby="{{ block.id | escape }}-title">
+              <h2 id="{{ block.id | escape }}-title">{{ heading | escape }}</h2>
+              <ul role="list">
+                {%- for link in block.settings.df_links -%}
+                  {%- if link.title != blank and link.url != blank -%}
+                    <li><a href="{{ link.url | escape }}">{{ link.title | escape }}</a></li>
+                  {%- endif -%}
+                {%- endfor -%}
+              </ul>
+            </nav>
           {%- endif -%}
         {%- endfor -%}
-        {%- if contact.url != blank -%}
-          <a href="{{ contact.url | escape }}">{{ contact.title | escape }}</a>
-        {%- endif -%}
-      </nav>
-    {%- endif -%}
+      {%- elsif shop.policies.size > 0 or contact.url != blank -%}
+        <nav aria-labelledby="df-shrine-footer-help">
+          <h2 id="df-shrine-footer-help">Ayuda y políticas</h2>
+          <ul role="list">
+            {%- for policy in shop.policies -%}
+              {%- if policy.title != blank and policy.url != blank -%}
+                <li><a href="{{ policy.url | escape }}">{{ policy.title | escape }}</a></li>
+              {%- endif -%}
+            {%- endfor -%}
+            {%- if contact.url != blank -%}
+              <li><a href="{{ contact.url | escape }}">{{ contact.title | escape }}</a></li>
+            {%- endif -%}
+          </ul>
+        </nav>
+      {%- endif -%}
+    </div>
+    <small>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</small>
   </div>
 </footer>

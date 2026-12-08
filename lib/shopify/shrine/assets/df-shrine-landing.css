@@ -18,10 +18,72 @@
   padding-block: 2.4rem;
 }
 
-.df-shrine-footer .page-width,
-.df-shrine-footer nav { display: flex; flex-wrap: wrap; align-items: center; gap: .8rem 1.6rem; }
-.df-shrine-footer .page-width { justify-content: space-between; }
+.df-shrine-footer .page-width {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 23rem), 1fr));
+  align-items: start;
+  gap: 2.4rem;
+}
+.df-shrine-footer__brand > strong { font-size: 2rem; }
+.df-shrine-footer__brand .rte { max-inline-size: 38ch; }
+.df-shrine-footer__links { display: flex; flex-wrap: wrap; gap: 1.6rem 3.2rem; }
+.df-shrine-footer__links:empty { display: none; }
+.df-shrine-footer nav h2 { margin: 0 0 .8rem; font-size: 1.6rem; }
+.df-shrine-footer nav ul { margin: 0; padding: 0; list-style: none; }
+.df-shrine-footer nav li + li { margin-block-start: .6rem; }
 .df-shrine-footer a { color: inherit; text-underline-offset: .2em; }
+.df-shrine-footer small {
+  grid-column: 1 / -1;
+  border-top: .1rem solid rgba(var(--color-foreground), .12);
+  padding-block-start: 1.2rem;
+}
+
+.df-shrine-main .product__info-wrapper { min-inline-size: 0; }
+.df-shrine-main .product__title h1 { font-size: clamp(2.5rem, 3.1vw, 3.8rem); line-height: 1.16; }
+.df-shrine-main .price { font-variant-numeric: tabular-nums; }
+.df-shrine-main .thumbnail-list__item { min-inline-size: 0; }
+.df-shrine-main .product-form__buttons { max-inline-size: none; }
+.df-shrine-main .product-form__submit { min-block-size: 4.8rem; white-space: normal; }
+
+.df-shrine-entry { scroll-margin-block-start: 8rem; }
+.df-shrine-prose, .df-shrine-reviews-empty { max-inline-size: 78rem; }
+.df-shrine-prose { padding-block: clamp(1.6rem, 4vw, 4rem); }
+.df-shrine-entry--accordion-note .df-shrine-prose { padding-block: .6rem 1.6rem; }
+.df-shrine-prose .product__description { margin: 0; }
+.df-shrine-prose h2, .df-shrine-reviews-empty h2 { margin: 0 0 .8rem; }
+.df-shrine-prose .rte > :last-child { margin-block-end: 0; }
+.df-shrine-reviews-empty { text-align: center; padding-block: 2rem 3rem; }
+.df-shrine-reviews-intro { text-align: center; margin-block-end: 1.6rem; }
+.df-shrine-entry .egt-topic { color: inherit; margin: 0; font-size: clamp(2.3rem, 3.8vw, 3.6rem); }
+.df-shrine-entry--guarantee .egt-text a { color: inherit; text-underline-offset: .2em; }
+
+.df-shrine-offer {
+  background: rgba(var(--color-foreground), .055);
+  border-block: .1rem solid rgba(var(--color-foreground), .12);
+}
+.df-shrine-offer ul {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  column-gap: clamp(1.2rem, 3vw, 3.6rem);
+  row-gap: .6rem;
+  margin-block: 0;
+  padding-block: 1.2rem;
+  list-style: none;
+  text-align: center;
+}
+.df-shrine-offer__highlight { font-weight: 700; }
+#MainContent .df-shrine-entry .efq[data-df-stage="false"] .efq-wrap { grid-template-columns: minmax(0, 1fr); max-inline-size: 82rem; gap: 1.8rem; }
+#MainContent .df-shrine-entry .efq[data-df-stage="false"] .efq-side { position: static; }
+#MainContent .df-shrine-entry .efq[data-df-stage="false"] .efq-t2 { text-transform: none; }
+#MainContent .df-shrine-entry .ppc .ppc-name { overflow-wrap: anywhere; }
+.df-shrine-entry :is(a, button):focus-visible { outline: .2rem solid currentColor; outline-offset: .35rem; }
+
+@media (max-width: 749px) {
+  .df-shrine-main .product-form__submit { inline-size: 100%; }
+  .df-shrine-footer .page-width { gap: 1.6rem; }
+  .df-shrine-offer ul { flex-direction: column; }
+}
 
 df-shrine-purchase { display: block; }
 df-shrine-purchase [hidden],
