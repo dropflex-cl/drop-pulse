@@ -20,13 +20,6 @@ export type PricingField = keyof PricingSettings;
 export type PricingErrors = Partial<Record<PricingField | "pricing", string>>;
 export const pricingFields = pricingSettingsSchema.keyof().options;
 
-export function readPricingFields(read: (field: PricingField) => FormDataEntryValue | undefined | null) {
-  return Object.fromEntries(pricingFields.map((field) => {
-    const value = read(field);
-    return [field, typeof value === "string" && value.trim() ? Number(value) : undefined];
-  }));
-}
-
 export const pricingDefaults = (currency: string): Partial<PricingSettings> => ({
   ...(currency === "CLP" ? { avg_shipping_cost: 9000, purchase_cost_limit: 5000 } : {}),
   confirmation_rate: 75,
@@ -40,6 +33,30 @@ export function currencyDigits(currency: string) {
 
 const LARGE_UNIT_CURRENCIES = new Set(["CLP", "COP", "PYG", "ARS", "CRC"]);
 const MONEY_FIELDS = ["unit_cost", "avg_shipping_cost", "purchase_cost_limit", "sale_price", "compare_at_price"] as const;
+
+export function isPricingAmount(field: PricingField) {
+  return MONEY_FIELDS.some((amount) => amount === field);
+}
+
+export function parsePricingField(field: PricingField, input: string) {
+  const value = input.trim();
+  if (!value) return undefined;
+  if (isPricingAmount(field) && /^\d{1,3}(\.\d{3})+(,\d+)?$/.test(value)) {
+    return Number(value.replaceAll(".", "").replace(",", "."));
+  }
+  return /^\d+([.,]\d+)?$/.test(value) ? Number(value.replace(",", ".")) : NaN;
+}
+
+export function readPricingFields(read: (field: PricingField) => FormDataEntryValue | undefined | null) {
+  const values: Partial<Record<PricingField, number>> = {};
+  for (const field of pricingFields) {
+    const value = read(field);
+    if (typeof value !== "string") continue;
+    const parsed = parsePricingField(field, value);
+    if (parsed !== undefined) values[field] = parsed;
+  }
+  return values;
+}
 
 const FIELD_ERRORS: Record<PricingField, string> = {
   unit_cost: "Indica cuánto pagas al proveedor por una unidad.",
@@ -84,6 +101,10 @@ export function evaluatePricing(input: unknown, currency: string) {
   return { plan, errors };
 }
 
+function shippingCostPerDelivery(settings: PricingSettings) {
+  return settings.avg_shipping_cost / (settings.delivery_rate / 100);
+}
+
 function computePricingPlan(settings: PricingSettings, currency: string, digits: number) {
   const largeUnits = LARGE_UNIT_CURRENCIES.has(currency);
   const step = largeUnits ? 100 : 1;
@@ -94,7 +115,7 @@ function computePricingPlan(settings: PricingSettings, currency: string, digits:
   const confirmation = settings.confirmation_rate / 100;
   const delivery = settings.delivery_rate / 100;
   const delivered = confirmation * delivery;
-  const shipping = settings.avg_shipping_cost / delivery;
+  const shipping = shippingCostPerDelivery(settings);
   const acquisition = settings.purchase_cost_limit / delivered;
 
   // Shipping is paid on dispatch and ads on order creation. Only product cost scales by units.
@@ -142,6 +163,15 @@ function computePricingPlan(settings: PricingSettings, currency: string, digits:
 }
 
 export type PricingPlan = ReturnType<typeof computePricingPlan>;
+export type PricingPack = PricingPlan["packs"][number];
+
+export function pricingPackCosts(plan: PricingPlan, pack: PricingPack) {
+  const product = plan.settings.unit_cost * pack.units;
+  const shipping = Number(shippingCostPerDelivery(plan.settings).toFixed(currencyDigits(plan.currency)));
+  // Group the remaining cost and rounding under ads so the displayed amounts reconcile to the minimum.
+  const acquisition = pack.minimum_price - (product + shipping);
+  return { product, shipping, acquisition };
+}
 
 export function readSavedPricing(stored: unknown, currency: string): PricingPlan | null {
   if (!stored || typeof stored !== "object" || !("currency" in stored) || stored.currency !== currency || !("settings" in stored)) return null;

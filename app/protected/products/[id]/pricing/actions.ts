@@ -14,7 +14,7 @@ export async function saveProductPricing(
   productId: string, currency: string, state: PricingActionState, formData: FormData,
 ): Promise<PricingActionState> {
   const updatedAt = state.updatedAt;
-  const failure = (error: string) => ({ updatedAt, plan: null, error });
+  const failure = (error: string) => ({ ...state, error });
   if (!(await sessionUserId())) return failure("Vuelve a iniciar sesión para guardar el plan.");
 
   const { plan, errors } = evaluatePricing(readPricingFields((field) => formData.get(field)), currency);
