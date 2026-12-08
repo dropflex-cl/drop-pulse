@@ -1,5 +1,6 @@
 import "server-only";
 
+import { dropiProductUrl } from "@/lib/products/dropi";
 import { ConnectionError } from "./errors";
 import { refreshShopifyConnection, shopifyQuery, withShopifyLease } from "./shopify";
 import { databaseError, integrationAdmin, integrationToken, isExpired, shopifyConnection, shopifyIsConnected } from "./store";
@@ -10,6 +11,7 @@ const PRODUCTS_QUERY = /* GraphQL */ `
     products(first: $first, after: $after, sortKey: ID, query: $query) {
       nodes {
         id title handle status
+        dropiProduct: metafield(namespace: "dropi", key: "_dropi_product") { value }
         featuredMedia { preview { image { url(transform: { maxWidth: 80, maxHeight: 80 }) } } }
       }
       pageInfo { hasNextPage endCursor }
@@ -30,6 +32,7 @@ const ALL_STATUSES = "status:active,draft,archived,unlisted";
 const PAGE_SIZE = 100;
 const LOCAL_PAGE_SIZE = 500;
 const PAGES_PER_ID_RANGE = 100;
+const LOCAL_PRODUCT_FIELDS = "id,shopify_product_id,shopify_gid,title,dropi_product_url";
 
 type ShopConnection = NonNullable<Awaited<ReturnType<typeof shopifyConnection>>>;
 type Admin = ReturnType<typeof integrationAdmin>;
@@ -38,27 +41,40 @@ type ShopifyProductNode = {
   title: string;
   handle: string;
   status: keyof typeof PRODUCT_STATUS;
+  dropiProduct: { value: string } | null;
   featuredMedia: { preview: { image: { url: string } | null } | null } | null;
 };
 type CatalogPage = {
   shop: { id: string };
   products: { nodes: ShopifyProductNode[]; pageInfo: { hasNextPage: boolean; endCursor: string | null } };
 };
-type LocalProduct = { id: string; shopify_product_id: string | null; shopify_gid: string | null };
+type LocalProduct = {
+  id: string;
+  shopify_product_id: string | null;
+  shopify_gid: string | null;
+  title: string;
+  dropi_product_url: string | null;
+};
 
-export type ProductIndexItem = { id: string; localId: string | null; title: string; imageUrl: string | null };
+export type ProductIndexItem = {
+  id: string;
+  localId: string | null;
+  title: string;
+  imageUrl: string | null;
+  dropiUrl: string | null;
+};
 
 function shopifyProductId(row: LocalProduct) {
   return row.shopify_product_id ?? PRODUCT_GID.exec(row.shopify_gid ?? "")?.[1];
 }
 
-function localIds(rows: LocalProduct[]) {
-  const ids = new Map<string, string>();
+function localProductsByShopifyId(rows: LocalProduct[]) {
+  const products = new Map<string, LocalProduct>();
   for (const row of rows) {
     const shopifyId = shopifyProductId(row);
-    if (shopifyId && (row.shopify_product_id || !ids.has(shopifyId))) ids.set(shopifyId, row.id);
+    if (shopifyId && (row.shopify_product_id || !products.has(shopifyId))) products.set(shopifyId, row);
   }
-  return ids;
+  return products;
 }
 
 async function loadCatalog(shop: ShopConnection, token: string) {
@@ -100,7 +116,7 @@ async function loadLocalProducts(db: Admin, userId: string) {
   let after: string | undefined;
 
   for (;;) {
-    const query = db.from("products").select("id,shopify_product_id,shopify_gid").eq("user_id", userId)
+    const query = db.from("products").select(LOCAL_PRODUCT_FIELDS).eq("user_id", userId)
       .or("shopify_product_id.not.is.null,shopify_gid.not.is.null").order("id").limit(LOCAL_PAGE_SIZE);
     const { data, error } = after ? await query.gt("id", after) : await query;
     if (error) databaseError("Leer productos de DropFlex", error);
@@ -108,6 +124,14 @@ async function loadLocalProducts(db: Admin, userId: string) {
     if (data.length < LOCAL_PAGE_SIZE) return rows;
     after = data.at(-1)?.id;
   }
+}
+
+export async function savedShopifyProducts(userId: string): Promise<ProductIndexItem[]> {
+  const saved = localProductsByShopifyId(await loadLocalProducts(integrationAdmin(), userId));
+  return [...saved].map(([id, product]) => ({
+    id: `gid://shopify/Product/${id}`, localId: product.id, title: product.title,
+    imageUrl: null, dropiUrl: product.dropi_product_url,
+  }));
 }
 
 async function cleanProduct(db: Admin, userId: string, lease: string, productId: string, shopifyId: string) {
@@ -146,7 +170,7 @@ async function reconcileCatalog(userId: string, shop: ShopConnection, token: str
 
     const db = integrationAdmin();
     const local = await loadLocalProducts(db, userId);
-    const installed = localIds(local);
+    let installed = localProductsByShopifyId(local);
     const missing = local.flatMap((row) => {
       const shopifyId = shopifyProductId(row);
       return shopifyId && !catalog.has(shopifyId) ? [{ id: row.id, shopifyId }] : [];
@@ -158,13 +182,30 @@ async function reconcileCatalog(userId: string, shop: ShopConnection, token: str
       const rows = additions.slice(i, i + LOCAL_PAGE_SIZE).map(([id, product]) => ({
         user_id: userId, shopify_product_id: id, shopify_gid: product.id, title: product.title,
         handle: product.handle || null, currency: shop.currency, shopify_status: PRODUCT_STATUS[product.status],
+        dropi_product_url: dropiProductUrl(product.dropiProduct?.value),
       }));
       const { data, error } = await db.from("products")
         .upsert(rows, { onConflict: "user_id,shopify_product_id", ignoreDuplicates: true })
-        .select("id,shopify_product_id");
+        .select(LOCAL_PRODUCT_FIELDS);
       if (error) databaseError("Guardar catálogo de Shopify", error);
-      for (const row of data) installed.set(row.shopify_product_id, row.id);
+      for (const row of data) installed.set(row.shopify_product_id, row);
       if (data.length !== rows.length) reload = true;
+    }
+    if (reload) installed = localProductsByShopifyId(await loadLocalProducts(db, userId));
+
+    const links = [...catalog].flatMap(([shopifyId, node]) => {
+      const product = installed.get(shopifyId);
+      const url = dropiProductUrl(node.dropiProduct?.value);
+      return product && url && product.dropi_product_url !== url ? [{ product, shopifyId, url }] : [];
+    });
+    for (let i = 0; i < links.length; i += LOCAL_PAGE_SIZE) {
+      const batch = links.slice(i, i + LOCAL_PAGE_SIZE);
+      const { error } = await db.rpc("sync_shopify_dropi_product_urls", {
+        p_user_id: userId, p_lease: lease,
+        p_links: batch.map(({ product, shopifyId, url }) => ({ id: product.id, shopify_id: shopifyId, url })),
+      });
+      if (error) databaseError("Guardar enlaces de Dropi", error);
+      for (const { product, url } of batch) product.dropi_product_url = url;
     }
 
     let cleanupFailure: unknown;
@@ -189,7 +230,7 @@ async function reconcileCatalog(userId: string, shop: ShopConnection, token: str
       }
     }
     if (cleanupFailure) throw cleanupFailure;
-    return reload ? localIds(await loadLocalProducts(db, userId)) : installed;
+    return installed;
   });
 }
 
@@ -199,18 +240,20 @@ export async function refreshShopifyProducts(userId: string, shop: ShopConnectio
   if (!token) throw new ConnectionError("expired");
 
   const catalog = await loadCatalog(shop, token);
-  let ids: Map<string, string> | undefined;
+  let local: Map<string, LocalProduct>;
   let error = null;
 
   try {
-    ids = await reconcileCatalog(userId, shop, token, catalog);
+    local = await reconcileCatalog(userId, shop, token, catalog);
   } catch (failure) {
     console.error("Sincronizar catálogo de Shopify", failure instanceof Error ? failure.message : "Error desconocido");
     error = "No se pudo completar la sincronización de DropFlex. Vuelve a actualizar.";
+    local = localProductsByShopifyId(await loadLocalProducts(integrationAdmin(), userId));
   }
   const products: ProductIndexItem[] = [...catalog].map(([id, node]) => ({
-    id: node.id, localId: ids?.get(id) ?? null, title: node.title,
+    id: node.id, localId: local.get(id)?.id ?? null, title: node.title,
     imageUrl: node.featuredMedia?.preview?.image?.url ?? null,
+    dropiUrl: local.get(id)?.dropi_product_url ?? null,
   }));
   return { products, error };
 }

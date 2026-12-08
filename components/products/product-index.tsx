@@ -5,6 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { startTransition, useActionState, useEffect, useRef } from "react";
 import { refreshProductIndex } from "@/app/protected/actions";
+import { DropiProductLink } from "@/components/products/dropi-product-link";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
 import { FormAlert } from "@/components/ui/form-alert";
@@ -53,7 +54,8 @@ export function ProductIndex({ shopName }: { shopName: string }) {
                   </span>
                   <span className="min-w-0 flex-1 basis-28 break-words text-sm font-medium">{product.title}</span>
                   {product.localId && (
-                    <div className="ml-auto flex shrink-0 items-center">
+                    <div className="ml-auto flex flex-wrap items-center justify-end">
+                      <DropiProductLink url={product.dropiUrl} title={product.title} />
                       <Button asChild variant="ghost" size="sm">
                         <Link href={`/protected/products/${product.localId}/pricing`} aria-label={`Precio y packs de ${product.title}`}>
                           Precio y packs

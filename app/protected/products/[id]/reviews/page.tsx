@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
 import { Suspense } from "react";
 import { z } from "zod";
+import { DropiProductLink } from "@/components/products/dropi-product-link";
 import { ReviewImporter } from "@/components/products/review-importer";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
@@ -49,7 +50,7 @@ async function ProductReviews({ params, searchParams }: PageProps) {
   if (!userId) redirect("/auth/login");
   if (!z.uuid().safeParse(id).success) notFound();
   const db = await createClient();
-  const { data: product, error: productError } = await db.from("products").select("title")
+  const { data: product, error: productError } = await db.from("products").select("title,dropi_product_url")
     .eq("id", id).eq("user_id", userId).maybeSingle();
   if (productError) return <FormAlert>No se pudo cargar el producto. Recarga la página.</FormAlert>;
   if (!product) notFound();
@@ -83,9 +84,12 @@ async function ProductReviews({ params, searchParams }: PageProps) {
 
   return (
     <section className="mx-auto max-w-3xl space-y-5" aria-labelledby="reviews-title">
-      <Button asChild variant="ghost" size="sm">
-        <Link href="/protected"><ArrowLeft aria-hidden="true" /> Productos</Link>
-      </Button>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <Button asChild variant="ghost" size="sm">
+          <Link href="/protected"><ArrowLeft aria-hidden="true" /> Productos</Link>
+        </Button>
+        <DropiProductLink url={product.dropi_product_url} title={product.title} />
+      </div>
       <div>
         <h1 id="reviews-title" className="text-2xl font-semibold tracking-tight">Reseñas</h1>
         <p className="mt-1 break-words text-sm text-muted-foreground">{product.title}</p>
