@@ -1162,7 +1162,7 @@
             "badge_icons": {"type": "array", "items": {"$ref": "#/$defs/icon"}, "maxItems": 2},
             "default_pack_id": {"type": "string", "minLength": 1},
             "pack_ids": {"type": "array", "items": {"type": "string", "minLength": 1}},
-            "provider": {"enum": ["shopify_native", "kaching_bundles", "internal", "other"]},
+            "provider": {"enum": ["shopify_native", "easysell", "kaching_bundles", "internal", "other"]},
             "provider_config_id": {"type": "string", "minLength": 1},
             "show_price": {"type": "boolean"},
             "show_compare_at_price": {"type": "boolean"},

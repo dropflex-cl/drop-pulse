@@ -1,0 +1,10 @@
+<header class="df-shrine-header">
+  <div class="page-width">
+    {%- if logo != blank -%}
+      {%- assign logo_alt = logo.alt | default: shop.name -%}
+      {{ logo | image_url: width: 500 | image_tag: class: 'df-shrine-header__logo', alt: logo_alt, width: settings.logo_width }}
+    {%- else -%}
+      <span>{{ shop.name | escape }}</span>
+    {%- endif -%}
+  </div>
+</header>

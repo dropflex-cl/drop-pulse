@@ -9,7 +9,7 @@ import { hasShopifyThemePermissions, refreshShopifyConnection, shopifyQuery, wit
 import { integrationToken, isExpired, shopifyConnection, shopifyIsConnected } from "./store";
 import { themeFromFiles } from "@/lib/shopify/shrine/source.mjs";
 import { buildShrineFiles, shrineReleasePath } from "@/lib/shopify/shrine/release.mjs";
-import { optionalThemeSourceFiles, themeSourceFiles } from "@/lib/shopify/shrine/theme.mjs";
+import { optionalThemeSourceFiles, themeSettingsPath, themeSourceFiles } from "@/lib/shopify/shrine/theme.mjs";
 import { templateRevision, themeFileMatches } from "@/lib/shopify/shrine/revision.mjs";
 
 const FILE_BODY = /* GraphQL */ `
@@ -175,12 +175,15 @@ async function templatePlan(query: ThemeQuery, theme: StoreTheme, signal: AbortS
     [file.filename, await fileContent(file, signal)] as const)));
 
   let files: Record<string, string>;
+  const settingsData = bodies.get(themeSettingsPath) ?? null;
   try {
-    files = await buildShrineFiles(themeFromFiles((filename: string) => bodies.get(filename)!), { preserveTracking: true });
+    files = await buildShrineFiles(themeFromFiles((filename: string) => bodies.get(filename)!), {
+      preserveTracking: true, settingsData,
+    });
   } catch {
     throw new TemplateSyncError(`El tema ${theme.name} tiene cambios incompatibles con el template de DropFlex.`);
   }
-  return { theme, files, sourceLayout: bodies.get(LAYOUT)!, version: templateRevision(files) };
+  return { theme, files, sourceLayout: bodies.get(LAYOUT)!, settingsData, version: templateRevision(files) };
 }
 
 type TemplatePlan = NonNullable<Awaited<ReturnType<typeof templatePlan>>>;
@@ -326,19 +329,20 @@ async function syncTemplate(query: ThemeQuery, plan: TemplatePlan, signal: Abort
 
   // Shopify validates templates against their sections. Send their dependencies first.
   const dependencies = missingOrChanged.filter((filename) => filename !== LAYOUT && !filename.endsWith(".json"));
-  const templates = missingOrChanged.filter((filename) => filename.endsWith(".json"));
+  const templates = missingOrChanged.filter((filename) => filename.endsWith(".json") && filename !== themeSettingsPath);
   await writeThemeFiles(query, target.id, files, dependencies, signal);
   await writeThemeFiles(query, target.id, files, templates, signal);
-  if (missingOrChanged.includes(LAYOUT)) {
+  for (const [filename, source] of [[LAYOUT, plan.sourceLayout], [themeSettingsPath, plan.settingsData]] as const) {
+    if (!missingOrChanged.includes(filename)) continue;
     // Preserve a concurrent change from the Shopify theme editor.
     const { theme } = await query<ThemeFiles>(
-      THEME_FILES, { id: target.id, names: [LAYOUT], count: 1 },
+      THEME_FILES, { id: target.id, names: [filename], count: 1 },
     );
-    const layout = theme?.files.nodes[0];
-    if (theme?.role !== target.role || theme.processing || !layout || await fileContent(layout, signal) !== plan.sourceLayout) {
+    const file = theme?.files.nodes[0];
+    if (theme?.role !== target.role || theme.processing || !file || await fileContent(file, signal) !== source) {
       throw new TemplateSyncError("El diseño cambió en Shopify durante el envío. Comprueba el aviso y vuelve a intentar.");
     }
-    await writeThemeFiles(query, target.id, files, [LAYOUT], signal);
+    await writeThemeFiles(query, target.id, files, [filename], signal);
   }
   const confirmed = await compareTheme(query, target, files, signal);
   if (confirmed.missingOrChanged.length) {

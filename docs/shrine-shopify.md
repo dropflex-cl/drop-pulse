@@ -27,6 +27,12 @@ npm run shopify:prepare -- --product-id <uuid-producto> --owner-id <uuid-propiet
 - El publicador puede usar `metafields` como entrada al agregar el `ownerId` del producto Shopify. Revisa `ready`, `issues` y `pending_media` antes de escribir. Usa la vista previa del tema con `?view=dropflex` para comprobar la ficha.
 - La guía de tallas, los CTA, las políticas y la información de compra reutilizan los bloques de ShrineEnry. El precio y las variantes que cobra Shopify salen de su producto nativo. Los packs con regalos, descuento efectivo o proveedor externo requieren configurar ese motor de cobro. Los bloques de apps instaladas y las recomendaciones curadas se reportan como pendientes en el plan.
 
+### Encabezado, pie y compra de la landing
+
+La ficha `product.dropflex` muestra el logo de la tienda sin enlace y un pie con políticas y una página de contacto si está configurada. La compra usa el botón de EasySell cuando la app lo monta. La barra fija abre ese mismo formulario y aparece cuando el botón principal sale de la vista. Si EasySell no carga, la ficha conserva la compra nativa de Shopify.
+
+EasySell debe estar instalado y habilitado para el producto. El ZIP activa su app embed y una actualización del tema lo habilita conservando los demás ajustes. Para ofrecer packs desde la ficha, configura una oferta por cantidad en el formulario emergente de EasySell, con una opción por cantidad y sin preselección. Si la ficha ya incluye un plan de packs, solo muestra ofertas cuyo importe coincide con el plan. El importe elegido se refleja en el precio de la ficha y en la barra fija. [Configuración de EasySell](https://help.tyslo.com/en/article/how-to-create-quantity-offers-1ujsxzm/)
+
 El preparador genera archivos y realiza lecturas de Supabase cuando se selecciona esa fuente.
 
 ## Enviar el template desde DropFlex

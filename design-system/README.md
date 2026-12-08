@@ -15,6 +15,8 @@ Usa los tokens semánticos de [app/globals.css](../app/globals.css) y los compon
 | [PricingBreakdown](../components/products/pricing-breakdown.tsx) | Desglose de producto, envío, anuncios y ganancia para el pack seleccionado. Usa los resultados de la calculadora de precios. | `<PricingBreakdown plan={plan} pack={pack} money={formatMoney} percent={formatPercent} />` |
 | [ReviewImporter](../components/products/review-importer.tsx) | Formulario de importación de reseñas desde AliExpress con filtros, avance y resultado. | `<ReviewImporter productId={id} initialJob={job} />` |
 | [TemplateUpdateNotice](../components/shopify/template-update-notice.tsx) | Aviso persistente al pie de la zona de productos. Permite autorizar Shopify, instalar y publicar la versión de ShrineEnry del servidor, o actualizar el template activo. | `<TemplateUpdateNotice />` al final del layout de productos |
+| [Encabezado y pie de landing](../lib/shopify/shrine/liquid/landing-header.liquid) | Encabezado con marca y pie con políticas y contacto en `product.dropflex`. | `{% render 'df-shrine-landing-header', logo: df_logo %}` y `{% render 'df-shrine-landing-footer' %}` |
+| [Compra y packs de landing](../lib/shopify/shrine/liquid/purchase.liquid) | Selector de packs y precio coordinados con la compra principal y la barra fija. | `{% render 'df-shrine-purchase', product: product, document: df_document, form_id: product_form_id, section_id: section.id %}` |
 
 Los formularios compuestos de conexión viven en [`ShopifyForm`](../components/onboarding/shopify-form.tsx) y [`MetaAuthorizeForm` y `MetaAssetsForm`](../components/onboarding/meta-form.tsx). Úsalos en las vistas que inician OAuth o necesitan que el usuario elija activos de Meta.
 

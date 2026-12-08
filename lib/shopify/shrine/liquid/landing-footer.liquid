@@ -1,0 +1,18 @@
+{%- assign contact = pages.contacto | default: pages.contact -%}
+<footer class="df-shrine-footer">
+  <div class="page-width">
+    <small>© {{ 'now' | date: '%Y' }} {{ shop.name | escape }}</small>
+    {%- if shop.policies.size > 0 or contact.url != blank -%}
+      <nav aria-label="Información de la tienda">
+        {%- for policy in shop.policies -%}
+          {%- if policy.title != blank and policy.url != blank -%}
+            <a href="{{ policy.url | escape }}">{{ policy.title | escape }}</a>
+          {%- endif -%}
+        {%- endfor -%}
+        {%- if contact.url != blank -%}
+          <a href="{{ contact.url | escape }}">{{ contact.title | escape }}</a>
+        {%- endif -%}
+      </nav>
+    {%- endif -%}
+  </div>
+</footer>

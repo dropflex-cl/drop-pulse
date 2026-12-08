@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
     }];
   },
   outputFileTracingIncludes: {
-    "/api/shopify/template": ["./lib/shopify/shrine/liquid/*.liquid", `./${shrineReleasePath}`],
+    "/api/shopify/template": ["./lib/shopify/shrine/liquid/*.liquid", "./lib/shopify/shrine/assets/*", `./${shrineReleasePath}`],
   },
 };
 

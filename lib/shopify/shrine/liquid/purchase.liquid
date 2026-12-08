@@ -1,0 +1,23 @@
+{%- if product != blank -%}
+  <df-shrine-purchase
+    data-product="{{ product.id }}"
+    data-form="{{ form_id }}"
+    data-section="{{ section_id }}"
+    data-currency="{{ cart.currency.iso_code | default: shop.currency }}"
+    data-provider="{{ document.main.pack_provider | escape }}"
+  >
+    <fieldset data-df-shrine-packs hidden>
+      <legend>Elige tu pack</legend>
+      <div data-df-shrine-options></div>
+    </fieldset>
+    <script type="application/json" data-df-shrine-plan>{{ document.main.purchase_packs | json | replace: '<', '\u003c' }}</script>
+    <script type="application/json" data-df-shrine-variants>
+      [
+        {%- for variant in product.variants -%}
+          [{{ variant.id | json }}, {{ variant.price | json }}, {{ variant.compare_at_price | json }}, {{ variant.available | json }}]
+          {%- unless forloop.last -%},{%- endunless -%}
+        {%- endfor -%}
+      ]
+    </script>
+  </df-shrine-purchase>
+{%- endif -%}
