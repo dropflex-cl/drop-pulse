@@ -27,4 +27,10 @@ npm run shopify:prepare -- --product-id <uuid-producto> --owner-id <uuid-propiet
 - El publicador puede usar `metafields` como entrada al agregar el `ownerId` del producto Shopify. Revisa `ready`, `issues` y `pending_media` antes de escribir. Usa la vista previa del tema con `?view=dropflex` para comprobar la ficha.
 - La guía de tallas, los CTA, las políticas y la información de compra reutilizan los bloques de ShrineEnry. El precio y las variantes que cobra Shopify salen de su producto nativo. Los packs con regalos, descuento efectivo o proveedor externo requieren configurar ese motor de cobro. Los bloques de apps instaladas y las recomendaciones curadas se reportan como pendientes en el plan.
 
-El preparador genera archivos y realiza lecturas de Supabase cuando se selecciona esa fuente. La carga de medios, la asignación de template y la publicación se realizan en Shopify.
+El preparador genera archivos y realiza lecturas de Supabase cuando se selecciona esa fuente.
+
+## Enviar el template desde DropFlex
+
+En el catálogo y las fichas de producto, DropFlex comprueba el tema activo de la tienda al abrir la app, al volver a ella y cada minuto mientras está visible. Si el tema activo es compatible con ShrineEnry PRO, genera `product.dropflex` con el código de la versión desplegada de DropFlex y compara los archivos resultantes con Shopify. El aviso permanece al pie de la pantalla hasta que Shopify confirma que todos los archivos están al día.
+
+**Enviar template a Shopify** actualiza los archivos gestionados por DropFlex y agrega al layout existente los bloques que usa el template. La carga de medios y la asignación de `product.dropflex` a cada producto se hacen por separado. Para habilitar el envío, registra los permisos de temas en la app de Shopify y obtén la exención de Shopify para modificar archivos del tema. [Mutación `themeFilesUpsert`](https://shopify.dev/docs/api/admin-graphql/latest/mutations/themeFilesUpsert)

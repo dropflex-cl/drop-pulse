@@ -12,6 +12,7 @@ type OAuthState = {
   userId: string;
   nonce: string;
   issuedAt: number;
+  returnTo?: "/protected";
 };
 
 export function safeEqual(a: string, b: string): boolean {
@@ -34,9 +35,9 @@ export function oauthCookieOptions(maxAge: number) {
   };
 }
 
-export async function beginOAuth(provider: Provider, userId: string): Promise<string> {
+export async function beginOAuth(provider: Provider, userId: string, returnTo?: OAuthState["returnTo"]): Promise<string> {
   const nonce = randomBytes(24).toString("base64url");
-  const state: OAuthState = { provider, userId, nonce, issuedAt: Date.now() };
+  const state: OAuthState = { provider, userId, nonce, issuedAt: Date.now(), returnTo };
   const payload = Buffer.from(JSON.stringify(state)).toString("base64url");
   const signature = stateSignature(payload);
 

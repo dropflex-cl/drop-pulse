@@ -5,7 +5,7 @@ application_url = "https://dropflex.example.com/api/onboarding/shopify/install"
 embedded = false
 
 [access_scopes]
-scopes = "read_products"
+scopes = "read_products,read_themes,write_themes"
 use_legacy_install_flow = false
 
 [auth]

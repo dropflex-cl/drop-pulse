@@ -10,7 +10,12 @@ import { databaseError, integrationAdmin, integrationToken, isExpired, shopifyCo
 const SHOP_HANDLE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const SHOP_DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$/;
 const SHOPIFY_SCOPES = ["read_products"];
+const SHOPIFY_THEME_SCOPES = ["read_themes", "write_themes"];
 const TIMEOUT = 15_000;
+
+export function hasShopifyThemePermissions(scopes: string[]) {
+  return scopes.includes("write_themes");
+}
 
 export function isShopifyDomain(shop: string | null | undefined): shop is string {
   return typeof shop === "string" && SHOP_DOMAIN.test(shop);
@@ -49,14 +54,14 @@ export function verifyShopifyWebhook(body: Buffer, signature: string | null) {
   return signature !== null && safeEqual(expected, signature);
 }
 
-export async function shopifyAuthorizeUrl(userId: string, shop: string) {
+export async function shopifyAuthorizeUrl(userId: string, shop: string, returnTo?: "/protected") {
   const { clientId, redirectUri } = shopifyEnv();
   const url = new URL(`https://${shop}/admin/oauth/authorize`);
   url.search = new URLSearchParams({
     client_id: clientId,
-    scope: SHOPIFY_SCOPES.join(","),
+    scope: [...SHOPIFY_SCOPES, ...SHOPIFY_THEME_SCOPES].join(","),
     redirect_uri: redirectUri,
-    state: await beginOAuth("shopify", userId),
+    state: await beginOAuth("shopify", userId, returnTo),
   }).toString();
   return url.toString();
 }
@@ -110,15 +115,16 @@ type ShopifyResponse<T> = {
   } };
 };
 
-export async function shopifyQuery<T>(shop: string, token: string, query: string, variables: Record<string, unknown> = {}) {
+export async function shopifyQuery<T>(shop: string, token: string, query: string, variables: Record<string, unknown> = {}, deadline?: AbortSignal) {
   if (!isShopifyDomain(shop)) throw new ConnectionError("unavailable");
   const url = `https://${shop}/admin/api/${shopifyEnv().version}/graphql.json`;
   for (let attempt = 0; ; attempt++) {
+    const timeout = AbortSignal.timeout(TIMEOUT);
     const response = await fetch(url, {
       method: "POST",
       redirect: "error",
       cache: "no-store",
-      signal: AbortSignal.timeout(TIMEOUT),
+      signal: deadline ? AbortSignal.any([deadline, timeout]) : timeout,
       headers: { "X-Shopify-Access-Token": token, "Content-Type": "application/json" },
       body: JSON.stringify({ query, variables }),
     });
@@ -130,7 +136,7 @@ export async function shopifyQuery<T>(shop: string, token: string, query: string
         ? (requestedQueryCost - throttleStatus.currentlyAvailable) / throttleStatus.restoreRate
         : 0;
       const retryAfter = Number(response.headers.get("Retry-After")) || 0;
-      await delay(Math.min(5000, Math.max(500 * 2 ** attempt, 1000 * Math.max(bucketDelay, retryAfter))));
+      await delay(Math.min(5000, Math.max(500 * 2 ** attempt, 1000 * Math.max(bucketDelay, retryAfter))), undefined, { signal: deadline });
       continue;
     }
     if (!response.ok || body?.errors?.length || !body?.data) throw new ConnectionError("unavailable");

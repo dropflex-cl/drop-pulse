@@ -40,6 +40,7 @@ export async function GET(request: NextRequest, context: RouteContext<"/api/onbo
     if (provider === "shopify" && isShopifyDomain(shop)) {
       // Shopify puede devolver el dominio canónico de una tienda abierta por un alias.
       await connectShopify(userId, shop, code);
+      if (state.returnTo === "/protected") return go("/protected");
     } else if (provider === "meta") {
       if (!shopifyIsConnected(await shopifyConnection(userId))) return go("/onboarding/shopify");
       await connectMeta(userId, code);

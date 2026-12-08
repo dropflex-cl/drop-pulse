@@ -17,7 +17,7 @@ export function databaseError(operation: string, error: { code?: string }): neve
 export async function shopifyConnection(userId: string) {
   const db = await createClient();
   const { data, error } = await db.from("shopify_connections")
-    .select("shop_domain, shop_gid, shop_name, currency, status, connected_at, token_expires_at, refresh_token_expires_at")
+    .select("shop_domain, shop_gid, shop_name, currency, status, scopes, connected_at, token_expires_at, refresh_token_expires_at")
     .eq("user_id", userId).maybeSingle();
   if (error) databaseError("Leer conexión Shopify", error);
   return data;
