@@ -14,7 +14,7 @@ import { shopifyTemplateStatus, shopToken } from "./shopify-template";
 import {
   checkShopifyMutation, ProductPublicationError, uploadProductImages, verifyProductFiles, type AdminQuery,
 } from "./shopify-product-files";
-import { databaseError, integrationToken, shopifyConnection, shopifyIsConnected } from "./store";
+import { databaseError, integrationAdmin, integrationToken, shopifyConnection, shopifyIsConnected } from "./store";
 
 const PRODUCT = `query DropFlexTargetProduct($id: ID!) {
   shop { currencyCode }
@@ -226,7 +226,9 @@ export async function publishProduct(db: SupabaseClient, owner: string, id: stri
     const plan = prepareProductPublication(product, theme, { ...prepare, fileGids: {} });
     if (plan.issues.length) throw new ProductPublicationError(`Revisa la ficha en DropFlex. ${plan.issues.map(({ code, section }) => [code, section].filter(Boolean).join(" ")).join(", ")}.`);
     await assertTheme();
-    const fileGids = await uploadProductImages(query, db, owner, id, plan.pending_media, signal);
+    // The draft was read with the merchant session. Only the server can read private files.
+    const storage = integrationAdmin().storage;
+    const fileGids = await uploadProductImages(query, storage, owner, id, plan.pending_media, signal);
     const payload = prepareProductPublication(product, theme, { ...prepare, fileGids });
     if (!payload.ready) throw new ProductPublicationError("Revisa los archivos y las secciones de la ficha antes de publicar.");
     const referenced = new Set<string>(payload.native.gallery);

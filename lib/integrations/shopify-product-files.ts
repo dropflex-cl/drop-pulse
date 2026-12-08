@@ -2,7 +2,7 @@ import "server-only";
 
 import { createHash } from "node:crypto";
 import { setTimeout as delay } from "node:timers/promises";
-import type { SupabaseClient } from "@supabase/supabase-js";
+import { StorageApiError, type SupabaseClient } from "@supabase/supabase-js";
 
 export class ProductPublicationError extends Error {}
 
@@ -25,15 +25,18 @@ function assetUrl(url: string | undefined) {
   return parsed.protocol === "https:" && !parsed.username && !parsed.password && !parsed.port ? parsed : null;
 }
 
-async function imageSource(db: SupabaseClient, owner: string, product: string, asset: Asset, signal: AbortSignal): Promise<ImageSource> {
+async function imageSource(storage: SupabaseClient["storage"], owner: string, product: string, asset: Asset, signal: AbortSignal): Promise<ImageSource> {
   signal.throwIfAborted();
   const hash = createHash("sha256").update(owner).update(product).update(asset.id).update(asset.alt ?? "");
   if (asset.type === "image" && asset.source === "storage") {
     const [bucket, ...parts] = (asset.storage_key ?? "").split("/");
     if (["product-gallery", "product-references"].includes(bucket) && parts.length >= 3 &&
       parts[0] === owner && parts[1] === product && parts.every((part) => /^[\w.-]+$/.test(part) && ![".", ".."].includes(part))) {
-      const { data, error } = await db.storage.from(bucket).download(parts.join("/"), {}, { signal });
-      if (error || !data) throw new ProductPublicationError(`No se pudo leer la imagen ${asset.id} de DropFlex.`);
+      const { data, error } = await storage.from(bucket).download(parts.join("/"), {}, { signal });
+      if (error instanceof StorageApiError && (error.code === "NoSuchKey" || error.statusCode === "404")) {
+        throw new ProductPublicationError(`Falta la imagen ${asset.id} en la galería de DropFlex. Vuelve a cargarla y guarda la ficha.`);
+      }
+      if (error || !data) throw new ProductPublicationError(`No se pudo leer la imagen ${asset.id} de DropFlex. Intenta publicar de nuevo.`);
       const extension = imageExtensions[data.type] ?? (/\.(png|jpe?g|webp|gif)$/i.exec(parts.at(-1) ?? "")?.[1]?.toLowerCase());
       if (extension && data.size > 0 && data.size <= 20_000_000) {
         hash.update(Buffer.from(await data.arrayBuffer()));
@@ -126,13 +129,13 @@ async function uploadBatch(query: AdminQuery, images: ImageSource[], signal: Abo
 }
 
 export async function uploadProductImages(
-  query: AdminQuery, db: SupabaseClient, owner: string, product: string, pending: Asset[], signal: AbortSignal,
+  query: AdminQuery, storage: SupabaseClient["storage"], owner: string, product: string, pending: Asset[], signal: AbortSignal,
 ) {
   if (pending.length > 128) throw new ProductPublicationError("Reduce la ficha a un máximo de 128 archivos.");
   const fileGids: Record<string, string> = Object.create(null);
   for (let start = 0; start < pending.length; start += 8) {
     const assets = pending.slice(start, start + 8);
-    const images = await Promise.all(assets.map((asset) => imageSource(db, owner, product, asset, signal)));
+    const images = await Promise.all(assets.map((asset) => imageSource(storage, owner, product, asset, signal)));
     const uploaded = await uploadBatch(query, images, signal);
     images.forEach(({ filename }, index) => { fileGids[assets[index].id] = uploaded.get(filename)!.id; });
   }
