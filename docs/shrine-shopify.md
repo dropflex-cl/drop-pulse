@@ -63,6 +63,8 @@ Guarda el acento en `pdp.appearance.color_tokens.brand`, por ejemplo `"#2367b4"`
 
 Los colores de `presentation` de cada sección tienen prioridad. La paleta solo completa campos de color y conserva las variantes de diseño, tamaños y animaciones de ShrineEnry y de la ficha. Los tonos calculados se envían en el documento del producto, así que un cambio de color se ve en la tienda al volver a publicar la ficha.
 
+La cinta delantera y la banda principal del separador usan el acento. La capa secundaria se aclara u oscurece hasta lograr un contraste de 3:1 con la principal. Cada cinta elige texto negro o blanco según su fondo. Los degradados de barras, comparativas, FAQ, comunidad y garantía usan dos tonos compatibles con el mismo texto claro.
+
 ## Enviar el template desde DropFlex
 
 En el catálogo y las fichas de producto, DropFlex comprueba los temas de la tienda al abrir la app, al volver a ella y cada minuto mientras está visible. Busca ShrineEnry PRO en el tema activo y en la biblioteca.
