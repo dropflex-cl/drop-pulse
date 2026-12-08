@@ -11,6 +11,11 @@ const SHOP_HANDLE = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/;
 const SHOP_DOMAIN = /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?\.myshopify\.com$/;
 const SHOPIFY_SCOPES = ["read_products"];
 const SHOPIFY_THEME_SCOPES = ["read_themes", "write_themes"];
+const SHOPIFY_PRODUCT_SCOPES = ["write_products", "write_files", "write_inventory"];
+
+export function hasShopifyProductPermissions(scopes: string[]) {
+  return SHOPIFY_PRODUCT_SCOPES.every((scope) => scopes.includes(scope));
+}
 const TIMEOUT = 15_000;
 
 export function hasShopifyThemePermissions(scopes: string[]) {
@@ -59,7 +64,7 @@ export async function shopifyAuthorizeUrl(userId: string, shop: string, returnTo
   const url = new URL(`https://${shop}/admin/oauth/authorize`);
   url.search = new URLSearchParams({
     client_id: clientId,
-    scope: [...SHOPIFY_SCOPES, ...SHOPIFY_THEME_SCOPES].join(","),
+    scope: [...SHOPIFY_SCOPES, ...SHOPIFY_THEME_SCOPES, ...SHOPIFY_PRODUCT_SCOPES].join(","),
     redirect_uri: redirectUri,
     state: await beginOAuth("shopify", userId, returnTo),
   }).toString();

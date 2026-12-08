@@ -59,3 +59,8 @@ html[data-df-shrine-cod-active] #es-sticky,
 }
 
 [data-df-shrine-easysell]:empty { display: none; }
+
+[data-df-shrine-bundle-native],
+.shopify-section:not([data-df-shrine-bundle-ready]):has(df-shrine-purchase[data-checkout="easysell_bundle"]) sticky-atc {
+  display: none !important;
+}

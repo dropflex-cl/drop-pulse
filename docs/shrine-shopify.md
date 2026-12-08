@@ -29,7 +29,7 @@ npm run shopify:prepare -- --product-id <uuid-producto> --owner-id <uuid-propiet
 
 ### Encabezado, pie y compra de la landing
 
-La ficha `product.dropflex` muestra el logo de la tienda sin enlace y un pie con políticas y una página de contacto si está configurada. La compra usa el botón de EasySell cuando la app lo monta. La barra fija abre ese mismo formulario y aparece cuando el botón principal sale de la vista. Si EasySell no carga, la ficha conserva la compra nativa de Shopify.
+La ficha `product.dropflex` muestra el logo de la tienda sin enlace y un pie con políticas y una página de contacto si está configurada. La compra usa el botón de EasySell cuando la app lo monta. La barra fija abre ese mismo formulario y aparece cuando el botón principal sale de la vista. Si EasySell no carga, la ficha conserva la compra nativa de Shopify para productos y ofertas por cantidad. El kit de productos distintos solo usa EasySell.
 
 EasySell debe estar instalado y habilitado para el producto. El ZIP activa su app embed y una actualización del tema lo habilita conservando los demás ajustes. Para ofrecer packs desde la ficha, configura una oferta por cantidad en el formulario emergente de EasySell, con una opción por cantidad y sin preselección. Si la ficha ya incluye un plan de packs, solo muestra ofertas cuyo importe coincide con el plan. El importe elegido se refleja en el precio de la ficha y en la barra fija. [Configuración de EasySell](https://help.tyslo.com/en/article/how-to-create-quantity-offers-1ujsxzm/)
 
@@ -44,6 +44,16 @@ Si falta ShrineEnry, pulsa **Instalar y publicar**. DropFlex toma el ZIP de su d
 Si ShrineEnry ya está en la biblioteca, el aviso ofrece publicar ese tema y aplica la versión actual del template en el mismo paso cuando hay cambios. Si el tema activo cambia durante la instalación, el aviso pide comprobar nuevamente el destino.
 
 **Enviar template a Shopify** actualiza los archivos gestionados por DropFlex cuando ShrineEnry ya es el tema activo. La carga de medios y la asignación de `product.dropflex` a cada producto se hacen por separado. La app necesita permisos de temas y la exención de Shopify para crear, actualizar y publicar. [Crear tema](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/themeCreate) · [Publicar tema](https://shopify.dev/docs/api/admin-graphql/2026-07/mutations/themePublish)
+
+## Publicar una ficha de producto
+
+Abre un producto vinculado a Shopify y entra en **Publicar en Shopify**. La tienda debe tener el tema actualizado y activo, y el producto debe estar activo en el canal Tienda online. Si DropFlex solicita permisos nuevos, vuelve a autorizar la conexión desde esa pantalla.
+
+Para una sola variante, confirma el precio final. Para varias variantes, DropFlex conserva los precios configurados en Shopify. **Disponibilidad gestionada por el proveedor** desactiva el seguimiento de inventario y permite vender con cantidad cero. Verifica el stock con el proveedor antes de usar esa opción.
+
+DropFlex sube las imágenes a Shopify Files, espera el estado `READY` y verifica las referencias de la ficha tras el envío. Un reintento reutiliza los archivos preparados. La galería de la landing usa el orden de DropFlex y el producto conserva su enlace, sus variantes y su galería de catálogo. El resultado enlaza la ficha publicada.
+
+Para un kit con referencias distintas, selecciona **Kit de productos distintos con EasySell**. Configura en EasySell todos los componentes, el precio final y una sola oferta de compra para el kit. Confirma que el despacho reconoce los componentes. La ficha oculta el carrito nativo y usa el formulario de EasySell. [Configurar bundles en EasySell](https://help.tyslo.com/en/article/creating-and-customizing-product-bundles-in-easysell-10v9r0v/)
 
 ## ZIP del despliegue
 

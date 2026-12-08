@@ -236,7 +236,7 @@ async function compareTheme(query: ThemeQuery, target: StoreTheme, files: Record
   return missingOrChanged;
 }
 
-async function shopToken(userId: string) {
+export async function shopToken(userId: string) {
   let shop = await shopifyConnection(userId);
   if (!shop || !shopifyIsConnected(shop)) return null;
   if (isExpired(shop.token_expires_at, 30_000)) {
