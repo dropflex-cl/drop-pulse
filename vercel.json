@@ -1,0 +1,6 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "env": {
+    "MCP_ALLOWED_ORIGINS": "https://chatgpt.com"
+  }
+}
