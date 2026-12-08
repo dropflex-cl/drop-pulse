@@ -65,6 +65,8 @@ Los colores de `presentation` de cada sección tienen prioridad. La paleta solo 
 
 La cinta delantera y la banda principal del separador usan el acento. La capa secundaria se aclara u oscurece hasta lograr un contraste de 3:1 con la principal. Cada cinta elige texto negro o blanco según su fondo. Los degradados de barras, comparativas, FAQ, comunidad y garantía usan dos tonos compatibles con el mismo texto claro.
 
+Las fichas de Datazo muestran por defecto el logo vectorial de Drop Pulse. El logo conserva su contorno y deriva del acento los tonos del domo, las esferas y la etiqueta. Si la ficha tiene un logo propio configurado en el encabezado, Shopify usa esa imagen. Las fichas publicadas antes de guardar el acento en la ficha pueden leer el metafield anterior `dropflex.accent`.
+
 ## Enviar el template desde DropFlex
 
 En el catálogo y las fichas de producto, DropFlex comprueba los temas de la tienda al abrir la app, al volver a ella y cada minuto mientras está visible. Busca ShrineEnry PRO en el tema activo y en la biblioteca.
