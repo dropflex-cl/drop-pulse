@@ -222,7 +222,7 @@
       "type": "object",
       "required": ["mode"],
       "properties": {
-        "mode": {"enum": ["fixed_end", "local_midnight", "loop", "hidden"]},
+        "mode": {"enum": ["fixed_end", "local_midnight", "loop", "first_visit", "hidden"]},
         "ends_at": {"type": "string", "format": "date-time"},
         "time_zone": {"type": "string", "description": "Texto con [n] donde se inserta la cantidad, si la fuente está disponible."},
         "start_minutes": {"type": "integer", "minimum": 1},
@@ -240,6 +240,7 @@
       "allOf": [
         {"if": {"properties": {"mode": {"const": "fixed_end"}}}, "then": {"required": ["ends_at"]}},
         {"if": {"properties": {"mode": {"const": "local_midnight"}}}, "then": {"required": ["time_zone"]}},
+        {"if": {"properties": {"mode": {"const": "first_visit"}}}, "then": {"required": ["start_minutes"], "properties": {"on_expiry": {"enum": ["hide", "show_expired"]}}}},
         {"if": {"properties": {"mode": {"const": "loop"}}}, "then": {"required": ["start_minutes", "reset_at_remaining_minutes"]}}
       ]
     },

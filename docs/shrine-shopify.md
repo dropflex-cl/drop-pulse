@@ -39,7 +39,7 @@ La comparación se hizo con las páginas de producto públicas a 390 px y 1280 p
 
 | Bloque | Qué se observó | Criterio en DropFlex |
 | --- | --- | --- |
-| Barra y navegación | PetsPup combina campaña y navegación. Datazo mostraba su marca. | Barra compacta y legible si existe un anuncio publicado. El encabezado de la ficha mantiene la marca. El contador requiere una campaña con vencimiento. |
+| Barra y navegación | PetsPup combina campaña y navegación. Datazo mostraba su marca. | Barra compacta y legible si existe un anuncio publicado. El encabezado de la ficha mantiene la marca y fija la barra de campaña. El contador admite un vencimiento común o una duración configurada desde la primera visita. |
 | Galería y título | Ambas fichas usan galería con miniaturas. El kit tiene un título largo. | Usa el orden y los textos alternativos de la ficha. Ajusta el tamaño del título al ancho disponible. |
 | Valoración y beneficios | PetsPup muestra valoración y beneficios junto al título. | Los beneficios pertenecen a la primera pantalla. La valoración requiere su fuente y sus datos. |
 | Precio, packs y compra | PetsPup muestra varias ofertas. Datazo mostraba el precio de un kit y el estado «Agotado». | Conserva el precio nativo, el botón amplio y las opciones que reconoce el motor de compra. El kit usa EasySell con sus componentes configurados. |
@@ -49,7 +49,7 @@ La comparación se hizo con las páginas de producto públicas a 390 px y 1280 p
 | Descripción y «Así funciona» | Datazo mostraba la descripción y cuatro escenas. PetsPup conecta cuatro tarjetas a lo largo de la página. | Limita el ancho del texto y usa una superficie suave para diferenciar el recorrido. Cada tarjeta mantiene su imagen y rótulo. |
 | FAQ | PetsPup usa escena central y acordeón. Datazo mostraba preguntas en una composición de dos columnas sin escena. | Con imagen principal se mantiene la escena interactiva. El acordeón se centra y ocupa una columna cuando falta la imagen. |
 | Comunidad | PetsPup usa fotos en movimiento. En Datazo, las fotos del kit estaban en el borrador. | Conserva la galería animada de ShrineEnry y las leyendas de las fotos. La navegación manual sigue disponible en la configuración del bloque. |
-| Cinta informativa | La referencia ubica la cinta cerca del cierre. | Conserva las dos cintas animadas de ShrineEnry. La lista estática apilada sigue disponible al desactivar la cinta posterior y dejar el contador apagado. |
+| Cinta informativa | La referencia también muestra una cinta en el encabezado. | Conserva las dos cintas animadas de ShrineEnry. La lista estática apilada sigue disponible al desactivar la cinta posterior y dejar el contador apagado. |
 | Despacho | La referencia enlaza a sus políticas. Datazo deriva la consulta a su formulario. | El resumen aparece junto a la compra y el acordeón respeta el ancho de lectura. El cronograma requiere etapas y plazos. |
 | Garantía y cambios | PetsPup destaca una garantía de 45 días. Datazo tiene un canal de consulta. | Una garantía con plazo puede mostrar la cifra. El bloque informativo presenta su título y enlace sin dejar un espacio reservado para la cifra. |
 | Reseñas | La referencia muestra tarjetas. La ficha del kit aún carece de reseñas verificadas. | Las reseñas publicadas usan tarjetas. Si hay un mensaje de estado vacío, ocupa un espacio breve. |
