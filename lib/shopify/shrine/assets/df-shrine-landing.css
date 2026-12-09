@@ -278,7 +278,7 @@ df-shrine-sticky-header {
 .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-timer[hidden] { display: none; }
 .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-title,
 .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-sub { white-space: normal; }
-.df-shrine-entry--announcement-bar df-shrine-countdown .ebu-btn { text-decoration: none; }
+.df-shrine-entry--announcement-bar df-shrine-countdown .ebu-btn { text-decoration: none; animation: none; }
 .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-btn svg { pointer-events: none; }
 .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-top > .ebu-in > .ebu-btn:focus-visible {
   outline-offset: .25rem;
