@@ -19,11 +19,13 @@ async function Appearance({ params }: { params: Promise<{ id: string }> }) {
   const { product } = await readWorkspaceProduct(id);
   if (!product) return <FormAlert>No se pudo cargar el producto.</FormAlert>;
 
-  const accent = normalizeHex(product.appearance?.color_tokens?.brand) ?? defaultAccent;
+  const tokens = product.appearance?.color_tokens;
+  const accent = normalizeHex(tokens?.brand) ?? defaultAccent;
+  const secondary = normalizeHex(tokens?.secondary);
   return (
     <section aria-labelledby="appearance-title" className="space-y-5">
       <h1 id="appearance-title" className="text-2xl font-semibold tracking-tight">Apariencia</h1>
-      <ProductAccentForm key={id} id={id} accent={accent} updatedAt={product.updated_at} />
+      <ProductAccentForm key={id} id={id} accent={accent} secondary={secondary} updatedAt={product.updated_at} />
     </section>
   );
 }

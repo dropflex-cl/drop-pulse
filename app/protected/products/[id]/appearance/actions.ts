@@ -2,10 +2,11 @@
 
 import { revalidatePath } from "next/cache";
 import { readWorkspaceProduct } from "@/lib/products/workspace";
-import { normalizeHex } from "@/lib/shopify/shrine/palette.mjs";
+import { defaultAccent, landingPalette, normalizeHex } from "@/lib/shopify/shrine/palette.mjs";
 
 export type AccentActionState = {
   accent: string;
+  secondary: string | null;
   updatedAt: string;
   error?: string;
   saved?: boolean;
@@ -25,13 +26,16 @@ export async function saveProductAccent(
   if (product.updated_at !== state.updatedAt) return failure(conflict);
 
   const appearance = product.appearance;
+  const tokens = appearance?.color_tokens;
+  const currentAccent = normalizeHex(tokens?.brand) ?? defaultAccent;
+  const { secondary } = landingPalette(accent, accent === currentAccent ? tokens?.secondary : null);
   const { data, error } = await db.from("products")
-    .update({ appearance: { ...appearance, color_tokens: { ...appearance?.color_tokens, brand: accent } } })
+    .update({ appearance: { ...appearance, color_tokens: { ...tokens, brand: accent, secondary } } })
     .eq("id", id).eq("user_id", userId).eq("updated_at", product.updated_at)
     .select("updated_at").maybeSingle();
   if (error) return failure(saveError);
   if (!data) return failure(conflict);
 
   revalidatePath(`/protected/products/${id}`, "layout");
-  return { accent, updatedAt: data.updated_at, saved: true };
+  return { accent, secondary, updatedAt: data.updated_at, saved: true };
 }
