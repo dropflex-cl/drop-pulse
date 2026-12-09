@@ -285,40 +285,40 @@ df-shrine-sticky-header {
 }
 
 @media (max-width: 749px) {
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-in:has(.ebu-btn) {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: .9rem;
-    row-gap: .6rem;
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-in {
+    gap: clamp(.7rem, 2.5vw, 1.2rem);
+    padding-block: 1.2rem;
   }
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-btn {
-    display: inline-flex;
-    grid-column: 2;
-    grid-row: 1;
-    align-items: center;
-    justify-content: center;
-    gap: .5rem;
-    min-height: 4.4rem;
-    padding-inline: 1rem;
-    border-radius: 99rem;
-    background: var(--df-promo-button);
-    color: var(--df-promo-button-text);
-    font-size: 1.2rem;
-    font-weight: 800;
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-left {
+    gap: clamp(.65rem, 3vw, 1.2rem);
+  }
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-timer {
+    margin-inline-start: auto;
     text-align: center;
   }
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-btn i { display: flex; }
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-btn svg { width: 1.2rem; height: 1.2rem; }
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-timer {
-    grid-column: 1 / -1;
-    flex-direction: row;
-    justify-content: center;
-    gap: .8rem;
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-box {
+    width: clamp(3.4rem, 11vw, 4.5rem);
+    min-height: clamp(4.2rem, 13vw, 5.2rem);
   }
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-box { width: 3.5rem; height: 3.8rem; }
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-num { font-size: 1.65rem; }
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-unit { margin-top: .2rem; font-size: .8rem; }
-  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-tlabel { margin-bottom: 0; font-size: 1.1rem; }
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-num {
+    font-size: clamp(1.85rem, 5.8vw, 2.4rem);
+  }
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-phrase {
+    padding-block: .9rem;
+  }
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-btn {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    text-indent: 200%;
+    white-space: nowrap;
+  }
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-btn i { display: none; }
+  .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-top > .ebu-in > .ebu-btn:focus-visible {
+    outline-color: var(--df-promo-button, white);
+    outline-offset: -.3rem;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .df-shrine-entry--announcement-bar df-shrine-countdown .ebu-ribbon { overflow-x: auto; }
