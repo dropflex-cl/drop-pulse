@@ -59,7 +59,7 @@ El preparador genera archivos y realiza lecturas de Supabase cuando se seleccion
 
 ### Color de acento por producto
 
-En **Producto → Apariencia**, elige una combinación, revisa la vista previa y pulsa **Guardar colores**. DropFlex guarda ambos tonos en `pdp.appearance.color_tokens`, con `brand` para el acento y `secondary` para el secundario. El MCP usa esos mismos campos y admite hex de tres o seis dígitos con o sin `#`. Si los tonos guardados difieren de la paleta sugerida, aparecen como **Combinación actual**. Puedes conservar ese par o aplicar el sugerido para el mismo acento.
+En **Producto → Apariencia**, elige una combinación, revisa la vista previa y pulsa **Guardar apariencia**. DropFlex guarda ambos tonos en `pdp.appearance.color_tokens`, con `brand` para el acento y `secondary` para el secundario. El MCP usa esos mismos campos y admite hex de tres o seis dígitos con o sin `#`. Si los tonos guardados difieren de la paleta sugerida, aparecen como **Combinación actual**. Puedes conservar ese par o aplicar el sugerido para el mismo acento.
 
 Las fichas que solo tienen acento usan su secundario de la paleta, o un tono de contraste calculado si el acento es personalizado. Puedes guardar la combinación desde **Apariencia**. Sin un acento válido, la ficha usa verde salvia `#355c50` con durazno suave `#f1c7af` como par predeterminado.
 
@@ -68,6 +68,8 @@ La [paleta del selector](../lib/products/accent.mjs) usa tonos saturados para da
 Los colores de `presentation` de cada sección tienen prioridad. La paleta solo completa campos de color y conserva las variantes de diseño, tamaños y animaciones de ShrineEnry y de la ficha. Los tonos calculados se envían en el documento del producto, así que un cambio de color se ve en la tienda al volver a publicar la ficha.
 
 El botón de compra usa un fondo sólido de acento. Los fondos de las secciones grandes usan transiciones suaves entre dos tonos del acento. Los separadores muestran capas sólidas de un mismo color. El primer separador usa tonos del acento y el segundo, tonos del secundario. Los separadores siguientes vuelven al acento. Cuando hay cintas cruzadas, la delantera usa el secundario y la posterior usa un tono de contraste del acento. Una cinta individual usa el acento. Cada cinta elige texto negro o blanco según su fondo.
+
+**Ícono decorativo** comparte una figura entre las olas, las cintas, la barra de campaña, Comunidad y los avatares sin foto del FAQ. DropFlex guarda la elección en `pdp.appearance.decorative_icon`. **Del tema** restaura las decoraciones de cada bloque. Las fotos del FAQ y el ícono explícito de la barra de campaña tienen prioridad.
 
 Las fichas de Datazo muestran por defecto el logo vectorial de Drop Pulse. El logo conserva su contorno y deriva del acento los tonos del domo, las esferas y la etiqueta. Si la ficha tiene un logo propio configurado en el encabezado, Shopify usa esa imagen. Las fichas publicadas antes de guardar el acento en la ficha pueden leer el metafield anterior `dropflex.accent`.
 

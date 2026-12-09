@@ -140,6 +140,9 @@
   text-align: center;
 }
 .df-shrine-offer__highlight { font-weight: 700; }
+.df-shrine-decoration { display: inline-flex; width: 1em; height: 1em; flex-shrink: 0; vertical-align: -0.125em; }
+.df-shrine-decoration svg { width: 100%; height: 100%; }
+.df-shrine-offer .df-shrine-decoration { margin-inline-end: .35em; }
 #MainContent .df-shrine-entry .efq[data-df-stage="false"] .efq-wrap { grid-template-columns: minmax(0, 1fr); max-inline-size: 82rem; gap: 1.8rem; }
 #MainContent .df-shrine-entry .efq[data-df-stage="false"] .efq-side { position: static; }
 #MainContent .df-shrine-entry .efq[data-df-stage="false"] .efq-t2 { text-transform: none; }

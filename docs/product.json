@@ -2475,6 +2475,10 @@
         "appearance": {
           "type": "object",
           "properties": {
+            "decorative_icon": {
+              "enum": [null, "paw", "droplet", "home", "leaf", "sparkles", "star", "heart", "bolt", "gift"],
+              "description": "Ícono decorativo compartido por olas, Comunidad, FAQ y cintas de Shopify. null restaura los íconos del template."
+            },
             "color_tokens": {
               "type": "object",
               "properties": {
