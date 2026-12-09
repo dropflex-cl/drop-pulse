@@ -1,0 +1,173 @@
+{%- liquid
+  assign s = df_settings
+  case s.speed
+    when 'slow'
+      assign speed = 15
+    when 'medium'
+      assign speed = 30
+    when 'fast'
+      assign speed = 55
+    else
+      assign speed = 0
+  endcase
+  case s.aspect
+    when '4-5'
+      assign aspect = '4 / 5'
+    when '1-1'
+      assign aspect = '1 / 1'
+    else
+      assign aspect = '9 / 16'
+  endcase
+  assign gaps = s.desktop_visible | minus: 1 | times: s.gap
+  assign title = s.title
+  if s.section_label != blank
+    assign suffix = s.section_label | prepend: ' · '
+    assign suffix_length = suffix.size
+    assign suffix_start = 0 | minus: suffix_length
+    assign ending = title | slice: suffix_start, suffix_length
+    if ending == suffix
+      assign title_length = title.size | minus: suffix_length
+      assign title = title | slice: 0, title_length
+    endif
+  endif
+  assign title_parts = title | split: '['
+-%}
+<df-ugc
+  class="df-ugc"
+  role="region"
+  {% if title != blank %}aria-labelledby="df-ugc-title-{{ df_id | escape }}"{% else %}aria-label="Videos e imágenes"{% endif %}
+  data-speed="{{ speed }}"
+  data-direction="{{ s.direction | escape }}"
+  data-autoplay="{{ s.autoplay_muted }}"
+  style="
+    --ugc-bg: {{ s.bg_color | escape }}; --ugc-card: {{ s.card_bg | escape }};
+    --ugc-title: {{ s.title_color | escape }}; --ugc-accent: {{ s.dot_active_color | escape }};
+    --ugc-ink: {{ s.name_color | escape }}; --ugc-copy: {{ s.text_color | escape }};
+    --ugc-line: {{ s.card_border | escape }}; --ugc-dot: {{ s.dot_color | escape }};
+    --ugc-radius: {{ s.radius }}px; --ugc-gap: {{ s.gap }}px;
+    --ugc-mobile-width: {{ s.mobile_width }}vw; --ugc-aspect: {{ aspect }};
+    --ugc-width: {{ s.max_width }}px;
+    --ugc-desktop-card: calc((100cqw - {{ gaps }}px) / {{ s.desktop_visible }});
+    --ugc-top: {{ s.padding_top }}px; --ugc-bottom: {{ s.padding_bottom }}px;
+    --ugc-heading-mobile: {{ s.title_size_mobile }}px; --ugc-heading-desktop: {{ s.title_size_desktop }}px;
+    --ugc-stars: {{ s.star_color | escape }}; --ugc-verified: {{ s.verified_color | escape }};
+    --ugc-verified-text: {{ s.verified_text_color | escape }};
+  "
+>
+  <header class="df-ugc__header">
+    {%- if s.section_label != blank -%}
+      <p class="df-ugc__label">{{ s.section_label | escape }}</p>
+    {%- endif -%}
+    {%- if title != blank -%}
+      <h2 id="df-ugc-title-{{ df_id | escape }}" class="df-ugc__title">
+        {{- title_parts.first | escape -}}
+        {%- for part in title_parts offset: 1 -%}
+          {%- if part contains ']' -%}
+            {%- assign highlight = part | split: ']' | first -%}
+            {%- assign marker = highlight | append: ']' -%}
+            <em>{{ highlight | escape }}</em>{{ part | remove_first: marker | escape }}
+          {%- else -%}[{{ part | escape }}
+          {%- endif -%}
+        {%- endfor -%}
+      </h2>
+    {%- endif -%}
+    {%- if s.claim != blank -%}<p class="df-ugc__claim">{{ s.claim | escape }}</p>{%- endif -%}
+  </header>
+
+  <div class="df-ugc__viewport" id="df-ugc-track-{{ df_id | escape }}" tabindex="0" role="group" aria-label="Carrusel">
+    <div class="df-ugc__track">
+      {%- for block in df_blocks -%}
+        {%- liquid
+          assign b = block.settings
+          assign rating = b.rating | default: 0
+          assign poster = ''
+          assign video = nil
+          if b.video != nil
+            assign video = df_files[b.video]
+          endif
+          if b.poster != nil
+            assign file = df_files[b.poster]
+            assign image = file.preview_image | default: file
+            assign poster = image | image_url: width: 540
+          elsif video.preview_image != blank
+            assign poster = video.preview_image | image_url: width: 540
+          endif
+          assign source = b.video_url
+          assign source_type = 'video/mp4'
+          assign best_height = 0
+          for candidate in video.sources
+            unless candidate.mime_type == 'video/mp4'
+              continue
+            endunless
+            if best_height == 0
+              assign source = candidate.url
+              assign best_height = candidate.height
+            elsif candidate.height <= 720 and candidate.height > best_height
+              assign source = candidate.url
+              assign best_height = candidate.height
+            elsif best_height > 720 and candidate.height < best_height
+              assign source = candidate.url
+              assign best_height = candidate.height
+            endif
+          endfor
+          unless source contains '.mp4'
+            assign source_type = ''
+          endunless
+        -%}
+        <article class="df-ugc__card" {{ block.shopify_attributes }}>
+          <div class="df-ugc__media">
+            {%- if source != blank -%}
+              <video muted playsinline preload="none" aria-label="{{ b.name | default: 'Video' | escape }}"
+                {% if s.show_video_controls %}controls{% endif %}
+                {% if s.loop_media %}loop{% endif %}
+                {% if poster != '' %}poster="{{ poster }}"{% endif %}
+              >
+                <source src="{{ source | escape }}"{% if source_type != blank %} type="{{ source_type }}"{% endif %}>
+              </video>
+            {%- elsif poster != '' -%}
+              <img src="{{ poster }}" alt="{% if b.name == blank %}{{ image.alt | escape }}{% endif %}" loading="lazy" width="540" height="960">
+            {%- else -%}
+              {{ 'lifestyle-1' | placeholder_svg_tag }}
+            {%- endif -%}
+          </div>
+          {%- if rating > 0 or b.verified or b.name != blank or b.text != blank -%}
+            <div class="df-ugc__caption">
+              {%- if rating > 0 or b.verified -%}
+                <div class="df-ugc__meta">
+                  {%- if rating > 0 -%}
+                    <span class="df-ugc__stars" role="img" aria-label="{{ rating }} de 5 estrellas">
+                      {%- for star in (1..5) -%}<span{% if star > rating %} class="is-empty"{% endif %} aria-hidden="true">★</span>{%- endfor -%}
+                    </span>
+                  {%- endif -%}
+                  {%- if b.verified -%}<span class="df-ugc__verified">{{ s.verified_label | escape }}</span>{%- endif -%}
+                </div>
+              {%- endif -%}
+              {%- if b.name != blank -%}<p class="df-ugc__name">{{ b.name | escape }}</p>{%- endif -%}
+              {%- if b.text != blank -%}<p class="df-ugc__quote">{{ b.text | escape }}</p>{%- endif -%}
+            </div>
+          {%- endif -%}
+        </article>
+      {%- endfor -%}
+    </div>
+  </div>
+
+  {%- if df_blocks.size > 1 -%}
+    <div class="df-ugc__nav" role="group" aria-label="Navegación del carrusel" hidden>
+      {%- if s.show_dots -%}
+        {%- for block in df_blocks -%}
+          <button type="button" class="df-ugc__dot" data-slide="{{ forloop.index0 }}" aria-label="Ir a la tarjeta {{ forloop.index }}"
+            aria-controls="df-ugc-track-{{ df_id | escape }}"{% if forloop.first %} aria-current="true"{% endif %}></button>
+        {%- endfor -%}
+      {%- endif -%}
+      {%- if speed > 0 -%}
+        <button type="button" class="df-ugc__motion" aria-label="Pausar el carrusel" hidden>
+          <svg viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+            <path class="df-ugc__pause" d="M5 4v8m6-8v8" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+            <path class="df-ugc__play" d="m5 3 8 5-8 5z" fill="currentColor"/>
+          </svg>
+        </button>
+      {%- endif -%}
+    </div>
+  {%- endif -%}
+</df-ugc>
+<script type="module" src="{{ 'df-shrine-ugc.js' | asset_url }}"></script>

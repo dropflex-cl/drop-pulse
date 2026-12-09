@@ -131,3 +131,120 @@ html[data-df-shrine-cod-active] #es-sticky,
 .shopify-section:not([data-df-shrine-bundle-ready]):has(df-shrine-purchase[data-checkout="easysell_bundle"]) sticky-atc {
   display: none !important;
 }
+
+.df-ugc {
+  display: block;
+  max-width: min(100%, calc(var(--ugc-width) + 3.2rem));
+  margin-inline: auto;
+  padding-block: calc(var(--ugc-top) * .7) calc(var(--ugc-bottom) * .7);
+  background: color-mix(in srgb, var(--ugc-bg) 96%, var(--ugc-accent));
+  border-block: 1px solid var(--ugc-line);
+  letter-spacing: normal;
+}
+.df-ugc__header { margin: 0 auto 1.8rem; padding-inline: 1.6rem; text-align: center; }
+.df-ugc__label {
+  display: inline-block;
+  margin: 0 0 1rem;
+  padding: .4rem 1.1rem;
+  border-radius: 99rem;
+  color: var(--ugc-ink);
+  background: color-mix(in srgb, var(--ugc-accent) 12%, var(--ugc-card));
+  font-size: 1rem;
+  font-weight: 650;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+}
+.df-ugc__title {
+  max-width: 26ch;
+  margin: 0 auto;
+  color: var(--ugc-title);
+  font-size: var(--ugc-heading-mobile);
+  line-height: 1.12;
+  text-wrap: balance;
+}
+.df-ugc__title em {
+  color: var(--ugc-accent);
+  font-style: normal;
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--ugc-accent) 45%, transparent);
+  text-decoration-thickness: .13em;
+  text-underline-offset: .14em;
+}
+.df-ugc__claim { margin: .8rem 0 0; color: var(--ugc-copy); }
+.df-ugc__viewport {
+  position: relative;
+  margin-inline: 1.6rem;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  scroll-snap-type: x proximity;
+  container-type: inline-size;
+}
+.df-ugc__viewport::-webkit-scrollbar { display: none; }
+.df-ugc.is-looping .df-ugc__viewport { scroll-snap-type: none; }
+.df-ugc__track { display: flex; width: max-content; gap: var(--ugc-gap); }
+.df-ugc.is-browsable:not(.is-looping) .df-ugc__track::after {
+  content: "";
+  flex: 0 0 calc(100cqw - var(--ugc-card-width) - var(--ugc-gap));
+}
+.df-ugc__card {
+  width: var(--ugc-card-width);
+  flex: none;
+  overflow: hidden;
+  border: 1px solid var(--ugc-line);
+  border-radius: var(--ugc-radius);
+  background: var(--ugc-card);
+  scroll-snap-align: start;
+}
+.df-ugc__track { --ugc-card-width: var(--ugc-mobile-width); }
+.df-ugc__media { aspect-ratio: var(--ugc-aspect); background: var(--ugc-line); overflow: hidden; }
+.df-ugc__media :is(img, video, svg) { display: block; width: 100%; height: 100%; object-fit: cover; }
+.df-ugc__caption { padding: .8rem .9rem .95rem; }
+.df-ugc__caption p { margin: 0; overflow-wrap: anywhere; }
+.df-ugc__name { color: var(--ugc-ink); font-size: 1.2rem; font-weight: 650; line-height: 1.25; }
+.df-ugc__quote { color: var(--ugc-copy); font-size: 1.2rem; line-height: 1.4; }
+.df-ugc__caption p + p { margin-top: .45rem; }
+.df-ugc__meta { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .65rem; margin-bottom: .45rem; }
+.df-ugc__stars { color: var(--ugc-stars); font-size: 1.25rem; }
+.df-ugc__stars .is-empty { color: var(--ugc-dot); }
+.df-ugc__verified {
+  border-radius: .8rem;
+  background: var(--ugc-verified);
+  color: var(--ugc-verified-text);
+  padding: .2rem .6rem;
+  font-size: 1rem;
+}
+.df-ugc__nav { display: flex; align-items: center; justify-content: center; margin-top: .6rem; }
+.df-ugc [hidden] { display: none; }
+.df-ugc__nav button {
+  display: grid;
+  place-items: center;
+  width: 2.8rem;
+  height: 3rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ugc-ink);
+  cursor: pointer;
+}
+.df-ugc__dot::before {
+  content: "";
+  width: .7rem;
+  height: .7rem;
+  border-radius: 50%;
+  background: var(--ugc-dot);
+}
+.df-ugc__dot[aria-current="true"]::before { background: var(--ugc-accent); box-shadow: 0 0 0 2px var(--ugc-accent); }
+.df-ugc__motion { margin-inline-start: .65rem; border-radius: 50%; }
+.df-ugc__motion svg { width: 1.4rem; height: 1.4rem; }
+.df-ugc__motion .df-ugc__play,
+.df-ugc__motion[data-paused] .df-ugc__pause { display: none; }
+.df-ugc__motion[data-paused] .df-ugc__play { display: initial; }
+@media (min-width: 750px) {
+  .df-ugc { padding-block: var(--ugc-top) var(--ugc-bottom); }
+  .df-ugc__header { margin-bottom: 2.4rem; }
+  .df-ugc__title { font-size: var(--ugc-heading-desktop); }
+  .df-ugc__track { --ugc-card-width: var(--ugc-desktop-card); }
+  .df-ugc__caption { padding: 1rem 1.25rem 1.15rem; }
+  .df-ugc__name, .df-ugc__quote { font-size: 1.4rem; }
+}
