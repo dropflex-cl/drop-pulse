@@ -42,6 +42,14 @@ El guardado valida el JSON, conserva el orden de las colecciones y usa una trans
 
 El documento puede incluir los campos de solo lectura `pricing` y `dropi_product_url` devueltos por `get_product`. `save_product` conserva los valores registrados. Cambia el plan con `save_product_pricing` y sincroniza el enlace mediante el catálogo de Shopify.
 
+## Resumen de compra
+
+Agrega las secciones `identity`, `benefits` y `pricing_packs` en ese orden dentro de `product_main`. Define una valoración en `identity.content.rating_summary` si tienes un valor que mostrar. Si incluyes `label`, escribe la leyenda completa que debe acompañar a las estrellas.
+
+Guarda cada beneficio en `benefits.content.items` con un `id` y un `text`. Usa `icon.symbol` para un emoji o símbolo e `icon.image_id` para una imagen de `pdp.media`. El MCP conserva el orden de los elementos. También admite `source_html` para contenido anterior cuando `items` está vacío.
+
+Guarda el texto de oferta en `pricing_packs.content.native_badge.text` y sus iconos opcionales en `badge_icons`. Usa `[percentage]` o `[amount]` para mostrar un ahorro calculado con el precio y el tachado vigentes. Un texto fijo se muestra tal como se configuró. `presentation.main_product_price.displayed_badge` permite usar el badge de descuento del tema u ocultar el badge de oferta.
+
 ## Imágenes de galería
 
 1. Por cada archivo PNG, JPEG o WebP de hasta 8 MiB, llama `prepare_product_image_upload` para obtener `upload_url`, `method`, `headers`, `media_id` y `media`.

@@ -1,0 +1,28 @@
+{%- if block.settings.df_items.size > 0 or block.settings.benefits != blank -%}
+  <div class="df-shrine-benefits" {{ block.shopify_attributes }} style="--margin-top: {{ block.settings.margin_top | divided_by: 10.0 }}rem; --margin-bottom: {{ block.settings.margin_bottom | divided_by: 10.0 }}rem">
+    {%- if block.settings.df_items.size > 0 -%}
+      <ul role="list">
+        {%- for item in block.settings.df_items -%}
+          <li>
+            {%- liquid
+              assign icon = nil
+              if item.image != nil
+                assign icon = df_files[item.image].preview_image
+              endif
+              assign icon_label = item.icon_label | default: ''
+              assign symbol = item.symbol | default: ''
+            -%}
+            {%- if icon -%}
+              {{ icon | image_url: width: 48 | image_tag: alt: icon_label, class: 'df-shrine-benefits__icon' }}
+            {%- elsif symbol != blank -%}
+              <span class="df-shrine-benefits__icon"{% if icon_label != blank %} role="img" aria-label="{{ icon_label | escape }}"{% else %} aria-hidden="true"{% endif %}>{{ symbol | escape }}</span>
+            {%- endif -%}
+            <span>{{ item.text | escape }}</span>
+          </li>
+        {%- endfor -%}
+      </ul>
+    {%- else -%}
+      {{ block.settings.benefits }}
+    {%- endif -%}
+  </div>
+{%- endif -%}
