@@ -188,10 +188,11 @@ html[data-df-shrine-cod-active] #es-sticky,
 }
 
 [data-df-shrine-easysell]:empty { display: none; }
-[data-df-shrine-colored] :is(#es-popup-button, .es-popup-button):not(:disabled, [aria-disabled="true"]) {
-  background-color: var(--df-shrine-cod-bg) !important;
+[data-df-shrine-colored] :is(#es-popup-button, .es-popup-button) {
+  background: var(--df-shrine-cod-bg) !important;
   color: var(--df-shrine-cod-text) !important;
 }
+[data-df-shrine-colored] :is(.es-button-title, .es-button-subtitle) { color: inherit !important; }
 
 [data-df-shrine-bundle-native],
 .shopify-section:not([data-df-shrine-bundle-ready]):has(df-shrine-purchase[data-checkout="easysell_bundle"]) sticky-atc {

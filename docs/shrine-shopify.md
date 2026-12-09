@@ -67,7 +67,7 @@ La [paleta del selector](../lib/products/accent.mjs) usa tonos saturados para da
 
 Los colores de `presentation` de cada sección tienen prioridad. La paleta solo completa campos de color y conserva las variantes de diseño, tamaños y animaciones de ShrineEnry y de la ficha. Los tonos calculados se envían en el documento del producto, así que un cambio de color se ve en la tienda al volver a publicar la ficha.
 
-El botón de compra, la cinta delantera y los degradados de las secciones grandes usan el acento. El secundario aparece en la cinta posterior, en los iconos de la cinta de campaña y como un matiz suave en el separador. Si un par personalizado requiere más contraste en las cintas cruzadas, Shopify usa una variante que llega a 3:1 entre capas. Cada cinta elige texto negro o blanco según su fondo.
+El botón de compra usa un fondo sólido de acento. Los fondos de las secciones grandes usan transiciones suaves entre dos tonos del acento. Los separadores muestran capas sólidas de un mismo color. El primer separador usa tonos del acento y el segundo, tonos del secundario. Los separadores siguientes vuelven al acento. Cuando hay cintas cruzadas, la delantera usa el secundario y la posterior usa un tono de contraste del acento. Una cinta individual usa el acento. Cada cinta elige texto negro o blanco según su fondo.
 
 Las fichas de Datazo muestran por defecto el logo vectorial de Drop Pulse. El logo conserva su contorno y deriva del acento los tonos del domo, las esferas y la etiqueta. Si la ficha tiene un logo propio configurado en el encabezado, Shopify usa esa imagen. Las fichas publicadas antes de guardar el acento en la ficha pueden leer el metafield anterior `dropflex.accent`.
 

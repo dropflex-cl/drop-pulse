@@ -66,12 +66,20 @@ export function ProductAccentForm({ id, accent, secondary, updatedAt }: Pick<Acc
             </div>
             <div className="grid overflow-hidden rounded-md min-[380px]:grid-cols-2">
               <span className="px-3 py-2 text-xs font-medium"
-                style={{ backgroundColor: palette.layers.front, color: palette.layers.frontText }}>Acento {palette.brand}</span>
+                style={{ backgroundColor: palette.ribbons.back, color: palette.ribbons.backText }}>Cinta posterior</span>
               <span className="px-3 py-2 text-xs font-medium"
-                style={{ backgroundColor: palette.layers.back, color: palette.layers.backText }}>Secundario {palette.layers.back}</span>
+                style={{ backgroundColor: palette.ribbons.front, color: palette.ribbons.frontText }}>Cinta delantera</span>
             </div>
-            <p className="rounded-md px-3 py-2 text-xs font-medium"
-              style={{ background: `linear-gradient(${palette.separator.top}, ${palette.separator.bottom})` }}>Separador de secciones</p>
+            <div className="grid gap-2 min-[380px]:grid-cols-2">
+              {Object.entries(palette.waves).map(([role, { base, layer, label, labelText }]) => (
+                <div key={role} className="rounded-md border-t-4 px-3 py-2 text-xs font-medium"
+                  style={{ backgroundColor: base, borderColor: layer }}>
+                  <span className="inline-block rounded-full px-2 py-1" style={{ backgroundColor: label, color: labelText }}>
+                    {role === "primary" ? "Olas primarias" : "Olas secundarias"}
+                  </span>
+                </div>
+              ))}
+            </div>
           </div>
 
           <FormAlert>{state.error}</FormAlert>
