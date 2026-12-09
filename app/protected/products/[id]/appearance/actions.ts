@@ -16,8 +16,9 @@ export async function saveProductAccent(
   id: string, state: AccentActionState, formData: FormData,
 ): Promise<AccentActionState> {
   const failure = (error: string) => ({ ...state, error, saved: false });
-  const accent = normalizeHex(formData.get("accent"));
-  if (!accent) return failure("Selecciona un color válido.");
+  const choice = formData.get("accent");
+  const selectedAccent = normalizeHex(choice);
+  if (!selectedAccent && choice !== "current") return failure("Selecciona un color válido.");
 
   const { db, product, userId } = await readWorkspaceProduct(id);
   const saveError = "No se pudo guardar el color. Vuelve a intentarlo.";
@@ -28,7 +29,8 @@ export async function saveProductAccent(
   const appearance = product.appearance;
   const tokens = appearance?.color_tokens;
   const currentAccent = normalizeHex(tokens?.brand) ?? defaultAccent;
-  const { secondary } = landingPalette(accent, accent === currentAccent ? tokens?.secondary : null);
+  const accent = selectedAccent ?? currentAccent;
+  const { secondary } = landingPalette(accent, choice === "current" ? tokens?.secondary : null);
   const { data, error } = await db.from("products")
     .update({ appearance: { ...appearance, color_tokens: { ...tokens, brand: accent, secondary } } })
     .eq("id", id).eq("user_id", userId).eq("updated_at", product.updated_at)

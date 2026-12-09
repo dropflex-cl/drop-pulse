@@ -11,12 +11,16 @@ import { landingPalette, readableText } from "@/lib/shopify/shrine/palette.mjs";
 
 export function ProductAccentForm({ id, accent, secondary, updatedAt }: Pick<AccentActionState, "accent" | "secondary" | "updatedAt"> & { id: string }) {
   const [state, save, pending] = useActionState(saveProductAccent.bind(null, id), { accent, secondary, updatedAt });
-  const [selected, setSelected] = useState(accent);
-  const current = landingPalette(state.accent, state.secondary);
-  const palette = selected === state.accent ? current : landingPalette(selected);
-  const options = productAccentOptions.some((option) => option.hex === state.accent)
-    ? productAccentOptions
-    : [...productAccentOptions, { hex: state.accent, secondary: current.secondary, name: "Personalizado", description: "Acento guardado en esta ficha." }];
+  const preset = productAccentOptions.find((option) => option.hex === state.accent);
+  const hasCustomPair = !preset || (state.secondary !== null && state.secondary !== preset.secondary);
+  const [selected, setSelected] = useState(hasCustomPair ? "current" : accent);
+  const palette = selected === "current" ? landingPalette(state.accent, state.secondary) : landingPalette(selected);
+  const hasChanges = palette.brand !== state.accent || palette.secondary !== state.secondary;
+  const options = productAccentOptions.map((option) => ({ ...option, value: option.hex }));
+  if (hasCustomPair) {
+    options.push({ value: "current", hex: state.accent, secondary: landingPalette(state.accent, state.secondary).secondary,
+      name: "Combinación actual", description: "Colores que ya tiene esta ficha." });
+  }
 
   return (
     <Card>
@@ -30,23 +34,23 @@ export function ProductAccentForm({ id, accent, secondary, updatedAt }: Pick<Acc
         <form action={save} className="space-y-4">
           <fieldset aria-labelledby="product-accent-title" aria-describedby="product-accent-description"
             disabled={pending} className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-            {options.map(({ hex, secondary, name, description }) => (
-              <label key={hex} className="relative cursor-pointer">
-                <input type="radio" name="accent" value={hex} checked={selected === hex}
-                  onChange={() => setSelected(hex)} aria-label={name} aria-describedby={`accent-${hex.slice(1)}`}
+            {options.map(({ value, hex, secondary, name, description }) => (
+              <label key={value} className="relative cursor-pointer">
+                <input type="radio" name="accent" value={value} checked={selected === value}
+                  onChange={() => setSelected(value)} aria-label={name} aria-describedby={`accent-${value.replace("#", "")}`}
                   className="peer sr-only" />
                 <span className="flex h-full items-start gap-3 rounded-lg border p-3 peer-checked:border-foreground peer-checked:bg-muted/50 peer-focus-visible:ring-2 peer-focus-visible:ring-ring peer-focus-visible:ring-offset-2 peer-focus-visible:ring-offset-card peer-disabled:cursor-wait">
                   <span aria-hidden="true" className="relative h-8 w-11 shrink-0">
                     <span className="grid size-8 place-items-center rounded-full border border-black/10"
                       style={{ backgroundColor: hex, color: readableText(hex) }}>
-                      {selected === hex && <Check className="size-4" />}
+                      {selected === value && <Check className="size-4" />}
                     </span>
                     <span className="absolute bottom-0 right-0 size-5 rounded-full border-2 border-card"
-                      style={{ backgroundColor: hex === state.accent ? current.secondary : secondary }} />
+                      style={{ backgroundColor: secondary }} />
                   </span>
                   <span className="space-y-1">
                     <span className="block text-sm font-medium leading-5">{name}</span>
-                    <span id={`accent-${hex.slice(1)}`} className="block text-sm leading-5 text-muted-foreground">{description}</span>
+                    <span id={`accent-${value.replace("#", "")}`} className="block text-sm leading-5 text-muted-foreground">{description}</span>
                   </span>
                 </span>
               </label>
@@ -66,13 +70,15 @@ export function ProductAccentForm({ id, accent, secondary, updatedAt }: Pick<Acc
               <span className="px-3 py-2 text-xs font-medium"
                 style={{ backgroundColor: palette.layers.back, color: palette.layers.backText }}>Secundario {palette.layers.back}</span>
             </div>
+            <p className="rounded-md px-3 py-2 text-xs font-medium"
+              style={{ background: `linear-gradient(${palette.separator.top}, ${palette.separator.bottom})` }}>Separador de secciones</p>
           </div>
 
           <FormAlert>{state.error}</FormAlert>
           <div className="flex flex-wrap items-center gap-3">
-            <SubmitButton disabled={selected === state.accent && state.secondary !== null} pendingLabel="Guardando…">Guardar colores</SubmitButton>
+            <SubmitButton disabled={!hasChanges} pendingLabel="Guardando…">Guardar colores</SubmitButton>
             <p role="status" className="text-sm text-muted-foreground">
-              {state.saved && selected === state.accent ? "Colores guardados en el borrador." : ""}
+              {state.saved && !hasChanges ? "Colores guardados en el borrador." : ""}
             </p>
           </div>
         </form>
