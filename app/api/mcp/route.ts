@@ -56,6 +56,11 @@ function authorizedServer({ identity, scopes }: Awaited<ReturnType<typeof authen
   return createProductMcp({
     canWrite: scopes.includes("products:write"),
     get: (id) => db.rpc("mcp_product_operation", { ...identity, p_product_id: id }),
+    list: (limit, cursor) => {
+      const query = db.from("products").select("id,title,handle")
+        .eq("user_id", identity.p_user_id).order("id").limit(limit);
+      return cursor ? query.gt("id", cursor) : query;
+    },
     save: async (product, updatedAt) => {
       await optimizeProductGallery(db, identity.p_user_id, product);
       return db.rpc("mcp_product_operation", {

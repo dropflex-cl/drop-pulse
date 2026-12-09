@@ -28,6 +28,7 @@ En ChatGPT, la instalación del plugin y el permiso que ves en Conexiones MCP so
 | Operación | Entrada | Resultado |
 | --- | --- | --- |
 | Recurso `dropflex://products/schema` | URI | JSON Schema del producto. |
+| `list_products` | `page_size` opcional de 1 a 50 (20 por defecto) y `cursor` para continuar. | `products` con `product_id`, título y handle de los productos propios guardados. Usa `next_cursor` hasta que devuelva `null`. Disponible con permiso de lectura. |
 | `get_product` | `product_id` en formato UUID | Documento reconstruido, con `updated_at`. La lectura está limitada a los productos del usuario. |
 | `save_product` | `product` completo. Para un reemplazo, también `expected_updated_at` de la última lectura. | `product_id` y el nuevo `updated_at`. |
 | `get_product_pricing` | `product_id`. Agrega `pricing` para calcular una vista previa. | Moneda, supuestos por defecto, `updated_at` y plan guardado o calculado. |

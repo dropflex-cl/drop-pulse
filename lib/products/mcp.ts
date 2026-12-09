@@ -20,6 +20,10 @@ const ajv = new Ajv2020({ strict: false, allErrors: true, multipleOfPrecision: 8
 addFormats(ajv);
 const validateProduct = ajv.compile(productSchema);
 const productIdSchema = z.uuid().describe("UUID del producto en DropFlex.");
+const listProductsSchema = z.strictObject({
+  page_size: z.number().int().min(1).max(50).default(20),
+  cursor: productIdSchema.optional().describe("next_cursor de la página anterior. Omítelo para empezar."),
+});
 const getReviewImportSchema = z.strictObject({ product_id: productIdSchema });
 const imageUploadSchema = z.strictObject({
   product_id: productIdSchema,
@@ -64,6 +68,12 @@ const tools: Tool[] = [
       required: ["product_id"],
       additionalProperties: false,
     },
+    annotations: { readOnlyHint: true, openWorldHint: false },
+  },
+  {
+    name: "list_products",
+    description: "Lista los productos propios guardados en DropFlex. Devuelve su UUID, título y handle. Usa next_cursor para seguir y get_product para leer el producto elegido.",
+    inputSchema: z.toJSONSchema(listProductsSchema, { io: "input" }) as Tool["inputSchema"],
     annotations: { readOnlyHint: true, openWorldHint: false },
   },
   {
@@ -142,6 +152,7 @@ function databaseError(error: PostgrestError): CallToolResult {
 interface ProductOperations {
   canWrite: boolean;
   get(id: string): PromiseLike<PostgrestSingleResponse<unknown>>;
+  list(pageSize: number, cursor?: string): PromiseLike<PostgrestSingleResponse<{ id: string; title: string; handle: string | null }[]>>;
   save(product: ProductGalleryDocument, updatedAt: string | null): PromiseLike<PostgrestSingleResponse<{ id: string; updated_at: string }>>;
   getPricing(id: string): PromiseLike<PostgrestSingleResponse<ProductPricingContext>>;
   savePricing(id: string, updatedAt: string, currency: string, pricing: PricingSettings): PromiseLike<PostgrestSingleResponse<{ updated_at: string }>>;
@@ -232,6 +243,19 @@ export function createProductMcp(operations?: ProductOperations) {
     }
     if (params.name === "get_product_pricing" || params.name === "save_product_pricing") {
       return productPricingTool(operations, params.name, args);
+    }
+    if (params.name === "list_products") {
+      const parsed = listProductsSchema.safeParse(args ?? {});
+      if (!parsed.success) return failure("Indica un page_size entre 1 y 50 y un cursor válido.", { code: "invalid_schema" });
+      const { page_size, cursor } = parsed.data;
+      const { data, error } = await operations.list(page_size + 1, cursor);
+      if (error) return databaseError(error);
+
+      const page = data.slice(0, page_size);
+      return success({
+        products: page.map(({ id, title, handle }) => ({ product_id: id, title, handle })),
+        next_cursor: data.length > page_size ? page[page_size - 1].id : null,
+      });
     }
     if (params.name === "get_product") {
       if (!validateGet(args) || !args.product_id) return failure("Indica un product_id con formato UUID.");
