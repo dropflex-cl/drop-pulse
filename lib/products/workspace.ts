@@ -13,7 +13,7 @@ export const readWorkspaceProduct = cache(async (id: string) => {
 
   const db = await createClient();
   const { data: product, error } = await db.from("products")
-    .select("title,currency,updated_at,pricing,dropi_product_url")
+    .select("title,currency,updated_at,pricing,dropi_product_url,appearance")
     .eq("id", id).eq("user_id", userId).maybeSingle();
   if (!error && !product) notFound();
 

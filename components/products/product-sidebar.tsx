@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowLeft, Calculator, MessageSquare, Store } from "lucide-react";
+import { ArrowLeft, Calculator, MessageSquare, Palette, Store } from "lucide-react";
 import Link from "next/link";
 import { useSelectedLayoutSegment } from "next/navigation";
 import { DropiProductLink } from "@/components/products/dropi-product-link";
@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 const sections = [
   { segment: "pricing", label: "Precio y packs", icon: Calculator },
   { segment: "reviews", label: "Reseñas", icon: MessageSquare },
+  { segment: "appearance", label: "Apariencia", icon: Palette },
   { segment: "publish", label: "Publicar en Shopify", icon: Store },
 ];
 

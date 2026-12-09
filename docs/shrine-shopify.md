@@ -59,7 +59,9 @@ El preparador genera archivos y realiza lecturas de Supabase cuando se seleccion
 
 ### Color de acento por producto
 
-Guarda el acento en `pdp.appearance.color_tokens.brand`, por ejemplo `"#2367b4"`, al editar la ficha o enviarla por el MCP. Sin un hex válido, la ficha usa verde salvia `#355c50`. El publicador deriva fondos claros, bordes, tinta, cintas y botones para cada bloque. Admite hex de tres o seis dígitos con o sin `#`.
+En **Producto → Apariencia**, elige un acento, revisa la vista previa del botón y pulsa **Guardar color**. La elección se guarda en `pdp.appearance.color_tokens.brand`, el mismo campo que usa el MCP. Si la ficha ya tiene un color personalizado, el selector lo muestra entre las opciones. Sin un hex válido, la ficha usa verde salvia `#355c50`. El publicador deriva fondos claros, bordes, tinta, cintas y botones para cada bloque. Admite hex de tres o seis dígitos con o sin `#`.
+
+La [paleta del selector](../lib/products/accent.mjs) usa tonos saturados para dar al botón de compra un punto de destaque. Las sugerencias parten de asociaciones observadas en estudios de marca, como el rojo con la energía y el azul con la competencia. Los usos por categoría son hipótesis de diseño. Su efecto sobre la intención de compra depende del producto, las fotos y la audiencia. La paleta asegura al menos 4,5:1 entre el texto y el botón y 3:1 entre el botón y las superficies claras derivadas. [Labrecque y Milne](https://link.springer.com/article/10.1007/s11747-010-0245-y) · [Elliot y Maier](https://www.annualreviews.org/content/journals/10.1146/annurev-psych-010213-115035) · [WCAG 2.2](https://www.w3.org/WAI/WCAG22/quickref/)
 
 Los colores de `presentation` de cada sección tienen prioridad. La paleta solo completa campos de color y conserva las variantes de diseño, tamaños y animaciones de ShrineEnry y de la ficha. Los tonos calculados se envían en el documento del producto, así que un cambio de color se ve en la tienda al volver a publicar la ficha.
 
