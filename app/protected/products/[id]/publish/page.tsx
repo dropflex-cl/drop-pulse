@@ -50,9 +50,9 @@ async function Publication({ params }: { params: Promise<{ id: string }> }) {
           </div>
         </CardContent>
       </Card>
-      {!issue && info.shop && info.variantCount != null && info.variantCount > 0 && (
+      {!issue && info.shop && info.sale && (
         <ProductPublicationForm id={id} shop={info.shop} revision={info.revision} currency={info.currency}
-          suggestedPrice={info.suggestedPrice} variantCount={info.variantCount} appliedBundle={info.appliedBundle} supplier={info.supplier} />
+          key={info.revision + info.shopifyRevision} shopifyRevision={info.shopifyRevision} sale={info.sale} />
       )}
     </section>
   );

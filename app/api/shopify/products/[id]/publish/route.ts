@@ -13,10 +13,7 @@ export const maxDuration = 120;
 const requestSchema = z.strictObject({
   revision: z.iso.datetime({ offset: true }),
   shop: z.string().refine(isShopifyDomain),
-  price: z.string().max(32),
-  checkout: z.enum(["standard", "easysell_bundle"]),
-  availability: z.enum(["preserve", "supplier"]),
-  bundleConfirmed: z.boolean(),
+  shopifyRevision: z.iso.datetime({ offset: true }),
 });
 
 const json = (data: unknown, status = 200) => Response.json(data, {

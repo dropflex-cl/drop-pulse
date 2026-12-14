@@ -3,8 +3,9 @@ import "server-only";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import type { SupabaseClient } from "@supabase/supabase-js";
-import { currencyDigits, parsePricingField } from "@/lib/products/pricing";
-import { prepareProductPublication, variantChanges } from "@/lib/shopify/shrine/publication.mjs";
+import { currencyDigits, readSavedPricing } from "@/lib/products/pricing";
+import { publicationSale, PublicationPlanError, type SaleDocument } from "@/lib/products/publication";
+import { prepareProductPublication } from "@/lib/shopify/shrine/publication.mjs";
 import { shrineReleasePath } from "@/lib/shopify/shrine/release.mjs";
 import { readThemeArchive } from "@/lib/shopify/shrine/source.mjs";
 import { keys, namespace } from "@/lib/shopify/shrine/values.mjs";
@@ -22,7 +23,7 @@ const PRODUCT = `query DropFlexTargetProduct($id: ID!) {
     id title updatedAt status onlineStoreUrl templateSuffix
     variants(first: 100) {
       pageInfo { hasNextPage }
-      nodes { id price compareAtPrice inventoryPolicy availableForSale inventoryItem { tracked } }
+      nodes { id price compareAtPrice selectedOptions { name value } inventoryPolicy availableForSale inventoryItem { tracked } }
     }
     pdp: metafield(namespace: "dropflex", key: "shrine_pdp") { value }
     files: metafield(namespace: "dropflex", key: "shrine_files") { value }
@@ -32,6 +33,7 @@ const PRODUCT = `query DropFlexTargetProduct($id: ID!) {
 
 type Variant = {
   id: string; price: string; compareAtPrice: string | null;
+  selectedOptions: { name: string; value: string }[];
   inventoryPolicy: "DENY" | "CONTINUE"; availableForSale: boolean; inventoryItem: { tracked: boolean };
 };
 type Target = {
@@ -40,18 +42,11 @@ type Target = {
   variants: { nodes: Variant[]; pageInfo: { hasNextPage: boolean } };
 } & Record<"pdp" | "files" | "gallery", { value: string } | null>;
 
-type Options = {
-  revision: string; shop: string; price: string; checkout: "standard" | "easysell_bundle";
-  availability: "preserve" | "supplier"; bundleConfirmed: boolean;
-};
+type Options = { revision: string; shop: string; shopifyRevision: string };
 
-type Product = {
-  title: string; pdp_status: string;
-  pdp: {
-    sections: { enabled: boolean; type: string; content: { title_override?: string; items?: unknown[] } }[];
-  };
-  id: string; user_id: string; updated_at: string; currency: string; shopify_gid?: string; shopify_product_id?: string;
-  price?: number; pricing?: { settings?: { sale_price?: number } };
+type Product = SaleDocument & {
+  title: string; pdp_status: string; pricing?: unknown;
+  id: string; user_id: string; updated_at: string; shopify_gid?: string; shopify_product_id?: string;
 };
 
 function linkedProductGid(product: Pick<Product, "shopify_product_id" | "shopify_gid">) {
@@ -90,17 +85,20 @@ function normalMoney(amount: unknown, currency: string) {
   return Number.isFinite(value) ? value.toFixed(currencyDigits(currency)) : null;
 }
 
-function requestedPrice(raw: string, currency: string, count: number) {
-  if (count !== 1) {
-    if (raw.trim()) throw new ProductPublicationError("Configura el precio de cada variante en Shopify.");
-    return null;
+function saleForTarget(product: Product, target: Target, currency: string) {
+  if (product.pdp_status === "archived") throw new ProductPublicationError("La ficha está archivada.");
+  if (target.status !== "ACTIVE" || !target.onlineStoreUrl) throw new ProductPublicationError("Activa el producto en el canal Tienda online de Shopify.");
+  if (currency !== product.currency) throw new ProductPublicationError("La moneda de la ficha y la moneda de Shopify deben coincidir.");
+  if (target.variants.pageInfo.hasNextPage) throw new ProductPublicationError("El producto supera las 100 variantes que admite esta publicación.");
+  const applied = target.pdp?.value ? JSON.parse(target.pdp.value) : null;
+  const pricing = readSavedPricing(product.pricing, currency);
+  if (product.pricing && !pricing) throw new ProductPublicationError("Revisa el plan guardado en Precio y packs.");
+  try {
+    return publicationSale(product, pricing, target.variants.nodes, applied?.main?.checkout_mode === "easysell_bundle", currencyDigits(currency));
+  } catch (error) {
+    if (error instanceof PublicationPlanError) throw new ProductPublicationError(error.message);
+    throw error;
   }
-  const parsed = parsePricingField("sale_price", raw);
-  const amount = normalMoney(parsed, currency);
-  if (parsed == null || !amount || parsed < 0.01 || parsed > 999_999_999_999.99 || Number(amount) !== parsed) {
-    throw new ProductPublicationError(`Ingresa el precio final en ${currency} con los decimales que admite la moneda.`);
-  }
-  return amount;
 }
 
 async function ensureDefinitions(query: AdminQuery) {
@@ -146,8 +144,8 @@ export async function productPublicationInfo(db: SupabaseClient, owner: string, 
   const gallery = product.pdp.sections.find((section: { enabled: boolean; type: string }) => section.enabled && section.type === "gallery");
   const info = {
     title, revision: product.updated_at, currency: product.currency, gid, shop, permissions, imageCount: gallery?.content.items?.length ?? 0,
-    suggestedPrice: product.pricing?.settings?.sale_price ?? product.price ?? null,
-    variantCount: null as number | null, url: null as string | null, appliedBundle: false, supplier: false, error: "",
+    sale: null as ReturnType<typeof publicationSale>["summary"] | null,
+    shopifyRevision: "", url: null as string | null, error: "",
   };
   if (!gid || !shop) return info;
   try {
@@ -155,18 +153,8 @@ export async function productPublicationInfo(db: SupabaseClient, owner: string, 
     if (!authorization || authorization.shop.shop_domain !== shop) throw new ConnectionError("expired");
     const target = await productTarget(<T>(query: string, variables: Record<string, unknown>) =>
       shopifyQuery<T>(shop, authorization.token, query, variables), gid);
-    const variants = target.product.variants.nodes;
-    const variantCount = variants.length;
-    const applied = target.product.pdp?.value ? JSON.parse(target.product.pdp.value) : null;
-    return {
-      ...info, variantCount, url: target.product.onlineStoreUrl,
-      appliedBundle: applied?.main?.checkout_mode === "easysell_bundle",
-      supplier: variants.length > 0 && variants.every((variant) => !variant.inventoryItem.tracked && variant.inventoryPolicy === "CONTINUE"),
-      error: target.currency !== product.currency ? "La moneda de la ficha y la moneda de Shopify deben coincidir."
-        : target.product.variants.pageInfo.hasNextPage ? "Este producto supera las 100 variantes que admite esta publicación."
-          : target.product.status !== "ACTIVE" || !target.product.onlineStoreUrl ? "Activa este producto y agrégalo al canal Tienda online en Shopify antes de publicar la ficha."
-            : "",
-    };
+    const sale = saleForTarget(product, target.product, target.currency);
+    return { ...info, sale: sale.summary, shopifyRevision: target.product.updatedAt, url: target.product.onlineStoreUrl };
   } catch (error) {
     return { ...info, error: error instanceof ProductPublicationError ? error.message : "No pudimos leer las variantes de Shopify." };
   }
@@ -178,9 +166,6 @@ export async function publishProduct(db: SupabaseClient, owner: string, id: stri
   if (product.pdp_status === "archived") throw new ProductPublicationError("La ficha está archivada.");
   const gid = linkedProductGid(product);
   if (!gid) throw new ProductPublicationError("Vincula el producto con Shopify antes de publicar.");
-  if (options.checkout === "easysell_bundle" && !options.bundleConfirmed) {
-    throw new ProductPublicationError("Confirma la configuración del kit y su precio en EasySell antes de publicarlo.");
-  }
 
   const authorization = await shopToken(owner);
   if (!authorization || authorization.shop.shop_domain !== options.shop) throw new ConnectionError("expired");
@@ -211,25 +196,19 @@ export async function publishProduct(db: SupabaseClient, owner: string, id: stri
 
     const draft = await productTarget(query, gid);
     const target = draft.product;
-    if (target.status !== "ACTIVE" || !target.onlineStoreUrl) throw new ProductPublicationError("Activa el producto en el canal Tienda online de Shopify.");
-    if (draft.currency !== product.currency) throw new ProductPublicationError("La moneda de la ficha y la moneda de Shopify deben coincidir.");
-    const variants = target.variants.nodes;
-    if (!variants.length || target.variants.pageInfo.hasNextPage) throw new ProductPublicationError("La publicación admite entre 1 y 100 variantes existentes.");
-    if (options.checkout === "easysell_bundle" && variants.length !== 1) {
-      throw new ProductPublicationError("El kit de EasySell requiere una sola variante en el producto principal.");
+    if (target.updatedAt !== options.shopifyRevision) {
+      throw new ProductPublicationError("El producto cambió en Shopify. Recarga la página antes de publicar.");
     }
-    const price = requestedPrice(options.price, product.currency, variants.length);
-    if (options.availability === "preserve" && !variants.some(({ availableForSale }) => availableForSale)) {
-      throw new ProductPublicationError("Shopify indica que todas las variantes están agotadas. Actualiza el inventario o elige disponibilidad gestionada por el proveedor.");
-    }
-    const prepare = { ownerId: owner, checkout: options.checkout, price: price === null ? product.price : Number(price) };
-    const plan = prepareProductPublication(product, theme, { ...prepare, fileGids: {} });
+    const sale = saleForTarget(product, target, draft.currency);
+    const listing = { ...product, pdp: sale.pdp };
+    const prepare = { ownerId: owner, checkout: sale.summary.bundle ? "easysell_bundle" : "standard", price: sale.summary.price };
+    const plan = prepareProductPublication(listing, theme, { ...prepare, fileGids: {} });
     if (plan.issues.length) throw new ProductPublicationError(`Revisa la ficha en DropFlex. ${plan.issues.map(({ code, section }) => [code, section].filter(Boolean).join(" ")).join(", ")}.`);
     await assertTheme();
     // The draft was read with the merchant session. Only the server can read private files.
     const storage = integrationAdmin().storage;
     const fileGids = await uploadProductImages(query, storage, owner, id, plan.pending_media, signal);
-    const payload = prepareProductPublication(product, theme, { ...prepare, fileGids });
+    const payload = prepareProductPublication(listing, theme, { ...prepare, fileGids });
     if (!payload.ready) throw new ProductPublicationError("Revisa los archivos y las secciones de la ficha antes de publicar.");
     const referenced = new Set<string>(payload.native.gallery);
     for (const field of payload.metafields.filter(({ type }) => type === "list.file_reference")) {
@@ -244,17 +223,14 @@ export async function publishProduct(db: SupabaseClient, owner: string, id: stri
       throw new ProductPublicationError("El producto cambió en Shopify durante la carga. Revisa el producto y vuelve a publicar.");
     }
 
-    const updates = variantChanges(variants, { price, availability: options.availability },
-      (value: string) => normalMoney(value, product.currency));
-    // Confirm sale terms first so the new landing never opens at a stale price.
-    if (updates.length) {
-      const { productVariantsBulkUpdate } = await query<{ productVariantsBulkUpdate: { userErrors: { message: string }[] } }>(
-        `mutation ApplyDropFlexVariants($id: ID!, $variants: [ProductVariantsBulkInput!]!) {
-          productVariantsBulkUpdate(productId: $id, variants: $variants, allowPartialUpdates: false) { userErrors { message } }
-        }`, { id: gid, variants: updates }, true,
-      );
-      checkShopifyMutation(productVariantsBulkUpdate, "Shopify rechazó el precio o la disponibilidad");
-    }
+    // Keep the unit ID (and its SKU). EasySell sends the pack quantity on this line.
+    const { productSet } = await query<{ productSet: { userErrors: { message: string }[]; product: { id: string } | null } }>(
+      `mutation ApplyDropFlexSale($input: ProductSetInput!) {
+        productSet(input: $input, synchronous: true) { product { id } userErrors { message } }
+      }`, { input: { id: gid, ...sale.productSet } }, true,
+    );
+    checkShopifyMutation(productSet, "Shopify rechazó el precio o la disponibilidad");
+    if (productSet.product?.id !== gid) throw new ProductPublicationError("Shopify no confirmó la variante de venta.");
 
     const fields = payload.metafields;
     const seo = { title: payload.native.seo?.title, description: payload.native.seo?.description };
@@ -289,11 +265,14 @@ export async function publishProduct(db: SupabaseClient, owner: string, id: stri
     ]);
     const confirmedFields = fields.every(({ key, value }) => equalJson(storedFields.get(key), value))
       && obsolete.every(({ key }) => !storedFields.get(key));
-    const visible = published.variants.nodes.some(({ availableForSale }) => availableForSale);
-    const inventoryConfirmed = !variantChanges(published.variants.nodes, { price, availability: options.availability },
-      (value: string) => normalMoney(value, product.currency)).length;
+    const [unit] = published.variants.nodes;
+    const [expected] = sale.productSet.variants;
+    const inventoryConfirmed = published.variants.nodes.length === 1 && unit.id === expected.id &&
+      unit.availableForSale && !unit.inventoryItem.tracked && unit.inventoryPolicy === "CONTINUE" &&
+      normalMoney(unit.price, product.currency) === expected.price &&
+      (unit.compareAtPrice == null ? null : normalMoney(unit.compareAtPrice, product.currency)) === expected.compareAtPrice;
     if (!published.onlineStoreUrl || published.title !== payload.native.title || published.templateSuffix !== payload.native.template_suffix ||
-      !confirmedFields || !inventoryConfirmed || !visible) {
+      !confirmedFields || !inventoryConfirmed) {
       throw new ProductPublicationError("Shopify recibió la ficha, pero falta confirmar la galería o la disponibilidad. Espera unos segundos y vuelve a publicar.");
     }
     return { title: published.title, url: published.onlineStoreUrl, galleryCount: payload.native.gallery.length, variants: published.variants.nodes.length };

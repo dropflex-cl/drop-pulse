@@ -87,11 +87,15 @@ Si ShrineEnry ya está en la biblioteca, el aviso ofrece publicar ese tema y apl
 
 Abre un producto vinculado a Shopify y entra en **Publicar en Shopify**. La tienda debe tener el tema actualizado y activo, y el producto debe estar activo en el canal Tienda online. Si DropFlex solicita permisos nuevos, vuelve a autorizar la conexión desde esa pantalla.
 
-Para una sola variante, confirma el precio final. Para varias variantes, DropFlex conserva los precios configurados en Shopify. **Disponibilidad gestionada por el proveedor** desactiva el seguimiento de inventario y permite vender con cantidad cero. Verifica el stock con el proveedor antes de usar esa opción.
+La pantalla muestra el precio y los packs guardados. Pulsa **Publicar en Shopify** para enviar la ficha. DropFlex vuelve a leer los datos en el servidor y verifica las revisiones de la ficha y del producto de Shopify antes de escribir. Para modificar el precio, usa **Precio y packs**.
 
-DropFlex sube las imágenes a Shopify Files, espera el estado `READY` y verifica las referencias de la ficha tras el envío. Un reintento reutiliza los archivos preparados. La galería de la landing usa el orden de DropFlex y el producto conserva su enlace, sus variantes y su galería de catálogo. El resultado enlaza la ficha publicada.
+La venta se registra como una variante por la cantidad pedida. Shopify conserva el ID de la unidad y su SKU. Cuando la única opción es el antiguo **Pack** de Drop Pulse, la publicación conserva **1 unidad** y retira las variantes de cantidades superiores. Las opciones propias, como color o talla, bloquean el envío. El proveedor gestiona el stock. Shopify deja de seguir el inventario y permite vender con cantidad cero.
 
-Para un kit con referencias distintas, selecciona **Kit de productos distintos con EasySell**. Configura en EasySell todos los componentes, el precio final y una sola oferta de compra para el kit. Confirma que el despacho reconoce los componentes. La ficha oculta el carrito nativo y usa el formulario de EasySell. [Configurar bundles en EasySell](https://help.tyslo.com/en/article/creating-and-customizing-product-bundles-in-easysell-10v9r0v/)
+Para packs por cantidad sin proveedor explícito, DropFlex usa EasySell. La ficha conserva los packs elegidos y sus textos. Cuando faltan, se usa el plan de precios guardado. **Configurar packs en EasySell** muestra los descuentos fijos que debes tener en la oferta de EasySell. La publicación no configura la app externa. Los kits ya publicados con EasySell conservan su modalidad y el precio de Shopify.
+
+El botón principal de compra que apunta a una sección activa de packs se adapta al botón de compra de Shopify con EasySell. Los enlaces desde otras secciones siguen apuntando a los packs.
+
+DropFlex sube las imágenes a Shopify Files, espera el estado `READY` y verifica las referencias de la ficha tras el envío. Un reintento reutiliza los archivos preparados. La galería de la landing usa el orden de DropFlex y el producto conserva su enlace y su galería de catálogo. El resultado enlaza la ficha publicada.
 
 ## ZIP del despliegue
 
