@@ -33,6 +33,12 @@ La ficha `product.dropflex` muestra el logo de la tienda sin enlace y un pie con
 
 EasySell debe estar instalado y habilitado para el producto. El ZIP activa su app embed y una actualización del tema lo habilita conservando los demás ajustes. Para ofrecer packs desde la ficha, configura una oferta por cantidad en el formulario emergente de EasySell, con una opción por cantidad y sin preselección. Si la ficha ya incluye un plan de packs, solo muestra ofertas cuyo importe coincide con el plan. El importe elegido se refleja en el precio de la ficha y en la barra fija. [Configuración de EasySell](https://help.tyslo.com/en/article/how-to-create-quantity-offers-1ujsxzm/)
 
+### Modo Navidad
+
+Después de enviar el template desde DropFlex, abre **Tienda online → Temas → Personalizar → Configuración del tema → DropFlex** en Shopify. Marca **Modo Navidad**, revisa una ficha con la plantilla `dropflex` y guarda. El ajuste viene desactivado. Se aplica a todas las fichas `product.dropflex` del tema y se conserva al actualizarlo. Puedes desmarcarlo sin volver a publicar productos.
+
+Los lazos y esferas enmarcan la marca. El pie lleva una cinta y los separadores y cintas de ofertas usan el ícono de regalo cuando la ficha no tiene uno propio. El copo de la esfera derecha permite ocultar o volver a mostrar la nieve durante la visita a esa página. Si el dispositivo solicita movimiento reducido, la ficha muestra solo los adornos estáticos de Navidad.
+
 ### Auditoría de la ficha de Datazo frente a PetsPup
 
 La comparación se hizo con las páginas de producto públicas a 390 px y 1280 px de ancho. Datazo mostraba tres bloques después de la galería y la compra. El borrador de DropFlex contenía bloques adicionales. El template usa el orden y estado de activación del documento publicado en Shopify. Una actualización de archivos del tema y una publicación de la ficha son operaciones separadas. [PetsPup](https://petspup.net/products/masticables-antipicazon-para-perros-alergias-e-inmunidad) · [Datazo](https://datazo.cl/products/alfombra-secado-rapido-para-bano?pb=0)

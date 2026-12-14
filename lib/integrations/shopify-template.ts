@@ -8,7 +8,7 @@ import { ConnectionError } from "./errors";
 import { hasShopifyThemePermissions, refreshShopifyConnection, shopifyQuery, withShopifyLease } from "./shopify";
 import { integrationToken, isExpired, shopifyConnection, shopifyIsConnected } from "./store";
 import { prepareShrineUpdate, readShrineUpdateFiles, shrineReleasePath } from "@/lib/shopify/shrine/release.mjs";
-import { themeLayoutPath as LAYOUT, themeSettingsPath, themeTemplatePath as TEMPLATE } from "@/lib/shopify/shrine/theme.mjs";
+import { themeLayoutPath as LAYOUT, themeSchemaPath, themeSettingsPath, themeTemplatePath as TEMPLATE } from "@/lib/shopify/shrine/theme.mjs";
 import { themeFileMatches } from "@/lib/shopify/shrine/revision.mjs";
 
 const FILE_BODY = /* GraphQL */ `
@@ -169,7 +169,7 @@ function assertActiveTheme(themes: StoreTheme[], expected: string | null) {
 
 async function templatePlan(query: ThemeQuery, theme: StoreTheme, signal: AbortSignal) {
   if (!supportsTemplate(theme)) return null;
-  const names = [LAYOUT, themeSettingsPath];
+  const names = [LAYOUT, themeSettingsPath, themeSchemaPath];
   const { theme: remote } = await query<ThemeFiles>(THEME_FILES, { id: theme.id, names, count: names.length });
   if (!remote || remote.role !== theme.role || remote.processing) return null;
 
@@ -178,8 +178,10 @@ async function templatePlan(query: ThemeQuery, theme: StoreTheme, signal: AbortS
   const sourceLayout = bodies.get(LAYOUT) ?? null;
   const settingsData = bodies.get(themeSettingsPath) ?? null;
   const release = await themeRelease();
-  const files = prepareShrineUpdate(release.files, sourceLayout, settingsData);
-  return { theme, files, sourceLayout, settingsData, version: release.version };
+  const settingsSchema = bodies.get(themeSchemaPath);
+  if (!settingsSchema) throw new TemplateSyncError("No pudimos leer la configuración del tema en Shopify.");
+  const files = prepareShrineUpdate(release.files, sourceLayout, settingsData, settingsSchema);
+  return { theme, files, sourceLayout, settingsData, settingsSchema, version: release.version };
 }
 
 type TemplatePlan = NonNullable<Awaited<ReturnType<typeof templatePlan>>>;
@@ -330,10 +332,15 @@ async function syncTemplate(query: ThemeQuery, plan: TemplatePlan, signal: Abort
 
   // Shopify validates templates against their sections. Send their dependencies first.
   const dependencies = missingOrChanged.filter((filename) => filename !== LAYOUT && !filename.endsWith(".json"));
-  const templates = missingOrChanged.filter((filename) => filename.endsWith(".json") && filename !== themeSettingsPath);
+  const templates = missingOrChanged.filter((filename) => filename.endsWith(".json") && !filename.startsWith("config/"));
   await writeThemeFiles(query, target.id, files, dependencies, signal);
   await writeThemeFiles(query, target.id, files, templates, signal);
-  for (const [filename, source] of [[LAYOUT, plan.sourceLayout], [themeSettingsPath, plan.settingsData]] as const) {
+  const guardedFiles = [
+    [themeSchemaPath, plan.settingsSchema],
+    [LAYOUT, plan.sourceLayout],
+    [themeSettingsPath, plan.settingsData],
+  ] as const;
+  for (const [filename, source] of guardedFiles) {
     if (!missingOrChanged.includes(filename)) continue;
     // Preserve a concurrent change from the Shopify theme editor.
     const { theme } = await query<ThemeFiles>(

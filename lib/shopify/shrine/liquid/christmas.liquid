@@ -1,0 +1,68 @@
+{{ 'df-shrine-christmas.css' | asset_url | stylesheet_tag }}
+<div class="df-xmas">
+  <div class="df-xmas__trim">
+    <svg class="df-xmas__bough" viewBox="0 0 184 74" aria-hidden="true" focusable="false">
+      <defs>
+        <linearGradient id="df-xmas-satin" x2="0" y2="1">
+          <stop stop-color="#fa5661"/>
+          <stop offset=".45" stop-color="#ce142e"/>
+          <stop offset="1" stop-color="#890922"/>
+        </linearGradient>
+        <radialGradient id="df-xmas-gold" cx=".32" cy=".25" r=".8">
+          <stop stop-color="#fff5bd"/>
+          <stop offset=".5" stop-color="#f4c45d"/>
+          <stop offset="1" stop-color="#b66a23"/>
+        </radialGradient>
+        <path id="df-xmas-star" d="M0-8Q1-1 6 0Q1 1 0 8Q-1 1-6 0Q-1-1 0-8" fill="#e5a736"/>
+        <g id="df-xmas-bow-half">
+          <path fill="url(#df-xmas-satin)" d="M2 1C8 23 13 17 22 38L26 28L34 30C23 9 14 19 5-2Z"/>
+          <path fill="#ff8790" d="M5 5Q9 13 17 16Q9 11 5 5"/>
+          <path fill="url(#df-xmas-satin)" d="M2-2Q27-27 31-14C36 4 32 15 3 4Z"/>
+          <path fill="#790e23" d="M5 2Q30-5 31 4Q26 9 5 2"/>
+          <path fill="#ff9090" d="M7-3Q22-19 28-14Q22-15 7-3"/>
+        </g>
+        <g id="df-xmas-bow">
+          <use href="#df-xmas-bow-half"/>
+          <use href="#df-xmas-bow-half" transform="scale(-1 1)"/>
+          <rect x="-6" y="-7" width="12" height="15" rx="4" fill="url(#df-xmas-satin)"/>
+          <path d="M-3-4H3" stroke="#ff9e91" stroke-width="2" stroke-linecap="round"/>
+        </g>
+        <g id="df-xmas-bough">
+          <path d="M0 0Q33 36 63 17Q123 46 184 0" stroke="#164c3e" stroke-width="3" fill="none"/>
+          <path d="M19 14V33M111 27V41M148 20V28" stroke="#c08b3b" stroke-width="1.5"/>
+          <g fill="#b07a32">
+            <rect x="16" y="31" width="6" height="6" rx="1"/>
+            <rect x="107" y="39" width="8" height="6" rx="1"/>
+            <rect x="145" y="27" width="6" height="5" rx="1"/>
+          </g>
+          <circle cx="19" cy="43" r="9" fill="url(#df-xmas-gold)"/>
+          <circle cx="111" cy="55" r="12" fill="url(#df-xmas-gold)"/>
+          <circle cx="148" cy="39" r="9" fill="url(#df-xmas-satin)"/>
+          <path d="M100 56L105 53L111 57L117 53L122 56M140 39Q148 44 156 39" stroke="#fff5ca" stroke-width="2" fill="none"/>
+          <g fill="#ffe395" stroke="#ce902d" stroke-width="1">
+            <circle cx="8" cy="9" r="3"/>
+            <circle cx="92" cy="29" r="3"/>
+            <circle cx="128" cy="29" r="3"/>
+            <circle cx="167" cy="15" r="3"/>
+          </g>
+          <use href="#df-xmas-bow" transform="translate(62 21) rotate(-5)"/>
+          <use href="#df-xmas-star" x="88" y="59"/>
+          <use href="#df-xmas-star" x="171" y="32"/>
+          <use href="#df-xmas-star" x="32" y="62"/>
+        </g>
+      </defs>
+      <use href="#df-xmas-bough"/>
+    </svg>
+    <svg class="df-xmas__bough df-xmas__bough--right" viewBox="0 0 184 74" aria-hidden="true" focusable="false">
+      <use href="#df-xmas-bough"/>
+    </svg>
+  </div>
+  <label class="df-xmas__toggle" title="Mostrar u ocultar nieve">
+    <input type="checkbox" aria-label="Ocultar nieve">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true" focusable="false">
+      <path d="M12 2V22M9 4L12 7L15 4M9 20L12 17L15 20M3.34 7L20.66 17M3.6 10.6L7.67 9.5L6.57 5.4M17.43 18.6L16.33 14.5L20.4 13.4M3.34 17L20.66 7M3.6 13.4L7.67 14.5L6.57 18.6M17.43 5.4L16.33 9.5L20.4 10.6"/>
+      <path class="df-xmas__slash" d="M3 3L21 21" stroke-width="2.5"/>
+    </svg>
+  </label>
+  <div class="df-xmas__snow" aria-hidden="true"></div>
+</div>
