@@ -54,17 +54,24 @@ async function imageSource(storage: SupabaseClient["storage"], owner: string, pr
 }
 
 async function existingFiles(query: AdminQuery, images: ImageSource[]) {
-  if (!images.length) return new Map<string, FileNode>();
-  // Unique filenames make the list safe to reuse even after an interrupted request.
-  const pairs = await Promise.all(images.map(async ({ filename }) => {
-    const { files } = await query<{ files: { nodes: FileNode[] } }>(
-      "query ExistingDropFlexFile($search: String!) { files(first: 2, query: $search) { nodes { id fileStatus } } }",
-      { search: `filename:"${filename}"` },
-    );
-    if (files.nodes.length > 1) throw new ProductPublicationError("Shopify devolvió archivos duplicados para la galería.");
-    return [filename, files.nodes[0]] as const;
-  }));
-  return new Map(pairs.filter((pair): pair is readonly [string, FileNode] => Boolean(pair[1])));
+  const found = new Map<string, FileNode>();
+  if (!images.length) return found;
+  // Each alias keeps its own duplicate check even when Shopify omits a file.
+  const variables: Record<string, string> = {};
+  const fields = images.map(({ filename }, index) => {
+    variables[`search${index}`] = `filename:"${filename}"`;
+    return `file${index}: files(first: 2, query: $search${index}) { nodes { id fileStatus } }`;
+  });
+  const parameters = Object.keys(variables).map((name) => `$${name}: String!`);
+  const results = await query<Record<string, { nodes: FileNode[] }>>(
+    `query ExistingDropFlexFiles(${parameters.join(", ")}) { ${fields.join("\n")} }`, variables,
+  );
+  for (const [index, { filename }] of images.entries()) {
+    const { nodes } = results[`file${index}`];
+    if (nodes.length > 1) throw new ProductPublicationError("Shopify devolvió archivos duplicados para la galería.");
+    if (nodes.length) found.set(filename, nodes[0]);
+  }
+  return found;
 }
 
 async function stageImages(query: AdminQuery, images: ImageSource[], signal: AbortSignal) {
@@ -123,7 +130,7 @@ async function uploadBatch(query: AdminQuery, images: ImageSource[], signal: Abo
   for (let attempt = 0; attempt < 4; attempt++) {
     found = await existingFiles(query, images);
     if (found.size === images.length) return found;
-    await delay(700, undefined, { signal });
+    if (attempt < 3) await delay(700, undefined, { signal });
   }
   throw new ProductPublicationError("Shopify aún está registrando los archivos. Vuelve a publicar para reutilizar las cargas.");
 }

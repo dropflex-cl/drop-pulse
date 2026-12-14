@@ -42,7 +42,20 @@ async function latestImport(db: Db, productId: string): Promise<ReviewImportJob 
 
 export async function getReviewImport(userId: string, productId: string) {
   const db = integrationAdmin();
-  await ownedProduct(db, userId, productId);
+  const { data, error } = await db.from("products")
+    .select(`id,review_imports(${JOB_COLUMNS},created_at)`)
+    .eq("id", productId).eq("user_id", userId)
+    .order("created_at", { referencedTable: "review_imports", ascending: false })
+    .limit(1, { referencedTable: "review_imports" }).maybeSingle();
+  if (error) databaseError("Leer la importación", error);
+  if (!data) throw new ReviewImportError("not_found");
+
+  const latest = data.review_imports[0];
+  if (!latest) return null;
+  const { created_at, ...job } = latest;
+  if (job.status !== "running" || Date.parse(created_at) >= Date.now() - STALE_MS) return job as ReviewImportJob;
+
+  // The worker may have finished between the read and the conditional update.
   await expireImport(db, productId);
   return latestImport(db, productId);
 }

@@ -216,8 +216,13 @@ export async function publishProduct(db: SupabaseClient, owner: string, id: stri
     }
     if (referenced.size) await verifyProductFiles(query, [...referenced], signal);
     await ensureDefinitions(query);
-    const [latest, current] = await Promise.all([readDocument(db, id, owner), productTarget(query, gid), assertTheme()]);
-    if (latest?.updated_at !== options.revision) throw new ProductPublicationError("La ficha cambió durante la carga. Recarga la página y vuelve a publicar.");
+    const [latest, current] = await Promise.all([
+      db.from("products").select("updated_at").eq("id", id).eq("user_id", owner).maybeSingle(),
+      productTarget(query, gid),
+      assertTheme(),
+    ]);
+    if (latest.error) databaseError("Leer revisión para Shopify", latest.error);
+    if (latest.data?.updated_at !== options.revision) throw new ProductPublicationError("La ficha cambió durante la carga. Recarga la página y vuelve a publicar.");
     if (current.product.updatedAt !== target.updatedAt || current.product.onlineStoreUrl !== target.onlineStoreUrl ||
       JSON.stringify(current.product.variants) !== JSON.stringify(target.variants)) {
       throw new ProductPublicationError("El producto cambió en Shopify durante la carga. Revisa el producto y vuelve a publicar.");
